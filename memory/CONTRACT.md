@@ -41,7 +41,7 @@ These are proxies (PRO-ACT has no direct dates). Cite the source of each thresho
   "niv":       { "median_days": 240, "p10_days": 150, "p90_days": 380, "curve": [[0,1.0], "..."] },
   "p_resp_first": 0.31,
   "act_before_day": 150,
-  "drivers": [ { "feature": "q3_swallowing", "change": -1, "effect_days": -45, "text": "Swallowing score dropped 3→2" } ],
+  "drivers": [ { "feature": "q3_swallowing", "change": -1, "effect_days": -45, "text": "Swallowing score dropped 4→3" } ],
   "summary_clinician": "...", "summary_family": "...",
   "model": "landmark-cox-v1", "synthetic_data": true }
 ```

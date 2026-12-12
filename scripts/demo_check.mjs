@@ -173,10 +173,15 @@ await check("NeckSense page /necksense/", async () => {
   return { note: base.startsWith("https://") ? "https: camera allowed on phones" : "camera needs https on phones (use the tunnel)" };
 });
 
-// 8. CDN assets the webcam test needs (fail = no internet at the venue)
-await check("MediaPipe CDN reachable", async () => {
-  const r = await fetch("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs", { method: "HEAD", signal: AbortSignal.timeout(8000) });
-  must(r.ok, `HTTP ${r.status}`);
+// 8. MediaPipe for the webcam test: the local copy works with no internet at the venue, the CDN does not
+await check("MediaPipe (webcam test)", async () => {
+  const local = await fetch(`${base}/necksense/vendor/face_landmarker.task`, { method: "HEAD", signal: AbortSignal.timeout(8000) })
+    .then((r) => r.ok, () => false);
+  if (local) return { note: "local copy: works offline" };
+  const r = await fetch("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs",
+    { method: "HEAD", signal: AbortSignal.timeout(8000) });
+  must(r.ok, `no local copy and CDN HTTP ${r.status}`);
+  return { warn: "CDN only: run node scripts/vendor_mediapipe.mjs to work offline" };
 });
 
 // report

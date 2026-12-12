@@ -75,9 +75,9 @@ def summaries(nutrition: dict, niv: dict, p_resp_first: float, met: dict[str, bo
                   "This is a good moment to talk with them about support for eating and breathing.")
     else:
         soonest = min(nutrition["median_days"], niv["median_days"])
-        when = ("in the coming months" if soonest <= 270 else "within about a year or two" if soonest <= 730
-                else "not expected soon")
-        change = f"Changes in eating or breathing are {'' if when == 'not expected soon' else 'possible '}{when}."
+        change = ("Changes in eating or breathing are possible in the coming months." if soonest <= 270
+                  else "Changes in eating or breathing are possible within about a year or two." if soonest <= 730
+                  else "We will look at this again at the next visit.")
         family = (f"{change} Every person is different and this estimate is updated at each visit. "
                   "Talking about options early, such as a feeding tube or a breathing mask, keeps choices open.")
     return {"summary_clinician": clinician, "summary_family": family}

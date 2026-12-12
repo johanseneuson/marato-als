@@ -1,55 +1,18 @@
-import { OrbitControls } from "@react-three/drei";
-import { Canvas, useFrame } from "@react-three/fiber";
-import { useMemo, useRef, useState } from "react";
-import type { Color, Mesh, MeshStandardMaterial } from "three";
+import { ContactShadows, Environment, OrbitControls, useGLTF } from "@react-three/drei";
+import { Canvas, type ThreeEvent, useFrame } from "@react-three/fiber";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import * as THREE from "three";
 import { fill, type Key, useT } from "../i18n";
 import type { Visit } from "../types";
 import { DOMAINS, type Domain, domainScore, hasSensor, lossColor, lost } from "./domains";
 
 type Region = Domain | "neck";
-type Shape = { region: Region | null; kind: "sphere" | "capsule"; size: [number, number]; pos: [number, number, number]; rot?: number };
 
-// A simple figure from primitives, about 3.4 units tall. region null = not tied to a score.
-const SHAPES: Shape[] = [
-  { region: "bulbar", kind: "sphere", size: [0.3, 0], pos: [0, 3.02, 0] },
-  { region: "neck", kind: "capsule", size: [0.11, 0.16], pos: [0, 2.64, 0] },
-  { region: "respiratory", kind: "capsule", size: [0.36, 0.5], pos: [0, 2.08, 0] },
-  { region: null, kind: "capsule", size: [0.3, 0.3], pos: [0, 1.42, 0] },
-  { region: "fine", kind: "capsule", size: [0.1, 0.48], pos: [-0.47, 2.06, 0], rot: -0.14 },
-  { region: "fine", kind: "capsule", size: [0.09, 0.44], pos: [-0.55, 1.42, 0], rot: -0.05 },
-  { region: "fine", kind: "sphere", size: [0.1, 0], pos: [-0.57, 1.05, 0] },
-  { region: "fine", kind: "capsule", size: [0.1, 0.48], pos: [0.47, 2.06, 0], rot: 0.14 },
-  { region: "fine", kind: "capsule", size: [0.09, 0.44], pos: [0.55, 1.42, 0], rot: 0.05 },
-  { region: "fine", kind: "sphere", size: [0.1, 0], pos: [0.57, 1.05, 0] },
-  { region: "gross", kind: "capsule", size: [0.13, 0.62], pos: [-0.19, 0.82, 0] },
-  { region: "gross", kind: "capsule", size: [0.13, 0.62], pos: [0.19, 0.82, 0] },
-  { region: "gross", kind: "capsule", size: [0.11, 0.56], pos: [-0.2, 0.1, 0] },
-  { region: "gross", kind: "capsule", size: [0.11, 0.56], pos: [0.2, 0.1, 0] },
-];
-
-function Part({ shape, color, worse, hovered, onHover }: {
-  shape: Shape; color: Color; worse: boolean; hovered: boolean; onHover: (r: Region | null) => void;
-}) {
-  const mesh = useRef<Mesh>(null);
-  useFrame(({ clock }, dt) => {
-    const m = mesh.current?.material as MeshStandardMaterial | undefined;
-    if (!m) return;
-    m.color.lerp(color, Math.min(1, dt * 4)); // ease into the new visit's colour
-    const pulse = worse ? 0.18 + 0.18 * Math.sin(clock.elapsedTime * 4) : 0;
-    m.emissive.copy(m.color).multiplyScalar(hovered ? 0.35 : pulse);
-  });
-  const [a, b] = shape.size;
-  return (
-    <mesh ref={mesh} position={shape.pos} rotation={[0, 0, shape.rot ?? 0]}
-      onPointerOver={(e) => (e.stopPropagation(), shape.region && onHover(shape.region))}
-      onPointerOut={() => onHover(null)}>
-      {shape.kind === "sphere" ? <sphereGeometry args={[a, 32, 24]} /> : <capsuleGeometry args={[a, b, 8, 20]} />}
-      <meshStandardMaterial roughness={0.55} metalness={0.05} color="#cdd9e6" />
-    </mesh>
-  );
+export interface RegionState {
+  loss: number | null;
+  worse: boolean;
+  text: string;
 }
-
-export interface RegionState { loss: number | null; worse: boolean; text: string }
 
 export function regionStates(shown: Visit[], t: (key: Key) => string = (k) => k): Record<Region, RegionState> {
   const now = shown[shown.length - 1];
@@ -58,46 +21,157 @@ export function regionStates(shown: Visit[], t: (key: Key) => string = (k) => k)
   for (const d of Object.keys(DOMAINS) as Domain[]) {
     const score = domainScore(now, d);
     const prev = before ? domainScore(before, d) : null;
-    out[d] = { loss: lost(score), worse: score !== null && prev !== null && score < prev,
-      text: score === null ? t("notScored") : `${score} / 12${prev !== null && score !== prev ? ` (${fill(t("wasN"), { n: prev })})` : ""}` };
+    out[d] = {
+      loss: lost(score),
+      worse: score !== null && prev !== null && score < prev,
+      text:
+        score === null
+          ? t("notScored")
+          : `${score} / 12${prev !== null && score !== prev ? ` (${fill(t("wasN"), { n: prev })})` : ""}`,
+    };
   }
-  // Neck: no ALSFRS-R item; coloured by peak speed of the latest neck test against the patient's first one.
   const tests = shown.filter((v) => hasSensor(v.sensor));
   const first = tests[0]?.sensor?.neck_peak_vel_dps ?? null;
   const latest = hasSensor(now.sensor) ? now.sensor.neck_peak_vel_dps : null;
-  out.neck = latest === null || first === null
-    ? { loss: null, worse: false, text: t("noNeckAtVisit") }
-    : { loss: Math.max(0, 1 - latest / first) * 2, worse: tests.length > 1 && latest < first,
-        text: `${fill(t("neckPeak"), { v: Math.round(latest) })} (${tests.length > 1 ? fill(t("firstTestN"), { v: Math.round(first) }) : t("firstTest")})` };
+  out.neck =
+    latest === null || first === null
+      ? { loss: null, worse: false, text: t("noNeckAtVisit") }
+      : {
+          loss: Math.max(0, 1 - latest / first) * 2,
+          worse: tests.length > 1 && latest < first,
+          text: `${fill(t("neckPeak"), { v: Math.round(latest) })} (${tests.length > 1 ? fill(t("firstTestN"), { v: Math.round(first) }) : t("firstTest")})`,
+        };
   return out;
 }
 
-const LABELS: Record<Region, Key> = { bulbar: "domBulbar", fine: "domFine", gross: "domGross", respiratory: "domResp",
-  neck: "domNeck" };
+const LABELS: Record<Region, Key> = {
+  bulbar: "domBulbar",
+  neck: "domNeck",
+  respiratory: "domResp",
+  fine: "domFine",
+  gross: "domGross",
+};
+
+/** Classify a vertex on Blender-baked body_posed.glb (centered at y = -0.90 .. +0.90m). */
+function classifyVertex(x: number, y: number): Region | null {
+  const ax = Math.abs(x);
+  if (y > 0.64) return "bulbar";
+  if (y > 0.52 && ax < 0.14) return "neck";
+  if (ax > 0.22 && y > -0.15) return "fine";
+  if (y >= 0.18 && y <= 0.54 && ax <= 0.22) return "respiratory";
+  if (y < 0.06) return "gross";
+  return null;
+}
+
+function BlenderBodyModel({
+  colors,
+  hover,
+  onHover,
+}: {
+  colors: Record<Region, THREE.Color>;
+  hover: Region | null;
+  onHover: (r: Region | null) => void;
+}) {
+  const { nodes } = useGLTF("/models/body_posed.glb") as unknown as {
+    nodes: Record<string, THREE.Mesh>;
+  };
+
+  const geometry = useMemo(() => {
+    const mesh = Object.values(nodes).find((n) => n.isMesh && n.geometry);
+    if (!mesh) return null;
+    const g = mesh.geometry.clone();
+    g.computeVertexNormals();
+    return g;
+  }, [nodes]);
+
+  const neutral = useMemo(() => new THREE.Color("#d0d7e2"), []);
+  const dim = useMemo(() => new THREE.Color("#b4bcc8"), []);
+
+  useEffect(() => {
+    if (!geometry) return;
+    const pos = geometry.attributes.position;
+    if (!pos) return;
+    const tmp = new THREE.Color();
+    const arr = new Float32Array(pos.count * 3);
+    for (let i = 0; i < pos.count; i++) {
+      const reg = classifyVertex(pos.getX(i), pos.getY(i));
+      if (reg) {
+        tmp.copy(colors[reg]);
+        if (hover && hover !== reg) tmp.lerp(dim, 0.6);
+      } else {
+        tmp.copy(neutral);
+      }
+      arr[i * 3] = tmp.r;
+      arr[i * 3 + 1] = tmp.g;
+      arr[i * 3 + 2] = tmp.b;
+    }
+    geometry.setAttribute("color", new THREE.BufferAttribute(arr, 3));
+    geometry.attributes.color.needsUpdate = true;
+  }, [geometry, colors, hover, neutral, dim]);
+
+  const groupRef = useRef<THREE.Group>(null);
+  const meshRef = useRef<THREE.Mesh>(null);
+  useFrame(({ clock }) => {
+    if (!groupRef.current || hover !== null) return;
+    groupRef.current.rotation.y = Math.sin(clock.elapsedTime * 0.35) * 0.35;
+  });
+
+  if (!geometry) return null;
+
+  const handleMove = (e: ThreeEvent<PointerEvent>) => {
+    e.stopPropagation();
+    if (!meshRef.current) return;
+    const local = meshRef.current.worldToLocal(e.point.clone());
+    onHover(classifyVertex(local.x, local.y));
+  };
+
+  return (
+    <group ref={groupRef}>
+      <mesh
+        ref={meshRef}
+        geometry={geometry}
+        castShadow
+        receiveShadow
+        onPointerMove={handleMove}
+        onPointerOut={() => onHover(null)}
+      >
+        <meshStandardMaterial vertexColors roughness={0.72} metalness={0.04} side={THREE.DoubleSide} />
+      </mesh>
+      <ContactShadows position={[0, -0.91, 0]} opacity={0.24} scale={2.6} blur={2.4} far={2.4} />
+    </group>
+  );
+}
+
+useGLTF.preload("/models/body_posed.glb");
 
 export default function BodyMap({ shown }: { shown: Visit[] }) {
   const [hover, setHover] = useState<Region | null>(null);
   const t = useT();
   const states = useMemo(() => regionStates(shown, t), [shown, t]);
-  const colors = useMemo(() => Object.fromEntries(
-    Object.entries(states).map(([r, s]) => [r, lossColor(s.loss)])) as Record<Region, Color>, [states]);
-  const neutral = useMemo(() => lossColor(0), []);
+  const colors = useMemo(
+    () => Object.fromEntries(Object.entries(states).map(([r, s]) => [r, lossColor(s.loss)])) as Record<Region, THREE.Color>,
+    [states],
+  );
 
   return (
     <div className="three-panel">
       <div className="three-canvas" aria-label="3D body coloured by ALSFRS-R domain">
-        <Canvas camera={{ position: [0, 1.7, 5.6], fov: 38 }} dpr={[1, 2]}>
-          <ambientLight intensity={0.75} />
-          <directionalLight position={[3, 5, 4]} intensity={1.6} />
-          <directionalLight position={[-4, 2, -3]} intensity={0.5} />
-          <group position={[0, -1.6, 0]}>
-            {SHAPES.map((s, i) => (
-              <Part key={i} shape={s} color={s.region ? colors[s.region] : neutral}
-                worse={!!s.region && states[s.region].worse} hovered={!!s.region && s.region === hover} onHover={setHover} />
-            ))}
-          </group>
-          <OrbitControls enableZoom={false} enablePan={false} autoRotate={hover === null} autoRotateSpeed={0.8}
-            minPolarAngle={Math.PI / 3} maxPolarAngle={(2 * Math.PI) / 3} />
+        <Canvas camera={{ position: [0, 0.02, 3.3], fov: 36 }} dpr={[1, 2]}>
+          <color attach="background" args={["#f6f6f5"]} />
+          <ambientLight intensity={0.55} />
+          <directionalLight position={[2.5, 4.5, 4]} intensity={1.2} />
+          <directionalLight position={[-3, 2, -3]} intensity={0.5} color="#dbe8f8" />
+          <Suspense fallback={null}>
+            <Environment preset="studio" environmentIntensity={0.4} />
+            <BlenderBodyModel colors={colors} hover={hover} onHover={setHover} />
+          </Suspense>
+          <OrbitControls
+            target={[0, 0, 0]}
+            enableZoom={false}
+            enablePan={false}
+            minPolarAngle={Math.PI / 3}
+            maxPolarAngle={(2 * Math.PI) / 3}
+          />
         </Canvas>
       </div>
       <ul className="three-legend">
@@ -110,7 +184,9 @@ export default function BodyMap({ shown }: { shown: Visit[] }) {
         ))}
       </ul>
       <div className="three-scale small muted">
-        <span>{t("fullFunction")}</span><i className="ramp" /><span>{t("lostFunction")}</span>
+        <span>{t("fullFunction")}</span>
+        <i className="ramp" />
+        <span>{t("lostFunction")}</span>
         <span className="pulse-note">{t("pulsingNote")}</span>
       </div>
     </div>

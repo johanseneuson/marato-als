@@ -11,7 +11,7 @@ v3 plus 25 new, all from T98 or the verified VOC-ALS descriptor) and all account
 |---|---|---|
 | 9,751 | PRO-ACT patients | T5 |
 | 0.85 / 0.83 | AUC at 180 d, nutrition / NIV | T7 |
-| 0.81 / 0.78 vs 0.72 / 0.70 | follow-up C-index: updated vs first-visit Cox | T8 (real PRO-ACT table) |
+| 0.81 / 0.78 vs 0.71 / 0.70 | follow-up C-index: updated vs first-visit Cox | T8 (real PRO-ACT table) |
 | 0.80 | which-first AUC, all landmark visits | T71 |
 | 7 | outcome definitions under which updating still wins | T77 |
 | 0.77 | VOC-ALS syllable rate, AUC for impaired swallowing | T98 |
@@ -59,7 +59,7 @@ v3 plus 25 new, all from T98 or the verified VOC-ALS descriptor) and all account
 | 1,679 / 1,618 | held-out patients, nutrition / NIV | T7 |
 | 0.85 / 0.83 (180 d), 0.83 / 0.83 (365 d) | AUC | T7 |
 | 0.166 / 0.171 vs 0.249 / 0.250 | Brier at 365 d vs no-covariate reference | T7 |
-| Table 1: 0.57, 0.57, 0.76, 0.73, 0.76, 0.73, 0.56, 0.56, 0.72, 0.70, 0.81, 0.78 | C-index by comparator and visit type | T8 (real PRO-ACT tables) |
+| Table 1: 0.57, 0.57, 0.76, 0.73, 0.76, 0.73, 0.56, 0.56, 0.71, 0.70, 0.81, 0.78 | C-index by comparator and visit type | T8 (real PRO-ACT tables) |
 | 667 of 1,476; 0.80 (0.77–0.83); 0.77; 54.2% vs 52.0%; 33.1% vs 34.4%; 0.77 | which comes first | T71 |
 | 0.76, 0.78, 0.82; 0.73, 0.76, 0.79; 0.84; 0.70; 0.69 vs 0.81 | subgroups | T72 |
 | 59 vs 174 °/s; −21.1 vs −17.1; 0.36 vs 0.07; 13.9 vs 20.0 s | sensor features on SYNTHETIC motion | T13 |
@@ -74,3 +74,20 @@ v3 plus 25 new, all from T98 or the verified VOC-ALS descriptor) and all account
 | 25% | act-before threshold; decision curve run only on SYNTHETIC data, so no claim made | T7 (*design*), T79 |
 
 Not counted as claims: section and table layout numbers (`Section~3`, `\multicolumn{3}`), the `R^2` exponent.
+
+## Paper v5 (#157)
+| number(s) | claim | source |
+|---|---|---|
+| 0.80 vs 0.72, 0.77 vs 0.69; gain 0.08 (0.07-0.10); AUC180 0.77 / 0.72; 0.69 / 0.64 | model vs straight-line extrapolation | T140 |
+| 200 bootstraps; 25%; 180 / 365 days | decision-curve settings | T79 (*design*) |
+| 10%, 7%, 50%; 0.047 (0.032-0.059), 0.051 (0.038-0.064); 0.130, 0.121 | net benefit on real PRO-ACT | T79 |
+| 874, 717; 18.8%, 8.9%; 120 days; 57.6% vs 29.5% | warning before the first proxy | T113 |
+
+## Honest-numbers update (#172)
+| number(s) | claim | source |
+|---|---|---|
+| -0.01 to 0.00; 0.05 to 0.14; 0, 6, 12 months | model vs current-visit Cox and vs threshold rule, one row per patient | T166 (PRO-ACT table) |
+| 0.80 vs 0.82; 0.80 vs 0.86; 807, 454 | Lizio-style refit vs ours | T167 |
+| 0.91 | published c-index, not comparable | lizio2026 |
+| 0.80; 0.055 vs 0.087 | competing risks with death | T168 |
+| 1,431; 78%, 16%, 94%; 98 days; 0.79; 28%, 1% | gastrostomy marker | T169 |

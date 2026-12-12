@@ -18,3 +18,4 @@ paper/*.blg
 paper/*.synctex.gz
 *.tmp
 paper/main.pdf
+sensor/web/vendor/

@@ -2,13 +2,13 @@
 .sensor-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
 .sensor-head h2 { margin: 0 0 4px; }
 .sensor-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-.sensor-open { background: var(--accent); color: #fff; text-decoration: none; padding: 8px 14px; border-radius: 8px; font-weight: 600; white-space: nowrap; }
-.sensor-actions button { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 8px 12px; cursor: pointer; font: inherit; }
+.sensor-open { background: var(--accent); color: #fff; text-decoration: none; padding: 7px 14px; border-radius: var(--r); font-weight: 500; white-space: nowrap; }
+.sensor-actions button { border: 1px solid var(--line); background: var(--surface); border-radius: var(--r); padding: 7px 12px; cursor: pointer; font: inherit; }
 .sensor-actions button.on { border-color: #d5e3cb; background: #f1f6ee; color: #2f6b1f; font-weight: 600; }
-.sensor-live { margin: 12px 0 0; padding: 8px 12px; border-radius: 8px; font-size: 14px; background: #f1f6ee; border: 1px solid #d5e3cb; }
+.sensor-live { margin: 12px 0 0; padding: 8px 12px; border-radius: var(--r); font-size: 14px; background: #f1f6ee; border: 1px solid #d5e3cb; }
 .sensor-live.off { background: #fdecea; border-color: #f2b8b5; color: #8c1d18; }
-.sensor-values { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin: 14px 0 6px; }
-.sensor-values div { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.sensor-values { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 14px 0 6px; }
+.sensor-values div { border: 1px solid var(--line); border-radius: var(--r); padding: 10px 12px; }
 .sensor-values dt { font-size: 12px; color: #6b6b6b; }
 .sensor-values dd { margin: 4px 0 0; font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .sensor-fresh { animation: sensor-glow 2.4s ease-out; }

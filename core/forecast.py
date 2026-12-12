@@ -1,8 +1,9 @@
 """Dynamic two-outcome forecast: at each visit, time to the nutrition event and to the NIV event.
 
 One Weibull accelerated-failure-time model per outcome, fitted on landmark rows (one per patient-visit, unweighted:
-weighting each patient equally overstated risk by up to 10 points on a validation split). "Which comes first" combines the two curves assuming the times are independent given
-the features [assumed].
+weighting each patient equally overstated risk by up to 10 points on a validation split). "Which comes first" uses
+cause-specific Weibull competing-risks models (nutrition, NIV, same visit, and death when PRO-ACT's death form is
+present), falling back to the independence product when too few first-events exist to fit them.
 
     python -m core.forecast train --data synth|proact     # fit, evaluate, save data/models/forecast_<data>.pkl
 """
@@ -55,8 +56,11 @@ class Forecaster:
     def __init__(self, penalizer: float = 0.01):
         self.penalizer = penalizer
         self.models: dict[str, WeibullAFTFitter] = {}
+        self.cause_models: dict[str, WeibullAFTFitter] = {}
 
-    def fit(self, lm: pd.DataFrame, data: str) -> Forecaster:
+    def fit(self, lm: pd.DataFrame, data: str, deaths: pd.Series | None = None) -> Forecaster:
+        from core.competing import first_events, fit_cause_models, load_deaths
+
         self.data = data
         x = features(lm)
         self.medians = x.median().fillna(0)
@@ -69,11 +73,12 @@ class Forecaster:
             train["T"], train["E"] = lm[f"{e}_time"][rows], lm[f"{e}_event"][rows]
             self.models[e] = WeibullAFTFitter(penalizer=self.penalizer).fit(
                 train, "T", "E")
+        if deaths is None:
+            deaths = load_deaths(ROOT / "data" / "raw" / "proact") if data == "proact" else pd.Series(dtype=float)
+        self.cause_models = fit_cause_models(z, first_events(lm, deaths), self.penalizer)
         return self
 
-    def survival(self, x: pd.DataFrame, event: str, times: np.ndarray) -> np.ndarray:
-        """P(still event-free at t), shape (len(x), len(times))."""
-        m = self.models[event]
+    def _survival_of(self, m: WeibullAFTFitter, x: pd.DataFrame, times: np.ndarray) -> np.ndarray:
         z = (x.fillna(self.medians) - self.mean) / self.std
         beta = m.params_.loc["lambda_"]
         lam = np.exp(z[beta.index.drop("Intercept")].to_numpy() @ beta.drop("Intercept").to_numpy()
@@ -81,11 +86,20 @@ class Forecaster:
         rho = np.exp(m.params_.loc["rho_"]["Intercept"])
         return np.exp(-(np.asarray(times, float)[None, :] / lam[:, None]) ** rho)
 
+    def survival(self, x: pd.DataFrame, event: str, times: np.ndarray) -> np.ndarray:
+        """P(still event-free at t), shape (len(x), len(times))."""
+        return self._survival_of(self.models[event], x, times)
+
     def p_resp_first(self, x: pd.DataFrame) -> np.ndarray:
-        sn, sr = self.survival(x, "nutrition", GRID), self.survival(x, "niv", GRID)
-        p_resp = ((sr[:, :-1] - sr[:, 1:]) * (sn[:, :-1] + sn[:, 1:]) / 2).sum(axis=1)
-        p_nutr = ((sn[:, :-1] - sn[:, 1:]) * (sr[:, :-1] + sr[:, 1:]) / 2).sum(axis=1)
-        return p_resp / np.maximum(p_resp + p_nutr, 1e-12)
+        """P(NIV proxy before nutrition proxy) from cause-specific models; falls back to independence if unfitted."""
+        from core.competing import incidence
+
+        causes = getattr(self, "cause_models", None) or {}
+        if {"nutrition", "niv"} <= causes.keys():
+            f = incidence({name: self._survival_of(m, x, GRID) for name, m in causes.items()})
+        else:
+            f = incidence({name: self.survival(x, name, GRID) for name in EVENTS})
+        return f["niv"][:, -1] / np.maximum(f["niv"][:, -1] + f["nutrition"][:, -1], 1e-12)
 
     def predict(self, visits: list[dict | Visit]) -> dict:
         """CONTRACT forecast JSON for one patient's ordered visits."""
@@ -300,7 +314,7 @@ def write_model_card(data: str, lm: pd.DataFrame, train: pd.DataFrame, test: pd.
         "limitations": [
             "Outcomes are proxies; ALSFRS-R item cut-offs are assumed, weight and FVC thresholds are sourced.",
             "Internal validation on clinical-trial participants only; no external or clinic cohort.",
-            "Which-comes-first assumes the two event times are independent given the features.",
+            "Which-comes-first uses cause-specific competing-risks models (death included when recorded; death records are incomplete across trials and same-visit events are excluded from the two-way share).",
             "Act-before date = first day with >= 25% predicted risk of either event (assumed threshold).",
             "Drivers are model associations, not causal effects. Research prototype, not a medical device.",
         ],

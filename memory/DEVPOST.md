@@ -13,7 +13,7 @@ predicts tube placement within 6 months, once, from 263 patients.
 - **Two forecasts at every visit.** From routine data (ALSFRS-R items, weight, lung function) ALS Compass forecasts the
   nutrition window (gastrostomy) and the breathing-support window (NIV), with 80% ranges, the probability that breathing
   comes first, and an "act before" date.
-- **Explains changes.** When a new visit moves the forecast, it says why ("swallowing dropped 3→2"), with one note for the
+- **Explains changes.** When a new visit moves the forecast, it says why ("swallowing dropped 4→3"), with one note for the
   neurologist and a gentler one for the family. The notes can be generated in Catalan, Spanish or English; any number in
   them must match the forecast, otherwise a plain template is used.
 - **Visit-by-visit replay.** Watch the curves move as visits are added, with the previous forecast dashed.
@@ -48,13 +48,24 @@ predicts tube placement within 6 months, once, from 263 patients.
     doing what.
 
 ## Results (held-out PRO-ACT patients)
+**Most accuracy comes from where the patient is today; we add both risks, their order and a guideline-anchored window, refreshed every visit.**
+
 | | Nutrition | NIV |
 |---|---|---|
 | C-index, all visits | 0.80 | 0.77 |
 | AUC at 180 days | 0.85 | 0.83 |
-| Follow-up visits, C-index: updated every visit vs first-visit model | **0.81 vs 0.72** | **0.78 vs 0.70** |
+| Follow-up visits, C-index: updated every visit vs first-visit model | **0.81 vs 0.71** | **0.78 vs 0.70** |
 | C-index at visit 1 → visit 3 and later | 0.76 → 0.82 | 0.73 → 0.79 |
 
+- **The history adds little.** At 0, 6 and 12 months a Cox model that sees only the current visit ranks patients as well
+  as ours (C-index gap -0.01 to 0.00). Ours beats a no-fit threshold rule by 0.05 to 0.14.
+- **Against the published specification.** A Lizio-style model (age, bulbar subscore, FVC) refitted on the same task:
+  AUC 0.80 vs our 0.82 at the first visit, 0.80 vs 0.86 at 6 months. Their published 0.91 is not comparable (real
+  gastrostomy, clinic patients).
+- **Real tube marker.** Where PRO-ACT marks a tube, our nutrition proxy had fired at or before it in 94% of patients
+  (median 98 days earlier).
+- **Death.** The app's which-first ignores it. A competing-risks version ranks the same and is better calibrated; not yet
+  in the app.
 - **Which comes first:** AUC 0.80 (95% CI 0.77–0.83), 52.0% predicted vs 54.2% observed NIV-first; for bulbar onset
   34.4% vs 33.1%. The order is known for only part of the visits, so this group is selected.
 - **Weak spots:** bulbar onset for nutrition (C-index 0.69) and visits without FVC for NIV (0.70).
@@ -71,7 +82,8 @@ predicts tube placement within 6 months, once, from 263 patients.
   on Windows; two agents once shared one folder and stepped on each other's branch. One agent per folder fixed it.
 
 ## What we learned
-- Updating a forecast at every visit matters more than a fancier first-visit model.
+- Using today's visit matters more than a fancier first-visit model. The patient's past slopes add little beyond it, which
+  we only saw after scoring one row per patient against a current-visit comparator.
 - Every number needs a reproducible command. Every medical claim needs a source and a quote, or it gets labelled
   unconfirmed. We kept a verified literature file for exactly this.
 - Agents go fast when interfaces are fixed early, and slow down at anything that needs a human: data access, devices,

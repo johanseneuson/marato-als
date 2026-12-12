@@ -2,8 +2,8 @@
   "nutrition": { "median_days": 75, "p10_days": 30, "p90_days": 150, "curve": [[0,1.0],[30,0.9],[60,0.62],[90,0.41],[120,0.25],[150,0.1],[180,0.05]] },
   "niv": { "median_days": 210, "p10_days": 120, "p90_days": 330, "curve": [[0,1.0],[30,0.99],[60,0.95],[90,0.88],[120,0.8],[150,0.7],[180,0.58],[240,0.42],[300,0.25],[360,0.12]] },
   "p_resp_first": 0.18, "act_before_day": 60,
-  "drivers": [ { "feature": "q3_swallowing", "change": -1, "effect_days": -45, "text": "Swallowing score dropped 3→2" },
-               { "feature": "weight_kg", "change": -2.6, "effect_days": -20, "text": "Lost 2.6 kg since last visit (6% from baseline)" } ],
-  "summary_clinician": "Nutritional threshold likely within ~2.5 months (80% band 1-5); NIV criteria later (~7 months). Discuss gastrostomy now, while FVC is 71%.",
-  "summary_family": "Eating safely is likely to become harder in the next few months. Talking now about a feeding tube keeps the procedure safe and simple.",
+  "drivers": [ { "feature": "weight_kg", "change": -2.6, "effect_days": -45, "text": "Lost 2.6 kg since last visit (6% from baseline)" },
+               { "feature": "fvc_pct_pred", "change": -9, "effect_days": -20, "text": "FVC fell 80%→71% predicted" } ],
+  "summary_clinician": "Nutritional threshold likely within ~2.5 months (80% band 1-5); NIV criteria later (~7 months). Research prototype: proxy outcomes, not a clinical recommendation.",
+  "summary_family": "Eating and swallowing may get harder in the next few months. Every person is different and this estimate is updated at each visit. Talking about options early, such as a feeding tube or a breathing mask, keeps choices open.",
   "model": "mock", "synthetic_data": true }
