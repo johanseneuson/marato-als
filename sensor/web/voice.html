@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NeckSense · voice test (pa-ta-ka)</title>
+<style>
+  :root { --bg:#0e1116; --card:#161b22; --fg:#e6edf3; --mut:#8b949e; --acc:#4cc2ff; --you:#f2cc60; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.45 system-ui, -apple-system, Segoe UI, sans-serif; background:var(--bg); color:var(--fg); }
+  header { padding:14px 22px; display:flex; align-items:baseline; gap:12px; border-bottom:1px solid #222a33; flex-wrap:wrap; }
+  header h1 { margin:0; font-size:18px; } header small { color:var(--mut); } header a { color:var(--acc); margin-left:auto; font-size:14px; }
+  main { display:grid; grid-template-columns: minmax(320px, 1fr) minmax(320px, 1fr); gap:18px; padding:18px 22px; }
+  .card { background:var(--card); border-radius:12px; padding:16px; }
+  #prompt { font-size:30px; font-weight:700; text-align:center; padding:22px 8px 6px; letter-spacing:.04em; min-height:84px; }
+  #sub { text-align:center; color:var(--mut); min-height:22px; }
+  #bar { height:6px; background:#222a33; border-radius:3px; overflow:hidden; margin:14px 0 4px; }
+  #bar > div { height:100%; width:0; background:var(--acc); transition:width .1s linear; }
+  canvas { width:100%; display:block; background:#0e1116; border-radius:8px; }
+  button { background:var(--acc); color:#001018; border:0; border-radius:8px; padding:10px 16px; font-weight:600; cursor:pointer; font-size:15px; }
+  button:disabled { opacity:.4; cursor:default; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:10px; }
+  .feat { display:grid; grid-template-columns: repeat(2, 1fr); gap:10px; margin:12px 0; }
+  .feat div { background:#0e1116; border-radius:8px; padding:10px; } .feat b { font-size:22px; display:block; }
+  .feat span { color:var(--mut); font-size:12px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; } td { padding:3px 4px; color:var(--mut); }
+  .note { color:var(--mut); font-size:12.5px; margin-top:12px; }
+  #status { color:var(--mut); font-size:13px; }
+  @media (max-width: 800px) { main { grid-template-columns: 1fr; padding:12px; gap:12px; } #prompt { font-size:26px; } button { padding:12px 16px; } }
+</style>
+</head>
+<body>
+<header><h1>Voice test</h1><small>pa-ta-ka syllable repetition · ALS Compass · research prototype, not a medical device</small>
+  <a href="./">← neck test</a></header>
+<main>
+  <section class="card">
+    <div id="prompt">Repeat “pa-pa-pa…”</div>
+    <div id="sub">Three 6-second rounds: /pa/, /ta/, /ka/. As fast and as steadily as you can, in one breath.</div>
+    <div id="bar"><div></div></div>
+    <div class="row"><button id="start">Start voice test</button><span id="status">Microphone is used only in this browser; no audio is sent anywhere.</span></div>
+    <canvas id="wave" width="900" height="300" style="margin-top:12px"></canvas>
+  </section>
+  <section class="card">
+    <div class="feat">
+      <div><b id="rate">–</b><span>syllables per second (mean of 3)</span></div>
+      <div><b id="irr">–</b><span>irregularity (CV of gaps; lower = steadier)</span></div>
+    </div>
+    <table id="perTask"></table>
+    <h3 style="font-size:14px;margin:16px 0 6px">Where this sits in real data (VOC-ALS)</h3>
+    <canvas id="ref" width="900" height="300"></canvas>
+    <p class="note">The reference comes from real VOC-ALS recordings from the ALS Centre in Naples: 102 people with ALS
+      and 51 healthy controls, in Italian, recorded on a phone at 8 kHz. Bars show the median and interquartile range of
+      syllable rate by ALSFRS-R swallowing score. In that data, slower syllable repetition went with worse swallowing
+      (Spearman 0.51). It is exploratory and cross-sectional: a single result here is not a diagnosis and is not used
+      by the forecast.</p>
+  </section>
+</main>
+<script type="module">
+import { ddkFeatures, envelopeDb, VOC_ALS_REFERENCE } from "./voice.mjs";
+
+const TASKS = [["pa", "Repeat “pa-pa-pa…”"], ["ta", "Repeat “ta-ta-ta…”"], ["ka", "Repeat “ka-ka-ka…”"]];
+const SECONDS = 6;
+const $ = (id) => document.getElementById(id);
+const results = [];
+
+function drawWave(x, sr, f, label) {
+  const c = $("wave"), g = c.getContext("2d"), W = c.width, H = c.height;
+  g.clearRect(0, 0, W, H);
+  const peak = x.reduce((m, v) => Math.max(m, Math.abs(v)), 0) || 1;
+  const db = envelopeDb(Float64Array.from(x, (v) => v / peak), sr);
+  const dur = x.length / sr, X = (t) => (t / dur) * W;
+  g.strokeStyle = "#2f81f7aa"; g.beginPath();
+  const step = Math.max(1, Math.floor(x.length / W));
+  for (let px = 0; px < W; px++) {
+    let lo = 0, hi = 0;
+    for (let i = px * step; i < Math.min(x.length, (px + 1) * step); i++) { lo = Math.min(lo, x[i]); hi = Math.max(hi, x[i]); }
+    g.moveTo(px, H / 2 - (hi / peak) * H * 0.42); g.lineTo(px, H / 2 - (lo / peak) * H * 0.42);
+  }
+  g.stroke();
+  const lo = Math.min(...db), hi = Math.max(...db);
+  g.strokeStyle = "#e6edf3"; g.lineWidth = 1.5; g.beginPath();
+  db.forEach((v, k) => { const y = H - 8 - ((v - lo) / (hi - lo || 1)) * (H - 16); k ? g.lineTo(X(k * 0.01), y) : g.moveTo(0, y); });
+  g.stroke(); g.lineWidth = 1;
+  g.fillStyle = "#f2cc60";
+  for (const t of f.times) { g.beginPath(); g.arc(X(t), 14, 5, 0, 7); g.fill(); g.fillRect(X(t) - 0.5, 14, 1, H - 22); }
+  g.font = "22px system-ui"; g.fillStyle = "#0e1116cc"; g.fillRect(0, H - 40, W, 40); g.fillStyle = "#e6edf3";
+  g.fillText(`/${label}/  ${f.syllables} syllables detected` + (Number.isFinite(f.ddk_rate) ? ` · ${f.ddk_rate.toFixed(2)}/s` : ""), 10, H - 12);
+}
+
+function drawRef(you) {
+  const c = $("ref"), g = c.getContext("2d"), W = c.width, H = c.height, L = 330, R = W - 20, max = 6;
+  g.clearRect(0, 0, W, H);
+  const X = (v) => L + (v / max) * (R - L), rowH = (H - 40) / VOC_ALS_REFERENCE.length;
+  g.font = "21px system-ui"; g.textBaseline = "middle";
+  VOC_ALS_REFERENCE.forEach((r, i) => {
+    const y = 14 + rowH * (i + 0.5);
+    g.fillStyle = "#8b949e"; g.fillText(`${r.group} (n=${r.n})`, 6, y);
+    g.fillStyle = i === 0 ? "#2a78d6" : ["#3fb950", "#f0883e", "#f85149"][i - 1];
+    g.globalAlpha = 0.55; g.fillRect(X(r.q25), y - 12, X(r.q75) - X(r.q25), 24); g.globalAlpha = 1;
+    g.fillRect(X(r.median) - 2, y - 15, 4, 30);
+  });
+  g.strokeStyle = "#30363d"; g.fillStyle = "#8b949e";
+  for (let v = 0; v <= max; v++) { g.beginPath(); g.moveTo(X(v), H - 26); g.lineTo(X(v), H - 20); g.stroke(); g.fillText(String(v), X(v) - 6, H - 10); }
+  if (Number.isFinite(you)) {
+    g.strokeStyle = "#f2cc60"; g.lineWidth = 3; g.beginPath(); g.moveTo(X(Math.min(you, max)), 6); g.lineTo(X(Math.min(you, max)), H - 26); g.stroke(); g.lineWidth = 1;
+    g.fillStyle = "#f2cc60"; g.fillText(`you: ${you.toFixed(2)}/s`, Math.min(X(Math.min(you, max)) + 6, W - 150), 14);
+  }
+}
+
+async function record(stream, seconds, onTick) {
+  const ctx = new AudioContext();
+  const src = ctx.createMediaStreamSource(stream);
+  const proc = ctx.createScriptProcessor(4096, 1, 1);
+  const chunks = [];
+  proc.onaudioprocess = (e) => chunks.push(Float32Array.from(e.inputBuffer.getChannelData(0)));
+  src.connect(proc); proc.connect(ctx.destination);
+  const t0 = performance.now();
+  await new Promise((done) => {
+    const tick = () => { const p = (performance.now() - t0) / 1000 / seconds; onTick(Math.min(p, 1)); p >= 1 ? done() : setTimeout(tick, 50); };
+    tick();
+  });
+  proc.disconnect(); src.disconnect();
+  const sr = ctx.sampleRate; await ctx.close();
+  const x = new Float64Array(chunks.reduce((n, c) => n + c.length, 0));
+  let o = 0; for (const c of chunks) { x.set(c, o); o += c.length; }
+  return { x, sr };
+}
+
+function showSummary() {
+  const ok = results.filter((r) => Number.isFinite(r.f.ddk_rate));
+  const mean = (k) => ok.reduce((a, r) => a + r.f[k], 0) / ok.length;
+  $("rate").textContent = ok.length ? mean("ddk_rate").toFixed(2) : "–";
+  $("irr").textContent = ok.length ? mean("ddk_irregularity").toFixed(2) : "–";
+  $("perTask").innerHTML = results.map((r) => `<tr><td>/${r.label}/</td><td>${r.f.syllables} syllables</td><td>${Number.isFinite(r.f.ddk_rate) ? r.f.ddk_rate.toFixed(2) + " /s" : "too few syllables"}</td></tr>`).join("");
+  drawRef(ok.length ? mean("ddk_rate") : NaN);
+}
+
+$("start").onclick = async () => {
+  $("start").disabled = true; results.length = 0; showSummary();
+  let stream;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+  } catch (e) {
+    $("status").textContent = `Microphone not available (${e.name}). On a phone this page needs https.`; $("start").disabled = false; return;
+  }
+  for (const [label, text] of TASKS) {
+    for (let n = 3; n > 0; n--) { $("prompt").textContent = `${n}…`; $("sub").textContent = `Next: ${text}`; await new Promise((r) => setTimeout(r, 700)); }
+    $("prompt").textContent = text; $("sub").textContent = "Go! As fast and steady as you can.";
+    const { x, sr } = await record(stream, SECONDS, (p) => ($("bar").firstElementChild.style.width = `${p * 100}%`));
+    const f = ddkFeatures(x, sr);
+    results.push({ label, f });
+    drawWave(x, sr, f, label); showSummary();
+  }
+  stream.getTracks().forEach((t) => t.stop());
+  $("prompt").textContent = "Done"; $("sub").textContent = "Press Start to repeat.";
+  $("status").textContent = "Result stays on this device."; $("start").disabled = false;
+};
+drawRef(NaN);
+</script>
+</body>
+</html>
