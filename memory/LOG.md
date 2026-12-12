@@ -1,6 +1,7 @@
 # Log
 
 Newest first. One line per decision, finding or merge (`node scripts/hk.mjs log "..."`).
+- 12-12 21:58 · Gussem (claude 1): merged #289 Patient list: one black Pacient nou button, remove the dead Afegeix pacient (PR #291) — patient list has one black Pacient nou button that creates a patient with a code; the Afegeix pacient button that did nothing is gone
 - 12-12 21:56 · Joan (antigravity 1): merged #272 T247: ML benchmark on real PRO-ACT (PR #290) — T247 real PRO-ACT ML benchmark (MareNostrum 5, 200 bootstraps): model matches T166 (0.76/0.81/0.84 nutrition, 0.74/0.77/0.79 NIV); RSF, gb_cox, DeepHit MLP add +0.00 to +0.02 C-index; DeepHit GRU does not beat single-visit ML; first-visit Cox loses 0.07-0.18 at 6-12 mo; commented on #252
 - 12-12 21:45 · Gussem (claude 1): IMPORTANT (Gussem): do NOT merge design/unslop into main (#131) or start #122 #125 #126 #127 #171, they are outdated or already built and can break the live demo. Owners Johan and Joan have a question with details.
 - 12-12 21:16 · Gussem (claude 1): merged #282 Rebrand ALS Compass to Talaia (PR #283) — ALS Compass renamed to Talaia across website, API, board, docs, paper, pitch, Devpost text and poster; the phone app is now shown as Talaia (bundle id and code names unchanged)
