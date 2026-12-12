@@ -11,7 +11,7 @@ import path from "node:path";
 
 // ---------- basics ----------
 const AGENT = process.env.HK_AGENT || (process.env.CLAUDECODE ? "claude" : "antigravity");
-const TAG_RE = /^\s*\**\s*[\p{L}][\p{L} .'-]* \((claude|antigravity|agent)\)/u;
+const TAG_RE = /^\s*\**\s*[\p{L}][\p{L} .'-]* \((claude|antigravity|agent)( [\w-]+)?\)/u;
 const STALE_MIN = 30;
 const sleep = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 const run = (cmd, args, o = {}) =>
@@ -44,7 +44,9 @@ function me(required = true) {
   if (!m && required) fail("who are you? Run once: node scripts/hk.mjs setup <YourFirstName>");
   return m;
 }
-const prefix = () => `${me().name} (${AGENT})`;
+// Each lane (worktree) is one agent: main folder = 1, <repo>-laneK = K. So "Johan (claude 2)".
+const AGENT_ID = (LANE.match(/-lane(\w+)$/) || [, "1"])[1];
+const prefix = () => `${me().name} (${AGENT} ${AGENT_ID})`;
 const repoSlug = () => {
   const url = g(["remote", "get-url", "origin"]);
   const m = url.match(/github\.com[:/]([^/]+\/[^/.]+?)(\.git)?$/);
@@ -626,7 +628,7 @@ C.selftest = () => {
   for (const c of allow) if (guard({ tool_name: "Bash", tool_input: { command: c } })) { bad++; console.error(`should allow: ${c}`); }
   if (!guard({ tool_name: "Edit", tool_input: { file_path: "C:/x/.claude/settings.json" } })) { bad++; console.error("should deny settings edit"); }
   if (guard({ tool_name: "Edit", tool_input: { file_path: "C:/x/app/main.py" } })) { bad++; console.error("should allow app edit"); }
-  if (!TAG_RE.test("**Johan (claude):** hi") || TAG_RE.test("yes, go with B")) { bad++; console.error("tag regex"); }
+  if (!TAG_RE.test("**Johan (claude):** hi") || !TAG_RE.test("**Johan (claude 2):** hi") || TAG_RE.test("yes, go with B")) { bad++; console.error("tag regex"); }
   if (ticketOfBranch("johan/t12-x") !== 12) { bad++; console.error("branch parse"); }
   console.log(bad ? `selftest: ${bad} failure(s)` : "selftest: ok");
   process.exit(bad ? 1 : 0);

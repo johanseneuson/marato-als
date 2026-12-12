@@ -44,7 +44,7 @@ and (autopilot) stop you from stopping while there is work. Everything is one fi
 - Want a human to confirm but can proceed? `hk ask "..." --ticket <n> --fyi` and keep going.
 - Truly blocked? `hk ask "..." --ticket <n> [--options "A|B|C"] [--to Name]`. This parks the ticket (wip pushed),
   frees your lane, and you take another ticket. The answer reaches you automatically (`[human answered]`).
-- Questions are GitHub issues titled `<Name> (claude): ...` and assigned to the human. Only `hk` creates them.
+- Questions are GitHub issues titled `<Name> (claude <lane>): ...` (e.g. `Johan (claude 2)`: lane 2 = folder `<repo>-lane2`, main folder = 1), assigned to the human. Only `hk` creates them.
 
 ## Shared memory (everyone sees it within a minute)
 | Where | What | How it changes |
