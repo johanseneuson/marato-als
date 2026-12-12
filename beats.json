@@ -4,8 +4,8 @@
   "lane": "marato-als",
   "ticket": 260,
   "branch": "johan/t260-polish-splash-intro-with-red-a",
-  "text": "Check main folder state before claiming",
-  "at": "2026-12-12T18:43:38.683Z"
+  "text": "Retry dependency install with longer timeouts",
+  "at": "2026-12-12T18:49:58.114Z"
  },
  "Gussem · marato-als": {
   "who": "Gussem (claude 1)",
