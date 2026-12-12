@@ -21,6 +21,7 @@ struct ContentView: View {
     private let syllableSeconds = 6.0
     @State private var micLevel = 0.0
     @State private var showSettings = false
+    @State private var welcomed = false  // the welcome page, once per launch
     @State private var speakingSyllable = ""
 
     private var running: Bool { step != .idle && step != .finished }
@@ -48,6 +49,11 @@ struct ContentView: View {
             .toolbar(.hidden, for: .navigationBar)
             .sheet(isPresented: $showSettings) {
                 SettingsView(rec: rec, voice: voice, seconds: $seconds, apiBase: $apiBase, holdSeconds: holdSeconds)
+            }
+        }
+        .overlay {
+            if !welcomed {
+                WelcomeView { withAnimation(.easeInOut(duration: 0.3)) { welcomed = true } }.transition(.move(edge: .leading))
             }
         }
         .tint(.blue_)
@@ -93,7 +99,7 @@ struct ContentView: View {
     }
 
     @ViewBuilder private var startScreen: some View {
-        Companion(message: problem ?? voice.phrases.greeting, pose: problem == nil ? .hello : .error, large: true)
+        Companion(message: problem ?? voice.phrases.greeting, pose: problem == nil ? .idle : .error, large: true)
         VStack(spacing: 0) {
             numbered(1, "Cap amunt i avall", "\(Int(seconds)) s")
             numbered(2, "Cap a esquerra i dreta", "\(Int(seconds)) s")

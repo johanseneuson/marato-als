@@ -63,6 +63,7 @@ The app's source files:
   motion as `app/src/three/HeadReplay.tsx`
 - `Voice/`: the spoken Catalan instructions, AI-generated once with Google Gemini TTS (voice "Laomedeia",
   `gemini-3.8-flash-tts`); the app plays these files and sends no audio or text anywhere to speak
+- `WelcomeView.swift`: the first page. `tools/icon.swift` draws the app icon from the guide
 - `BrainDoctor.swift`, `Companion.swift`: the brain doctor guide, drawn and animated in code (own design), and its speech bubble
 - `NeckFeatures.swift`: the maths, pure Swift with no frameworks
 - `MotionRecorder.swift`: the AirPods stream

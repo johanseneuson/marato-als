@@ -126,6 +126,7 @@ struct BrainDoctorDrawing: View {
     var from = DoctorPose.idle
     var blend = 1.0  // 0 = still in `from`, 1 = in `pose`
     var speaking = false
+    var bust = false  // head and coat only, for the app icon
 
     private static func rgb(_ r: Double, _ g: Double, _ b: Double) -> Color { Color(red: r / 255, green: g / 255, blue: b / 255) }
     private let pink = rgb(250, 191, 193), shade = rgb(242, 158, 168), fold = rgb(229, 128, 143), blush = rgb(244, 140, 154)
@@ -180,37 +181,39 @@ struct BrainDoctorDrawing: View {
             .scaledBy(x: 1 / rig.stretch.squareRoot(), y: rig.stretch)
             .translatedBy(x: -200, y: -350)
 
-        // Floor shadow, smaller while in the air.
-        let air = min(1, rig.hop / 34)
-        let width = 200 - air * 60
-        context.fill(Path(ellipseIn: CGRect(x: 196 + rig.x - width / 2, y: 379, width: width, height: 14)),
-                     with: .color(.black.opacity(0.09 - air * 0.04)))
+        if !bust {
+            // Floor shadow, smaller while in the air.
+            let air = min(1, rig.hop / 34)
+            let width = 200 - air * 60
+            context.fill(Path(ellipseIn: CGRect(x: 196 + rig.x - width / 2, y: 379, width: width, height: 14)),
+                         with: .color(.black.opacity(0.09 - air * 0.04)))
 
-        // Legs and clogs: the hips follow the body; the feet lift when stepping or jumping.
-        for (side, x) in [(-1.0, 152.0), (1.0, 242.0)] {
-            let lift = max(0, rig.step * side) * 20
-            let ankle = p(x + side * 10 + rig.x * 0.25, 356 - lift - max(0, rig.hop - 9) * 0.6)
-            let hip = p(x, 305).applying(pose)
-            context.stroke(curve(hip, p((hip.x + ankle.x) / 2 + side * 20, (hip.y + ankle.y) / 2 + 4), ankle),
-                           with: .color(ink), style: line(13))
-            var foot = context
-            foot.translateBy(x: ankle.x, y: ankle.y)
-            foot.rotate(by: .radians(-side * lift * 0.016))
-            foot.translateBy(x: -ankle.x, y: -ankle.y)
-            foot.fill(Path(roundedRect: CGRect(x: ankle.x - 17, y: ankle.y - 4, width: 34, height: 16), cornerRadius: 7), with: .color(sock))
-            var shoe = Path()
-            let tip = ankle.x + side * 46
-            shoe.move(to: p(ankle.x - side * 22, ankle.y + 9))
-            shoe.addQuadCurve(to: p(tip, ankle.y + 24), control: p(ankle.x + side * 36, ankle.y - 3))
-            shoe.addQuadCurve(to: p(tip - side * 6, ankle.y + 30), control: p(tip + side * 2, ankle.y + 30))
-            shoe.addLine(to: p(ankle.x - side * 18, ankle.y + 30))
-            shoe.addQuadCurve(to: p(ankle.x - side * 22, ankle.y + 9), control: p(ankle.x - side * 27, ankle.y + 27))
-            foot.fill(shoe, with: .color(clog))
-            foot.stroke(curve(p(ankle.x - side * 18, ankle.y + 29), p(ankle.x + side * 14, ankle.y + 31), p(tip - side * 7, ankle.y + 29)),
-                           with: .color(clogDark), style: line(5))
-            for i in 0..<3 {
-                foot.fill(Path(ellipseIn: CGRect(x: ankle.x + side * Double(4 + i * 10) - 2.5, y: ankle.y + 13 + Double(i) * 2.5, width: 5, height: 5)),
-                             with: .color(clogDark))
+            // Legs and clogs: the hips follow the body; the feet lift when stepping or jumping.
+            for (side, x) in [(-1.0, 152.0), (1.0, 242.0)] {
+                let lift = max(0, rig.step * side) * 20
+                let ankle = p(x + side * 10 + rig.x * 0.25, 356 - lift - max(0, rig.hop - 9) * 0.6)
+                let hip = p(x, 305).applying(pose)
+                context.stroke(curve(hip, p((hip.x + ankle.x) / 2 + side * 20, (hip.y + ankle.y) / 2 + 4), ankle),
+                               with: .color(ink), style: line(13))
+                var foot = context
+                foot.translateBy(x: ankle.x, y: ankle.y)
+                foot.rotate(by: .radians(-side * lift * 0.016))
+                foot.translateBy(x: -ankle.x, y: -ankle.y)
+                foot.fill(Path(roundedRect: CGRect(x: ankle.x - 17, y: ankle.y - 4, width: 34, height: 16), cornerRadius: 7), with: .color(sock))
+                var shoe = Path()
+                let tip = ankle.x + side * 46
+                shoe.move(to: p(ankle.x - side * 22, ankle.y + 9))
+                shoe.addQuadCurve(to: p(tip, ankle.y + 24), control: p(ankle.x + side * 36, ankle.y - 3))
+                shoe.addQuadCurve(to: p(tip - side * 6, ankle.y + 30), control: p(tip + side * 2, ankle.y + 30))
+                shoe.addLine(to: p(ankle.x - side * 18, ankle.y + 30))
+                shoe.addQuadCurve(to: p(ankle.x - side * 22, ankle.y + 9), control: p(ankle.x - side * 27, ankle.y + 27))
+                foot.fill(shoe, with: .color(clog))
+                foot.stroke(curve(p(ankle.x - side * 18, ankle.y + 29), p(ankle.x + side * 14, ankle.y + 31), p(tip - side * 7, ankle.y + 29)),
+                               with: .color(clogDark), style: line(5))
+                for i in 0..<3 {
+                    foot.fill(Path(ellipseIn: CGRect(x: ankle.x + side * Double(4 + i * 10) - 2.5, y: ankle.y + 13 + Double(i) * 2.5, width: 5, height: 5)),
+                                 with: .color(clogDark))
+                }
             }
         }
 
@@ -222,7 +225,7 @@ struct BrainDoctorDrawing: View {
         func leftArm(_ layer: GraphicsContext) {
             arm(layer, shoulder: p(78, 244), elbow: rig.leftElbow, hand: rig.leftHand, open: rig.leftOpen, turn: rig.leftTurn, side: -1)
         }
-        if !leftInFront { leftArm(body) }
+        if !leftInFront && !bust { leftArm(body) }
 
         // Brain: flat pink, a darker crescent below and to the left, and the folds.
         body.fill(brain, with: .color(shade))
@@ -243,7 +246,7 @@ struct BrainDoctorDrawing: View {
         drawFace(body, face)
         headMirror(body)
         if leftInFront { leftArm(body) }
-        arm(body, shoulder: p(324, 240), elbow: rig.rightElbow, hand: rig.rightHand, open: rig.rightOpen, turn: rig.rightTurn, side: 1)
+        if !bust { arm(body, shoulder: p(324, 240), elbow: rig.rightElbow, hand: rig.rightHand, open: rig.rightOpen, turn: rig.rightTurn, side: 1) }
         extras(context, face, eased)
     }
 

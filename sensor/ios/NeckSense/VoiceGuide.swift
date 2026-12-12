@@ -20,7 +20,7 @@ struct Phrases {
         repeatAfterMe: "Repeteix després de mi:",
         asFast: "Tan de pressa i regular com puguis.",
         done: "Molt bé. Ja hem acabat.",
-        greeting: "Hola! T'acompanyo. Posa't els AirPods i apuja el volum.",
+        greeting: "Quan vulguis, comencem. Segueix aquests quatre passos.",
         results: "Ja està! Aquí tens el que he mesurat.")
 
     /// The Catalan sentences recorded in NeckSense/Voice with an AI voice (Google Gemini TTS, "Laomedeia").
@@ -41,7 +41,7 @@ struct Phrases {
         repeatAfterMe: "Repite después de mí:",
         asFast: "Tan rápido y regular como puedas.",
         done: "Muy bien. Hemos terminado.",
-        greeting: "¡Hola! Te acompaño. Ponte los AirPods y sube el volumen.",
+        greeting: "Cuando quieras, empezamos. Sigue estos cuatro pasos.",
         results: "¡Listo! Esto es lo que he medido.")
 }
 
