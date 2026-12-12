@@ -1,6 +1,7 @@
 # Log
 
 Newest first. One line per decision, finding or merge (`node scripts/hk.mjs log "..."`).
+- 12-12 12:35 · Gussem (claude): merged #40 Run T8 baselines on real PRO-ACT (PR #45) — Baselines on real PRO-ACT: follow-up visits C-index dynamic 0.81/0.78 vs first-visit Cox 0.72/0.70 (nutrition/NIV); tie at first visit
 - 12-12 12:35 · Joan (claude): merged #11 3D visuals: body/head with region colouring + ghost heads (PR #44) — 3D body map (regions coloured by ALSFRS-R domain loss, pulse when worse than previous visit) and NeckSense head replay with ghost heads from earlier tests; lazy-loaded three.js chunk; demo fixture got SYNTHETIC neck tests at months 0 and 3
 - 12-12 12:33 · Gussem (claude): merged #12 Visit-by-visit replay: watch the forecast update (PR #43) — Replay: play or step through visits, curves glide, previous forecast dashed, before-and-after medians; arrow keys for presenting
 - 12-12 12:32 · Johan (claude): merged #16 Verified literature + refs.bib (PR #42) — LITERATURE.md + refs.bib: 13 verified refs with quotes (Lizio 2026, EAN 2024, AAN 2009, PRECISION-ALS, Kings, MiToS, PRO-ACT, VOC-ALS, Pancani 2017, Pavey 2026). CONTRACT thresholds: 10pct weight loss and FVC 50pct supported; ALSFRS item cut-offs assumed
