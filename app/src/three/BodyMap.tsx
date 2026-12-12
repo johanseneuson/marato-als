@@ -171,7 +171,7 @@ function RealAnatomyModel({
           />
         );
       })}
-      <ContactShadows position={[0, -0.92, 0]} opacity={0.22} scale={2.4} blur={2.4} far={2.4} />
+      <ContactShadows position={[0, -0.62, 0]} opacity={0.2} scale={1.8} blur={2.4} far={1.8} />
     </group>
   );
 }
@@ -190,7 +190,7 @@ export default function BodyMap({ shown }: { shown: Visit[] }) {
   return (
     <div className="three-panel">
       <div className="three-canvas" aria-label="3D internal anatomy coloured by ALSFRS-R domain">
-        <Canvas camera={{ position: [0, 0.04, 2.75], fov: 36 }} dpr={[1, 2]}>
+        <Canvas camera={{ position: [0.22, 0.04, 1.85], fov: 36 }} dpr={[1, 2]}>
           <color attach="background" args={["#f6f6f5"]} />
           <ambientLight intensity={0.6} />
           <directionalLight position={[2.5, 4.5, 4]} intensity={1.25} />
@@ -201,7 +201,9 @@ export default function BodyMap({ shown }: { shown: Visit[] }) {
           </Suspense>
           <OrbitControls
             target={[0, 0, 0]}
-            enableZoom={false}
+            enableZoom
+            minDistance={1.1}
+            maxDistance={2.6}
             enablePan={false}
             minPolarAngle={Math.PI / 3}
             maxPolarAngle={(2 * Math.PI) / 3}
