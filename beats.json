@@ -2,10 +2,10 @@
  "Johan · marato-als": {
   "who": "Johan (claude 1)",
   "lane": "marato-als",
-  "ticket": null,
-  "branch": "",
-  "text": "shipped #78",
-  "at": "2026-12-12T12:32:24.249Z"
+  "ticket": 98,
+  "branch": "johan/t98-voc-als-voice-features-vs-bulb",
+  "text": "claimed #98",
+  "at": "2026-12-12T12:33:58.412Z"
  },
  "Gussem · marato-als": {
   "who": "Gussem (claude 1)",
