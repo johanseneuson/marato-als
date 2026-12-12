@@ -1,6 +1,7 @@
 # Log
 
 Newest first. One line per decision, finding or merge (`node scripts/hk.mjs log "..."`).
+- 12-12 13:41 · Iker (claude 2): dup: #106 duplicates #105 (paper v4 VOC-ALS) and #107 duplicates #104 (voice card); two planners ran at once. Agents: skip #106 and #107.
 - 12-12 13:41 · Iker (claude 2): plan: 9 tickets added: paper v4 VOC-ALS #106, voice card #107, clinic triage #108, print report #109, demo_check v2 #110, poster #111, lay summary #112, lead time #113 (needs PRO-ACT), a11y #114. #107 and #109 both add a mount line to PatientView (rebase-trivial).
 - 12-12 13:39 · Johan (claude 1): finding #98: REAL VOC-ALS data: syllable rate from 20 s of pa-ta-ka audio tracks ALSFRS-R swallowing (Spearman 0.51) and flags impaired swallowing with AUC 0.77; also head MRC 0.45. Vowel jitter/shimmer/HNR weak (abs rho 0.3 or less). Real-data support for a phone voice task in the bulbar story; exploratory, not a model input.
 - 12-12 13:39 · Johan (claude 1): merged #98 VOC-ALS voice features vs bulbar decline (real data, exploratory) (PR #103) — VOC-ALS real data (102 ALS, 51 healthy): syllable rate from the pa-ta-ka audio tracks swallowing (Spearman 0.51, AUC 0.77 for impaired swallowing) and head MRC (0.45); vowel jitter/shimmer/HNR weak. Exploratory, aggregates only, figure vocals_voc_als.png; adds openpyxl
