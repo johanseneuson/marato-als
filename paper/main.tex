@@ -1,5 +1,7 @@
 \documentclass[10pt,twocolumn]{article}
 \usepackage[margin=0.75in]{geometry}
+% No EPS figures here, so skip epstopdf (it needs a package small TeX installs lack).
+\expandafter\def\csname ver@epstopdf-base.sty\endcsname{}
 \usepackage{graphicx,booktabs,amsmath,hyperref,xcolor}
 \usepackage[numbers]{natbib}
 \title{ALS Compass: Visit-by-Visit Forecasting of Gastrostomy and Ventilation Needs in ALS\\\large\textcolor{gray}{Working draft, bitsxLaMarat\'o 2026}}
@@ -14,13 +16,56 @@
 \end{abstract}
 
 \section{Introduction}
-% Clinical problem: gastrostomy timing vs respiratory decline in ALS (see memory/CONTEXT.md). Gap: single-time, small-cohort, single-outcome models.
+Amyotrophic lateral sclerosis (ALS) progressively impairs swallowing and breathing. The median survival is about three
+years from onset, mostly limited by respiratory failure~\cite{vandamme2024}. European guidelines advise discussing
+gastrostomy early and repeatedly, taking swallowing, weight loss and respiratory function into account, and introducing
+non-invasive ventilation (NIV) first when there is already respiratory insufficiency~\cite{vandamme2024}. The risk of
+the procedure rises when forced vital capacity (FVC) falls below 50\% of predicted~\cite{miller2009}. The clinical
+question is therefore one of timing and order: when will nutrition require action, and will breathing decline first?
+
+A published model answers part of it, predicting gastrostomy within six months from a single assessment~\cite{lizio2026}.
+We study a different formulation: \emph{two} outcomes (a nutritional threshold and NIV criteria) forecast as
+time-to-event curves that are \emph{updated at every visit}. Our contributions are (i) a landmark survival model for
+both outcomes, evaluated on held-out trial participants from PRO-ACT, (ii) a comparison with forecasts made once at the
+first visit, and (iii) a research prototype with a clinician dashboard, plain-language summaries and an experimental
+head-movement test.
 
 \section{Related work}
-% Prognostic models (e.g. Lizio et al. 2026, verify), NIV criteria, neck weakness and outcomes, wearable head-motion sensing.
+\textbf{Gastrostomy and ventilation.} Lizio et al.\ fitted logistic models for gastrostomy within six months on 263
+people from three Italian centres, with external validation in 116; the model using age, bulbar subscore and FVC
+reported a c-index of 0.91~\cite{lizio2026}. That task (a fixed horizon, one outcome) differs from ours, so the figures
+are not comparable. Weight loss above 10\% and FVC below 50--60\% are cited as triggers for considering
+gastrostomy~\cite{lizio2026}, and FVC of at most 50\% as a threshold for ventilatory support~\cite{pavey2026}.
+
+\textbf{Natural history and staging.} In the population-based PRECISION-ALS cohort, time to gastrostomy and to NIV
+differed significantly between clinical centres~\cite{caravaca2025}. King's staging treats the need for gastrostomy and
+for NIV as distinct advanced milestones~\cite{roche2012}, and MiToS stages loss of independence in four domains,
+including swallowing and breathing~\cite{chio2015}.
+
+\textbf{Sensing head and neck weakness.} Inertial sensors on the forehead and sternum showed lower velocity, lower
+smoothness and more coupled movement in 13 people with ALS than in 13 controls, most clearly for head extension and
+lateral flexion~\cite{pancani2017}. Weak neck flexion is associated with lower FVC~\cite{pavey2026}. These motivate an
+exploratory test using earphone motion sensors or a webcam; it is not validated and is not an input to the model.
 
 \section{Data}
-% PRO-ACT subset (n, visits, follow-up) and the synthetic cohort (how generated, clearly labelled).
+\textbf{PRO-ACT.} PRO-ACT pools records from completed ALS clinical trials~\cite{zach2015}. The export we used gives
+9{,}751 patients and 84{,}890 visits (one per ALSFRS or ALSFRS-R assessment), a median of 8 visits per patient and a
+median follow-up of 307 days (interquartile range 181--429). Median baseline ALSFRS-R was 38 and median age 57; 62.9\%
+were male; onset was spinal in 6{,}883, bulbar in 1{,}945 and unknown in 923. Weight and FVC were matched to a visit
+within $\pm$7 days (available at 65.6\% and 49.7\% of visits). Where only litres were recorded, percent predicted FVC
+was derived from the recorded predicted normal or, failing that, from a linear model in height, age and sex fitted
+within the data (cross-validated $R^2=0.83$). Trial participants are on average younger and progress somewhat more
+slowly than clinic patients~\cite{zach2015}.
+
+\textbf{Outcomes.} PRO-ACT has no direct gastrostomy or NIV dates, so we use proxies, dated at the first visit meeting
+them: \emph{nutrition}, weight loss of at least 10\% from the first recorded weight or ALSFRS-R swallowing score of 2 or
+lower; \emph{NIV}, FVC below 50\% predicted, or an orthopnea or respiratory-insufficiency score of 3 or lower. The weight
+and FVC thresholds follow the literature above; the item cut-offs are our assumption. Of 7{,}916 patients meeting
+neither proxy at the first visit, the Kaplan--Meier median time was 455 days to the nutrition proxy and 412 days to
+the NIV proxy.
+
+\textbf{Synthetic cohort.} A seeded generator produces 2{,}000 artificial patients for development and for the public
+demonstration. It is not evidence about patients, and no result in this paper relies on it.
 
 \section{Methods}
 \subsection{Outcome definitions}
