@@ -7,13 +7,14 @@ struct Companion: View {
     var pose = DoctorPose.idle
     var speaking = false
     var large = false
+    var height: CGFloat = 230  // of the large mascot
 
     var body: some View {
         Group {
             if large {
                 VStack(spacing: 0) {
-                    bubble(tail: .bottom)
-                    BrainDoctor(pose: pose, speaking: speaking).frame(height: 230)
+                    bubble(tail: .bottom).opacity(message.isEmpty ? 0 : 1)
+                    BrainDoctor(pose: pose, speaking: speaking).frame(height: height)
                 }
             } else {
                 HStack(spacing: 0) {

@@ -81,3 +81,28 @@ struct Countdown: View {
         .accessibilityLabel("Queden \(remaining) segons")
     }
 }
+
+/// How loud the microphone hears: the louder, the longer the bar and the warmer its end.
+struct MicLevel: View {
+    let level: Double  // 0...1
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text("Nivell del micròfon").font(.footnote).foregroundStyle(Color.dim)
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(Color.line)
+                    // The gradient spans the whole track and is cut at the level, so a colour always means a loudness.
+                    Capsule()
+                        .fill(LinearGradient(colors: [.blue_, .green_, .orange, .red_], startPoint: .leading, endPoint: .trailing))
+                        .mask(alignment: .leading) { Capsule().frame(width: geo.size.width * level) }
+                }
+                .animation(.linear(duration: 0.1), value: level)
+            }
+            .frame(height: 16)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Nivell del micròfon")
+        .accessibilityValue("\(Int(level * 100)) %")
+    }
+}

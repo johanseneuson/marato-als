@@ -6,6 +6,7 @@ struct SensorReading: Encodable {
     var neck_peak_vel_dps, neck_smoothness, neck_offplane_ratio, hold_s: Double?
     var turn_peak_vel_dps, turn_smoothness, turn_offplane_ratio: Double?
     var ddk_rate, ddk_irregularity: Double?
+    var code: String?  // the patient's code from the doctor: says which patient page gets the test
 
     init(nod: NeckFeatures?, turn: NeckFeatures?, ddkRate: Double?, ddkIrregularity: Double?) {
         // The API rejects the whole reading if one value is outside its range (api/main.py SensorIn), so drop that one.
@@ -22,20 +23,34 @@ struct SensorReading: Encodable {
     }
 }
 
-/// POST /api/sensor → { ok: true }.
+/// The server knows no patient with that code.
+struct UnknownCode: LocalizedError {
+    var errorDescription: String? { "El codi no és correcte" }
+}
+
 enum SensorClient {
+    /// POST /api/sensor → { ok: true }.
     static func send(_ reading: SensorReading, baseURL: String) async throws {
+        try await post("/api/sensor", body: reading, baseURL: baseURL)
+    }
+
+    /// POST /api/link: does the server know this patient code?
+    static func link(code: String, baseURL: String) async throws {
+        try await post("/api/link", body: ["code": code], baseURL: baseURL)
+    }
+
+    private static func post(_ path: String, body: some Encodable, baseURL: String) async throws {
         var base = baseURL.trimmingCharacters(in: .whitespacesAndNewlines)
         if !base.hasPrefix("http") { base = "http://" + base }
         while base.hasSuffix("/") { base.removeLast() }
-        guard let url = URL(string: base + "/api/sensor") else { throw URLError(.badURL) }
+        guard let url = URL(string: base + path) else { throw URLError(.badURL) }
         var req = URLRequest(url: url, timeoutInterval: 5)
         req.httpMethod = "POST"
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        req.httpBody = try JSONEncoder().encode(reading)
+        req.httpBody = try JSONEncoder().encode(body)
         let (_, resp) = try await URLSession.shared.data(for: req)
-        guard let http = resp as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
-            throw URLError(.badServerResponse)
-        }
+        guard let http = resp as? HTTPURLResponse else { throw URLError(.badServerResponse) }
+        if http.statusCode == 404 { throw UnknownCode() }
+        guard (200..<300).contains(http.statusCode) else { throw URLError(.badServerResponse) }
     }
 }

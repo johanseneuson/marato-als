@@ -6,6 +6,7 @@ struct ContentView: View {
     @StateObject private var rec = MotionRecorder()
     @StateObject private var voice = VoiceGuide()
     @AppStorage("apiBase") private var apiBase = "http://192.168.1.10:8000"
+    @State private var patientCode = ""  // from the doctor; asked again each time the app is opened, never stored
     @AppStorage("moveSeconds") private var seconds = 15.0
     private let holdSeconds = 20.0
     @State private var plane: TaskPlane = .pitch  // the movement being done: nod first, then turn
@@ -22,6 +23,7 @@ struct ContentView: View {
     @State private var micLevel = 0.0
     @State private var showSettings = false
     @State private var welcomed = false  // the welcome page, once per launch
+    @State private var askingCode = false
     @State private var speakingSyllable = ""
 
     private var running: Bool { step != .idle && step != .finished }
@@ -53,7 +55,20 @@ struct ContentView: View {
         }
         .overlay {
             if !welcomed {
-                WelcomeView { withAnimation(.easeInOut(duration: 0.3)) { welcomed = true } }.transition(.move(edge: .leading))
+                WelcomeView {
+                    withAnimation(.easeInOut(duration: 0.3)) {
+                        welcomed = true
+                        askingCode = true
+                    }
+                }
+                .transition(.move(edge: .leading))
+            } else if askingCode {
+                CodeView(patientCode: $patientCode, apiBase: $apiBase) {
+                    withAnimation(.easeInOut(duration: 0.3)) { askingCode = false }
+                } onBack: {
+                    withAnimation(.easeInOut(duration: 0.3)) { welcomed = false }
+                }
+                .transition(.move(edge: .trailing))
             }
         }
         .tint(.blue_)
@@ -111,8 +126,12 @@ struct ContentView: View {
     }
 
     @ViewBuilder private var stepScreen: some View {
-        ExerciseAnimation(movement: movement).frame(height: 220).panel()
-        if step == .connecting {
+        // The voice test has no head to follow: only the guide, so the time and the microphone stay on screen.
+        let voiceTest = step == .voiceIntro || step == .speaking
+        if !voiceTest { ExerciseAnimation(movement: movement).frame(height: 220).panel() }
+        if voiceTest {
+            Companion(message: voice.text, speaking: voice.speaking, large: true, height: 170)
+        } else if step == .connecting {
             Companion(message: rec.hint.isEmpty ? "Esperant els AirPods…" : rec.hint, pose: rec.hint.isEmpty ? .thinking : .error)
         } else {
             Companion(message: voice.text, speaking: voice.speaking)
@@ -134,7 +153,7 @@ struct ContentView: View {
                 .font(.title3.weight(.semibold)).foregroundStyle(upright ? Color.green_ : Color.red_)
         }
         if step == .speaking {
-            ProgressView(value: min(micLevel * 3, 1)) { Text("Nivell del micròfon").font(.footnote).foregroundStyle(Color.dim) }
+            MicLevel(level: min(micLevel * 3, 1))
         }
     }
 
@@ -156,6 +175,8 @@ struct ContentView: View {
         if !voiceStatus.isEmpty { Text(voiceStatus).foregroundStyle(Color.red_) }
         if features != nil || turnFeatures != nil || syllableRate != nil {
             Button("Envia a ALS Compass") { Task { await send() } }.buttonStyle(BigButton())
+            Text("S'enviarà amb el codi \(patientCode.prefix(3)) \(patientCode.suffix(3)).")
+                .font(.footnote).foregroundStyle(Color.dim)
         }
         if features != nil {
             ShareLink(item: rec.csv(), preview: SharePreview("necksense_raw.csv")) {
@@ -429,10 +450,13 @@ struct ContentView: View {
     private func send() async {
         sendStatus = "Enviant…"
         do {
-            let reading = SensorReading(nod: features, turn: turnFeatures,
+            var reading = SensorReading(nod: features, turn: turnFeatures,
                                         ddkRate: syllableRate, ddkIrregularity: syllableIrregularity)
+            reading.code = patientCode
             try await SensorClient.send(reading, baseURL: apiBase)
             sendStatus = "Enviat ✓"
+        } catch is UnknownCode {
+            sendStatus = "No s'ha pogut enviar: el codi ja no és vàlid. Tanca l'app i torna'l a escriure."
         } catch {
             sendStatus = "No s'ha pogut enviar: \(error.localizedDescription). Comprova l'adreça i que l'API està en marxa."
         }
