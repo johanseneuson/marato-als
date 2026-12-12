@@ -1,0 +1,7 @@
+subject_id,Weight,Weight_Units,Vital_Signs_Delta
+1001,74.0,Kilograms,0
+1001,71.2,Kilograms,90
+1001,65.0,Kilograms,183
+1002,180,Pounds,0
+1002,170,Pounds,121
+1003,60.0,Kilograms,0
