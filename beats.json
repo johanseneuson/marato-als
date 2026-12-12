@@ -16,12 +16,12 @@
   "at": "2026-12-12T14:23:59.593Z"
  },
  "Joan · marato-als": {
-  "who": "Joan (claude 1)",
+  "who": "Joan (antigravity 1)",
   "lane": "marato-als",
-  "ticket": null,
-  "branch": "",
-  "text": "Commit and ship ticket 166",
-  "at": "2026-12-12T13:50:12.028Z"
+  "ticket": 186,
+  "branch": "joan/t186-switch-which-first-to-the-comp",
+  "text": "claimed #186",
+  "at": "2026-12-12T14:37:46.818Z"
  },
  "Johan · corsfix": {
   "who": "Johan (claude)",
