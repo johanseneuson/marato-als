@@ -13,7 +13,7 @@ predicts tube placement within 6 months, once, from 263 patients.
 - **Two forecasts at every visit.** From routine data (ALSFRS-R items, weight, lung function) ALS Compass forecasts the
   nutrition window (gastrostomy) and the breathing-support window (NIV), with 80% ranges, the probability that breathing
   comes first, and an "act before" date.
-- **Explains changes.** When a new visit moves the forecast, it says why ("swallowing dropped 3→2"), with one note for the
+- **Explains changes.** When a new visit moves the forecast, it says why ("swallowing dropped 4→3"), with one note for the
   neurologist and a gentler one for the family. The notes can be generated in Catalan, Spanish or English; any number in
   them must match the forecast, otherwise a plain template is used.
 - **Visit-by-visit replay.** Watch the curves move as visits are added, with the previous forecast dashed.

@@ -41,7 +41,7 @@ T = {
                    "with them about support for eating and breathing.",
         "fam_soon": "Changes in {what} may come in the next few months.",
         "fam_mid": "Changes in {what} may come within about a year or two.",
-        "fam_late": "Big changes in eating or breathing are not expected soon.",
+        "fam_late": "We will look at this again at the next visit.",
         "eat": "eating and swallowing", "breathe": "breathing",
         "fam_end": "Every person is different and this estimate is updated at each visit. Talking about options "
                    "early, such as a feeding tube or a breathing mask, keeps choices open.",
@@ -59,7 +59,7 @@ T = {
                    "con ellos sobre apoyo para comer y respirar.",
         "fam_soon": "Pueden aparecer cambios en {what} en los próximos meses.",
         "fam_mid": "Pueden aparecer cambios en {what} en un plazo de uno o dos años.",
-        "fam_late": "No se esperan cambios importantes al comer o respirar a corto plazo.",
+        "fam_late": "Lo volveremos a revisar en la próxima visita.",
         "eat": "la alimentación y la deglución", "breathe": "la respiración",
         "fam_end": "Cada persona es diferente y esta estimación se actualiza en cada visita. Hablar pronto de las "
                    "opciones, como una sonda de alimentación o una mascarilla para respirar, mantiene abiertas las decisiones.",
@@ -77,7 +77,7 @@ T = {
                    "demanar suport per menjar i respirar.",
         "fam_soon": "Poden aparèixer canvis en {what} en els propers mesos.",
         "fam_mid": "Poden aparèixer canvis en {what} en un termini d'un o dos anys.",
-        "fam_late": "No s'esperen canvis importants en menjar o respirar a curt termini.",
+        "fam_late": "Ho tornarem a revisar a la propera visita.",
         "eat": "l'alimentació i la deglució", "breathe": "la respiració",
         "fam_end": "Cada persona és diferent i aquesta estimació s'actualitza a cada visita. Parlar aviat de les "
                    "opcions, com una sonda d'alimentació o una mascareta per respirar, manté obertes les decisions.",
