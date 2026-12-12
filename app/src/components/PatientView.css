@@ -12,38 +12,17 @@
   margin-bottom: 4px;
 }
 
-/* Side-by-side clinician hero: Large Evolution forecast (left) + compact 3D Digestive/Respiratory system (right) */
-.pv-hero-split {
-  display: grid;
-  grid-template-columns: minmax(0, 2.35fr) 240px;
-  gap: 20px;
-  align-items: start;
-  padding: 6px 0 8px;
-}
-
-.pv-hero-left {
-  min-width: 0;
-}
-
-.pv-hero-organs {
-  min-width: 0;
-}
-
-.pv-hero-organs .three-canvas {
-  height: 220px;
-}
-
-.pv-hero-organs .three-legend li {
-  font-size: 11.5px;
-  padding: 3px 6px;
+/* Full-width clinician forecast hero (tight vertical rhythm, zero wasted whitespace) */
+.pv-hero {
+  padding: 4px 0 8px;
 }
 
 .fc-stage {
   display: grid;
-  grid-template-columns: 188px minmax(0, 1fr);
-  gap: 16px;
+  grid-template-columns: 230px minmax(0, 1fr);
+  gap: 28px;
   align-items: start;
-  padding: 0 0 8px;
+  padding: 0 0 6px;
 }
 
 .fc-facts {
@@ -210,26 +189,29 @@
   color: var(--dim);
 }
 
-.pv-metrics {
-  padding: 20px 0 4px;
+.pv-anatomy-section {
+  padding: 20px 0 22px;
   border-top: 1px solid var(--line);
 }
 
-.pv-neck-grid {
+.pv-anatomy-grid {
   display: grid;
-  grid-template-columns: minmax(300px, 0.95fr) minmax(0, 1.25fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 28px;
   align-items: start;
 }
 
-.pv-neck-box h2 {
+.pv-anatomy-col {
+  min-width: 0;
+}
+
+.pv-anatomy-col h2 {
   margin-bottom: 10px;
 }
 
-.pv-thresholds-col {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
+.pv-metrics {
+  padding: 20px 0 4px;
+  border-top: 1px solid var(--line);
 }
 
 .pv-sensors-top {
@@ -255,7 +237,7 @@
   .fc-stage,
   .pv-bottom,
   .pv-sensors-top,
-  .pv-neck-grid {
+  .pv-anatomy-grid {
     grid-template-columns: 1fr;
     gap: 24px;
   }
