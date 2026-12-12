@@ -32,7 +32,8 @@ recordings a 20-second 'pa-ta-ka' tracked swallowing. Research prototype, not a 
 | holds under other outcome definitions | all 7 tried; follow-up gain +0.06 to +0.16 C-index | T77 |
 | tube proxy reached sooner with bulbar onset | median 210 vs 552 days | T78 |
 | voice (real VOC-ALS, 102 ALS + 51 healthy) | syllable rate vs swallowing ρ 0.51; AUC 0.77 for impaired swallowing | T98 |
-| passive alerts (simulated) | 0.6 false alerts / person-year at h = 8; 2%/week decline caught in a median 46 days | T54 |
+| voice AI: frozen HuBERT embeddings vs syllables (real VOC-ALS, speaker-level CV) | ALS vs healthy AUC 0.76 vs 0.63 (gap +0.13, CI +0.04 to +0.25); wav2vec 2.0 0.68 (+0.06, crosses 0); impaired swallowing (45 of 102) no clear gain (0.79 vs 0.75, +0.04, -0.05 to +0.13) | T254 |
+| passive alerts (simulated, untested future work) | 0.6 false alerts / person-year at h = 8; 2%/week decline caught in a median 46 days | T54 |
 
 ## Hard questions
 1. **"How do you know it works?"** Held-out PRO-ACT patients the model never saw. Forecasting from the latest visit beats a once-only
@@ -50,10 +51,15 @@ recordings a 20-second 'pa-ta-ka' tracked swallowing. Research prototype, not a 
 5. **"Where does it fail?"** Bulbar onset for the tube (0.69 vs 0.81 spinal) and missing FVC for breathing (0.70) (T72).
 6. **"Is 'which comes first' reliable?"** AUC 0.80 and calibrated on average (T71), but only where the order is known,
    which is a selected group.
-7. **"Does the neck test work in ALS?"** Not shown. The features follow Pancani 2017 (ALS vs controls); we checked the
-   computation on synthetic motion only (T13). Feasibility runs on ourselves are pending (#80).
-8. **"And the voice?"** Real data, but cross-sectional, one centre, Italian, one phone, not corrected for multiple
-   comparisons. A signal worth testing, not a predictor; it does not feed the model (T98).
+7. **"Does the neck test work in ALS?"** Not shown on patients. The NeckSense iOS app (6-digit patient code, guided
+   up-down and left-right head movement with AirPods plus a pa-ta-ka voice step) and webcam fallback compute features
+   after Pancani 2017; we verified the math on synthetic motion only (T13), with no real patient feasibility runs yet.
+   Passive daily AirPods monitoring was dropped for the app and remains simulated, untested future work (T54).
+8. **"And the voice?"** Real VOC-ALS data (153 subjects: 102 ALS, 51 controls), exploratory only and not a model input.
+   Syllable rate tracks swallowing (ρ 0.51, AUC 0.77, T98). With speaker-level 5-fold CV repeated 10 times, frozen HuBERT
+   base embeddings beat syllable features for ALS vs healthy (AUC 0.76 vs 0.63, paired gap +0.13, 95% CI +0.04 to +0.25),
+   whereas wav2vec 2.0 does not (0.68, +0.06, -0.04 to +0.17); for impaired swallowing (45 of 102) neither beats syllables
+   clearly (0.79 vs 0.75, +0.04, -0.05 to +0.13, T254). Cross-sectional, one centre, Italian, 8 kHz phone audio.
 9. **"How is this different from Lizio 2026?"** They predict tube placement within 6 months from one visit
    (263 patients). We forecast both outcomes as curves and give which-comes-first.
 10. **"Couldn't a doctor just extend the line?"** We tested exactly that: each patient's own decline extended in a

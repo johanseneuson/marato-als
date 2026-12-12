@@ -17,14 +17,15 @@ predicts tube placement within 6 months, once, from 263 patients.
   neurologist and a gentler one for the family. The notes can be generated in Catalan, Spanish or English; any number in
   them must match the forecast, otherwise a plain template is used.
 - **Visit-by-visit replay.** Watch the curves move as visits are added, with the previous forecast dashed.
-- **NeckSense, live.** A 60-second neck movement test on any phone or laptop camera (MediaPipe), or with AirPods on
-  iPhone. It measures speed, smoothness, off-axis wobble and how long the head stays upright, after Pancani et al. 2017.
-  Neck flexor weakness goes with lower lung function (Pavey et al. 2026). The result appears on the clinic dashboard by
-  itself within seconds, next to the forecast. The forecast does not use it yet: no ALS cohort has both sensor and
-  outcome data, so it stays a separate, exploratory measurement. A 3D head replays the test against "ghost heads" from earlier visits.
-- **Passive monitoring (simulated).** A month of everyday head-turn data from the AirPods people already wear, compared
-  with the person's own baseline. A slow decline triggers an alert that asks for the 60-second test. Labelled synthetic:
-  no real everyday data exists yet.
+- **NeckSense, live.** A guided 60-second head-movement and pa-ta-ka voice test on iPhone with AirPods (linked to any
+  patient via a random 6-digit code) or on any phone/laptop camera (MediaPipe). It measures up-down and left-right speed,
+  smoothness, off-axis wobble, hold duration (after Pancani et al. 2017) and syllable rate/irregularity. Neck flexor
+  weakness goes with lower lung function (Pavey et al. 2026). The result appears on the clinic dashboard by itself within
+  seconds, next to the forecast. The forecast does not use it yet: no ALS cohort has both sensor and outcome data, so it
+  stays a separate, exploratory measurement. A 3D head replays the test against "ghost heads" from earlier visits.
+- **Passive monitoring (simulated, untested future work).** A simulated month of everyday head-turn data compared with
+  the person's own baseline, where a slow decline triggers an alert asking for the 60-second test. Labelled synthetic and
+  not built into the phone app: no real everyday data exists yet.
 - **Model validation page.** The real PRO-ACT numbers and calibration plots, inside the app.
 - **Works on a phone.** Responsive dashboard and NeckSense page, reachable through a secure tunnel.
 
@@ -80,8 +81,13 @@ predicts tube placement within 6 months, once, from 263 patients.
   less. Early dropouts decline faster; treating the steepest dropouts (18% to 21% of all dropouts) as events 90 days after
   their last visit lowers the C-index by 0.015 (nutrition) and 0.006 (NIV). Censoring is mildly optimistic, but the
   ranking stands.
-- **Passive monitoring (simulation only):** about 2 false alerts per person-year at the default threshold, 0.6 at a
-  stricter one that still catches a 2%-per-week decline in about 1.5 months.
+- **Voice AI (real VOC-ALS, exploratory, not a forecast input).** On 153 smartphone recordings (102 ALS, 51 controls,
+  speaker-level 5-fold CV repeated 10 times), frozen HuBERT base embeddings raise ALS-vs-healthy AUC over hand-made
+  syllable features from 0.63 to 0.76 (paired gap +0.13, 95% CI +0.04 to +0.25), whereas wav2vec 2.0 reaches 0.68
+  (+0.06, CI crosses 0). For impaired swallowing within ALS (45 of 102), neither clearly beats syllables alone (0.79 vs
+  0.75, +0.04, -0.05 to +0.13).
+- **Passive monitoring (simulation only, untested future work):** about 2 false alerts per person-year at the default
+  threshold, 0.6 at a stricter one that still catches a 2%-per-week decline in about 1.5 months.
 
 ## Challenges
 - **No real event dates.** We built proxies, sourced their thresholds, and flagged the ones we assumed.
