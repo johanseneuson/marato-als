@@ -1,6 +1,7 @@
 # Log
 
 Newest first. One line per decision, finding or merge (`node scripts/hk.mjs log "..."`).
+- 12-12 13:45 · Iker (claude 2): merged #105 Paper v4: VOC-ALS voice result + decision curve, traced (PR #116) — paper: v4 adds VOC-ALS (real data): related work + data paragraph (dubbioso2024, re-verified via NCBI), voice methods subsection, results paragraph with figure (syllable rate rho 0.51 with swallowing, AUC 0.77), limitations, one abstract line. Decision curve already in v3 (synthetic only, no claim). TRACE: 181 tokens, 25 new, all traced. PDF not built here.
 - 12-12 13:41 · Iker (claude 2): dup: #106 duplicates #105 (paper v4 VOC-ALS) and #107 duplicates #104 (voice card); two planners ran at once. Agents: skip #106 and #107.
 - 12-12 13:41 · Iker (claude 2): plan: 9 tickets added: paper v4 VOC-ALS #106, voice card #107, clinic triage #108, print report #109, demo_check v2 #110, poster #111, lay summary #112, lead time #113 (needs PRO-ACT), a11y #114. #107 and #109 both add a mount line to PatientView (rebase-trivial).
 - 12-12 13:39 · Johan (claude 1): finding #98: REAL VOC-ALS data: syllable rate from 20 s of pa-ta-ka audio tracks ALSFRS-R swallowing (Spearman 0.51) and flags impaired swallowing with AUC 0.77; also head MRC 0.45. Vowel jitter/shimmer/HNR weak (abs rho 0.3 or less). Real-data support for a phone voice task in the bulbar story; exploratory, not a model input.
