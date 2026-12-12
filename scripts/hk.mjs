@@ -574,6 +574,16 @@ function guard(inp) {
   return null;
 }
 
+// One planner at a time: whoever pushes refs/claims/plan-<20-min slot> first plans; the rest just stop.
+function planLock(take = false) {
+  const slot = Math.floor(Date.now() / 1200000);
+  const ref = `refs/claims/plan-${slot}`;
+  if (!take) return !tryDo(() => g(["ls-remote", "origin", ref], { timeout: 15000 }), "");
+  const tree = git(["mktree"], { cwd: ROOT, input: "" });
+  const lock = g(["commit-tree", tree, "-m", `planner ${prefix()} at ${nowIso()}`]);
+  return tryDo(() => { g(["push", "--quiet", "origin", `${lock}:${ref}`], { timeout: 20000 }); return true; }, false);
+}
+
 function stopCheck(inp) {
   const L = lane();
   if (L.autopilot === false || !me(false)) return null;
@@ -592,7 +602,8 @@ function stopCheck(inp) {
     if (resumable) reason = `Autopilot: question answered, resume ticket #${resumable}: node scripts/hk.mjs resume ${resumable}`;
     else {
       const r = claimable(all);
-      if (r.length) reason = `Autopilot: ${r.length} claimable ticket(s). Next: #${r[0].number} ${r[0].title} → node scripts/hk.mjs claim ${r[0].number}. (Stop: hk autopilot off.)`;
+      if (r.length >= 3 || (r.length && !planLock())) reason = `Autopilot: ${r.length} claimable ticket(s). Next: #${r[0].number} ${r[0].title} → node scripts/hk.mjs claim ${r[0].number}. (Stop: hk autopilot off.)`;
+      else if (planLock(true)) reason = `Autopilot: the queue is ${r.length ? "almost " : ""}empty and you won the planner slot (one agent per 20 min). Act as the Planner (AGENTS.md / .claude/commands/plan.md): read DECISION, LOG, memory/*.md, paper/results and closed tickets, then add 6-12 small, disjoint tickets that move the demo, the paper and polish forward (integration, end-to-end test, demo rehearsal fixes, paper sections, figures). Then continue with /work.`;
     }
   }
   setLane({ stopBlocks: reason ? (L.stopBlocks || 0) + 1 : 0 });
