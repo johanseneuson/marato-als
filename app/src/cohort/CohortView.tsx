@@ -10,16 +10,27 @@ const FIRST_ROWS = 100;
 const FIRST_PATIENTS = 120; // about 15 s; the full synthetic cohort (2,000) takes minutes on one API worker
 const PER_SECOND = 8; // measured on a laptop, for the "about N min" hint
 
+type Triage = Pick<Forecast, "p_resp_first" | "act_before_day"> & {
+  nutrition: Pick<Forecast["nutrition"], "median_days" | "p90_days">;
+  niv: Pick<Forecast["niv"], "median_days" | "p90_days">;
+};
 interface Row {
   patient: PatientRow;
-  forecast: Forecast;
+  forecast: Triage;
+}
+interface CohortPage {
+  id: string;
+  total: number;
+  done: number;
+  failed: number;
+  rows: Row[];
 }
 
 type Urgency = "met" | "now" | "lt3" | "m3to6" | "later";
 const URGENCIES: Urgency[] = ["met", "now", "lt3", "m3to6", "later"];
 
-const isMet = (f: Forecast) => f.nutrition.p90_days === 0 || f.niv.p90_days === 0;
-function urgency(f: Forecast): Urgency {
+const isMet = (f: Triage) => f.nutrition.p90_days === 0 || f.niv.p90_days === 0;
+function urgency(f: Triage): Urgency {
   if (isMet(f)) return "met";
   if (f.act_before_day <= 0) return "now";
   if (f.act_before_day < 91) return "lt3";
@@ -29,6 +40,8 @@ function urgency(f: Forecast): Urgency {
 
 // Forecasts survive switching views, so coming back to the triage list is instant.
 const cache = new Map<string, Forecast>();
+// Rows the API computed itself (GET /api/cohort); `id` changes when the API restarts.
+let served: { id: string; rows: Row[] } = { id: "", rows: [] };
 
 // Note: every GET /api/patients/{id} and POST /api/forecast makes that patient the API's "current" one (where NeckSense
 // readings attach). Loading stops when this view closes, and opening a patient fetches it again, which resets it.
@@ -43,8 +56,40 @@ export default function CohortView({ patients, onOpen }: { patients: PatientRow[
   const [all, setAll] = useState(false);
   const [hideMet, setHideMet] = useState(false);
   const wanted = useMemo(() => (all ? patients : patients.slice(0, FIRST_PATIENTS)), [all, patients]);
+  // "server": the API forecasts the whole cohort. "client": one request per patient (older API, mock or offline).
+  const [source, setSource] = useState<"asking" | "server" | "client">("asking");
+  const [serverTotal, setServerTotal] = useState(0);
 
   useEffect(() => {
+    let live = true;
+    let timer = 0;
+    const poll = async () => {
+      try {
+        const res = await fetch(`/api/cohort?offset=${served.rows.length}`);
+        if (!res.ok) throw new Error(String(res.status));
+        const page = (await res.json()) as CohortPage;
+        if (!live) return;
+        if (page.id !== served.id) {
+          const restarted = served.rows.length > 0;
+          served = { id: page.id, rows: [] };
+          if (restarted) return void poll(); // our offset belonged to the old run
+        }
+        served.rows = served.rows.concat(page.rows);
+        setSource("server");
+        setRows(served.rows);
+        setFailed(page.failed);
+        setServerTotal(page.total);
+        if (page.done + page.failed < page.total) timer = window.setTimeout(poll, 1000);
+      } catch {
+        if (live) setSource((s) => (s === "server" ? s : "client"));
+      }
+    };
+    void poll();
+    return () => { live = false; window.clearTimeout(timer); };
+  }, []);
+
+  useEffect(() => {
+    if (source !== "client") return;
     let live = true;
     const todo = wanted.filter((p) => !cache.has(p.patient_id));
     let next = 0;
@@ -66,7 +111,7 @@ export default function CohortView({ patients, onOpen }: { patients: PatientRow[
     };
     for (let i = 0; i < IN_FLIGHT; i++) void worker();
     return () => void (live = false);
-  }, [wanted]);
+  }, [source, wanted]);
 
   const sorted = useMemo(
     () => [...rows].sort((a, b) =>
@@ -81,7 +126,7 @@ export default function CohortView({ patients, onOpen }: { patients: PatientRow[
     return c;
   }, [rows]);
 
-  const total = wanted.length;
+  const total = source === "server" ? serverTotal : wanted.length;
   const loading = rows.length + failed < total;
   const visible = hideMet ? sorted.filter((r) => !isMet(r.forecast)) : sorted;
   const shown = showAll ? visible : visible.slice(0, FIRST_ROWS);
@@ -110,7 +155,7 @@ export default function CohortView({ patients, onOpen }: { patients: PatientRow[
             ? fill(t("progress"), { n: (rows.length + failed).toLocaleString(localeOf(lang)), m: total.toLocaleString(localeOf(lang)) })
             : fill(t("done"), { m: rows.length.toLocaleString(localeOf(lang)) })}
           {failed > 0 && ` ${fill(t("failed"), { n: failed })}`}
-          {!all && patients.length > FIRST_PATIENTS && (
+          {source === "client" && !all && patients.length > FIRST_PATIENTS && (
             <>
               {" "}{fill(t("limited"), { n: FIRST_PATIENTS, m: patients.length.toLocaleString(localeOf(lang)) })}{" "}
               <button type="button" className="link" onClick={() => setAll(true)}>
