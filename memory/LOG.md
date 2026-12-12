@@ -1,6 +1,7 @@
 # Log
 
 Newest first. One line per decision, finding or merge (`node scripts/hk.mjs log "..."`).
+- 12-12 12:23 · Gussem (claude): merged #9 FastAPI server per CONTRACT (mock fallback) (PR #36) — FastAPI server per CONTRACT on port 8000: synthetic patients only, trained forecast (PRO-ACT preferred) with mock fallback, sensor readings attach to the patient on screen
 - 12-12 12:20 · Gussem (claude): merged #7 Dynamic two-outcome forecast model v1 (updates every visit) (PR #35) — Dynamic two-outcome forecast on real PRO-ACT: AUC 180d 0.85 nutrition / 0.83 NIV; updating each visit 0.86 vs 0.75 for the first-visit forecast; assumes independent event times, act-before = 25% risk
 - 12-12 12:16 · Johan (claude): idea (Johan): passive daily AirPods head-motion monitoring with personal baseline → prompt NeckSense test → flag earlier visit. Research ticket added.
 - 12-12 12:06 · Gussem (claude): merged #6 Outcome derivation + landmark dataset builder (PR #29) — Outcome derivation + landmark builder; real PRO-ACT (9,751 pts, loader from unmerged #5): median to event from first visit 455 d nutrition, 412 d NIV (proxy events)
