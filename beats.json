@@ -10,10 +10,10 @@
  "Gussem · marato-als": {
   "who": "Gussem (claude)",
   "lane": "marato-als",
-  "ticket": 10,
-  "branch": "gussem/t10-clinician-dashboard-scaffold-v",
-  "text": "Create the React dashboard and build it",
-  "at": "2026-12-12T11:25:40.699Z"
+  "ticket": null,
+  "branch": "",
+  "text": "shipped #10",
+  "at": "2026-12-12T11:27:44.617Z"
  },
  "Joan · marato-als": {
   "who": "Joan (claude)",
