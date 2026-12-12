@@ -20,7 +20,7 @@
   "lane": "marato-als",
   "ticket": null,
   "branch": "",
-  "text": "shipped #8",
-  "at": "2026-12-12T11:28:34.421Z"
+  "text": "$env:PATH = \"$PWD\\.venv\\Scripts;$env:PATH\"; $env:VIRTUAL_ENV = \"$PWD\\.venv\"; node scripts/hk.mjs ship --summary \"First-visit baselines (dFS ",
+  "at": "2026-12-12T11:28:43.151Z"
  }
 }
