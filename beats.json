@@ -10,10 +10,10 @@
  "Gussem · marato-als": {
   "who": "Gussem (claude 1)",
   "lane": "marato-als",
-  "ticket": null,
-  "branch": "",
-  "text": "shipped #185",
-  "at": "2026-12-12T13:54:49.328Z"
+  "ticket": 169,
+  "branch": "gussem/t169-q5b-check-nutrition-proxy-vs-r",
+  "text": "claimed #169",
+  "at": "2026-12-12T13:55:06.211Z"
  },
  "Joan · marato-als": {
   "who": "Joan (claude 1)",
