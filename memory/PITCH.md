@@ -16,8 +16,9 @@ recordings a 20-second 'pa-ta-ka' tracked swallowing. Research prototype, not a 
 | patients in PRO-ACT | 9,751 | T5 |
 | current visit alone (Cox, no history) vs our model, at 0 / 6 / 12 months | same ranking: C-index gap -0.01 to 0.00 | T166 |
 | Lizio-style model vs ours, same 6-month task | AUC 0.80 vs 0.82 at first visit, 0.80 vs 0.86 at 6 months | T167 |
-| which-first with death as a competing risk | same AUC 0.80; calibration error 0.055 vs 0.087 for the current estimate | T168 |
+| which-first with death as a competing risk | same AUC 0.80; calibration error 0.055 vs 0.087 for independence (now the forecaster default; retrain on demo laptop) | T168 |
 | real tube marker: proxy at or before the first visit with a tube | 94% (median 98 days earlier); C-index 0.79 from visit 1 | T169 |
+| leakage check: without event-defining items, first-visit C-index | 0.74 vs 0.76 (tube, -0.02), 0.68 vs 0.73 (breathing, -0.06) | T194 |
 | updating vs once, follow-up visits, C-index | 0.81 vs 0.71 (tube), 0.78 vs 0.70 (breathing) | T8 |
 | at the first visit | equal (0.76 / 0.73 both) | T8 |
 | gets better with visits, C-index visit 1 → 3+ | 0.76 → 0.82 (tube), 0.73 → 0.79 (breathing) | T72 |
@@ -68,12 +69,58 @@ recordings a 20-second 'pa-ta-ka' tracked swallowing. Research prototype, not a 
 14. **"Did you reproduce Lizio?"** The specification, not their coefficients: age, bulbar subscore and FVC, refitted on
     PRO-ACT for our proxy. AUC 0.80 against our 0.82 at the first visit and 0.86 at 6 months (T167). Their 0.91 is for
     real gastrostomy in clinic patients, so it is not comparable.
-15. **"Does which-first ignore death?"** The app's estimate does, and assumes the two needs are independent. We tested
-    competing risks with death: same ranking, better calibrated (0.055 vs 0.087). The app has not switched yet; death
-    records cover only part of PRO-ACT (T168).
+15. **"Does which-first ignore death?"** Not anymore: `core/forecast.py` now uses cause-specific competing-risks models
+    with PRO-ACT's death form when present (retrain needed on the demo laptop). Same ranking (AUC 0.80) and better
+    calibrated than independence (decile error 0.055 vs 0.087), though death records cover only part of PRO-ACT (T168).
 16. **"How do your proxies compare with real tubes?"** PRO-ACT marks a questionnaire version "with gastrostomy". Among
     1,431 patients first seen with it during follow-up, the proxy fired at or before that visit in 94%, a median of 98
     days earlier. It is not specific: only 28% of those reaching the proxy had a tube recorded (T169).
+
+## Six questions (IDIBELL) and Belanche's four
+
+### IDIBELL's six questions (Dr. Caravaca)
+1. **Time zero:** Each clinic visit is its own time zero (landmarking): we predict days from *today's visit* while the
+   patient is still event-free, handling delayed entry implicitly by conditioning on at-risk status at that visit, with
+   time since onset as a covariate (T7, T166).
+2. **Who is missing (left truncation, trial selection):** 1,835 of 9,751 PRO-ACT patients already met a proxy at first
+   visit and are excluded from that risk set (7,916 event-free for both, T78), and trial participants are younger and
+   more spinal than clinic cohorts (median age 57, 62.9% male, 6,883 spinal vs 1,945 bulbar, T5). **Not solved:**
+   external validation on a clinic cohort — forecasts are likely too late for unselected clinic patients.
+3. **Censoring and competing risks:** Individual survival curves assume non-informative right censoring; which-first
+   uses cause-specific competing-risks models with death where recorded (same AUC 0.80, decile error 0.055 vs 0.087;
+   351 of 1,476 test patients have a recorded death date, 160 death-first rows of 8,898, T168). **Not solved:** interval
+   censoring (events dated at the qualifying visit rather than between visits) and informative dropout (#196 not yet
+   run), and incomplete death capture across trials.
+4. **Need vs decision:** The nutrition proxy tracks clinical *need* (weight loss ≥ 10% or swallowing ≤ 2) and fired at
+   or before a recorded tube visit (`Q5b`) in 94% of 1,431 patients (median 98 days earlier), though only 28.2% of
+   proxy-positive patients had a tube recorded (T169). The NIV proxy mixes *need* (FVC < 50%, orthopnea ≤ 3) with
+   *decision* (`q12_resp_insufficiency` ≤ 3, reflecting BiPAP use); **not solved:** real procedure dates (absent from
+   PRO-ACT).
+5. **Split by patient and no future info:** Strict patient-level 80/20 split (seed 2026: 7,801 train / 1,950 test, T78),
+   and every landmark feature uses only that visit and earlier visits (T7, T166). One minor optimism disclosed in T7:
+   unweighted fitting was spotted on the test split before being confirmed on a training-only validation split.
+6. **Calibration and use outside PRO-ACT:** Internal held-out calibration curves and 365-day Brier scores are reported
+   (0.166 vs 0.249 no-model reference for nutrition, 0.171 vs 0.250 for NIV, T7; competing-risks 365 d decile error
+   0.017 nutrition / 0.030 NIV, T168). **Not solved:** temporal validation (PRO-ACT has relative trial days, no calendar
+   dates) and external validation outside PRO-ACT.
+
+### Belanche's four pitfalls (Lluís Belanche, jury)
+1. **Resampling and split hygiene:** Held-out patient-level 80/20 split (seed 2026) with 100–200 patient-level cluster
+   bootstrap resamples for all 95% CIs (T71, T72, T166, T194), plus one-row-per-patient fixed landmarks at 0, 6 and 12
+   months so pooled visits cannot inflate C-index (T166). **Not solved:** repeated K-fold CV across the full model
+   pipeline (only the FVC normal equation used 5-fold patient CV, R² 0.83, T5).
+2. **Leakage from event-defining items:** No future information enters any feature, and rows already past the threshold
+   are excluded; removing every event-defining item and slope lowers first-visit C-index from 0.76 to 0.74 (−0.02, 95%
+   CI −0.03 to −0.01) for nutrition and from 0.73 to 0.68 (−0.06, −0.07 to −0.04) for NIV (all visits: 0.80→0.76 and
+   0.77→0.71, T194). Most discrimination remains, though breathing leans more on FVC and respiratory items.
+3. **Calibration (beyond AUC):** Reported via IPCW Brier at 180/365 d (0.126/0.166 nutrition, 0.141/0.171 NIV, T7),
+   decile calibration plots (`calibration_proact.png` T7, `order_calibration_proact.png` T71), Aalen-Johansen
+   competing-risks decile error (0.055 for `p_resp_first`, 0.017/0.030 at 365 d, T168), and real PRO-ACT decision curves
+   (365 d gain at 25%: +0.047 nutrition, +0.051 NIV, T79).
+4. **Missing data:** Missing entries stay `null` (never 0) and are imputed with training medians plus an explicit
+   `fvc_missing` flag; FVC is present on 49.7% of visits and missingness is a measured weak spot (NIV C-index 0.70 when
+   missing vs 0.79 recorded and 0.84 when model-estimated from litres via 5-fold CV R² 0.83 / MAE 0.24 L, T5, T72).
+   **Not solved:** multiple imputation and informative-missingness modelling.
 
 ## Never claim
 - That using the patient's history or trajectory makes the forecast more accurate (T166 says it does not).
