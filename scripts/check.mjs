@@ -19,7 +19,7 @@ const files = [];
 let failed = 0;
 const step = (name, cmd, args, opts = {}) => {
   process.stdout.write(`check: ${name} ... `);
-  const r = spawnSync(cmd, args, { cwd: root, encoding: "utf8", windowsHide: true, shell: process.platform === "win32" && cmd !== process.execPath, ...opts });
+  const r = spawnSync(cmd, args, { cwd: root, encoding: "utf8", windowsHide: true, shell: process.platform === "win32" && cmd === "npm", ...opts });
   if (r.status === 0) return console.log("ok");
   failed++;
   console.log("FAIL");
@@ -31,10 +31,15 @@ step("hk guard selftest", process.execPath, [path.join(root, "scripts/hk.mjs"), 
 // 2. JS syntax
 for (const f of files.filter((f) => /\.(mjs|cjs)$/.test(f))) step(`syntax ${path.relative(root, f)}`, process.execPath, ["--check", f]);
 // 3. Python: compiles, and tests pass if there are any
-const py = process.env.PYTHON || (process.platform === "win32" ? "python" : "python3");
+const venvPy = [".venv/Scripts/python.exe", ".venv/bin/python"].map((p) => path.join(root, p)).find((p) => fs.existsSync(p));
+const py = process.env.PYTHON || venvPy || (process.platform === "win32" ? "python" : "python3");
+const hasPytest = spawnSync(py, ["-c", "import pytest"], { windowsHide: true }).status === 0;
 if (files.some((f) => f.endsWith(".py"))) {
   step("python compileall", py, ["-m", "compileall", "-q", "-x", "(\\.venv|node_modules|\\.git)", "."]);
-  if (files.some((f) => /[\\/]test_[^\\/]+\.py$/.test(f))) step("pytest", py, ["-m", "pytest", "-q", "-x", "--no-header"]);
+  if (files.some((f) => /[\\/]test_[^\\/]+\.py$/.test(f))) {
+    if (hasPytest || process.env.CI) step("pytest", py, ["-m", "pytest", "-q", "-x", "--no-header"]);
+    else console.log("check: pytest skipped locally (not installed: uv pip install pytest); CI runs it");
+  }
 }
 // 4. web app builds (if present and deps installed, always in CI)
 for (const pkg of files.filter((f) => f.endsWith("package.json") && path.dirname(f) !== root)) {
