@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NeckSense · webcam neck test</title>
+<style>
+  :root { --bg:#0e1116; --card:#161b22; --fg:#e6edf3; --mut:#8b949e; --acc:#4cc2ff;
+          --pitch:#4cc2ff; --yaw:#f78166; --roll:#a371f7; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.45 system-ui, -apple-system, Segoe UI, sans-serif; background:var(--bg); color:var(--fg); }
+  header { padding:14px 22px; display:flex; align-items:baseline; gap:12px; border-bottom:1px solid #222a33; }
+  header h1 { margin:0; font-size:18px; } header small { color:var(--mut); }
+  main { display:grid; grid-template-columns: minmax(320px, 1fr) minmax(320px, 1fr); gap:18px; padding:18px 22px; }
+  .card { background:var(--card); border-radius:12px; padding:16px; }
+  .stage { position:relative; aspect-ratio: 4/3; background:#000; border-radius:12px; overflow:hidden; }
+  video { width:100%; height:100%; object-fit:cover; transform:scaleX(-1); }
+  #prompt { position:absolute; left:0; right:0; bottom:0; padding:16px; background:linear-gradient(transparent, #000c);
+            font-size:22px; font-weight:600; text-align:center; }
+  #prompt small { display:block; font-size:14px; font-weight:400; color:#cfd6dd; }
+  #bar { height:6px; background:#222a33; border-radius:3px; overflow:hidden; margin:10px 0 2px; }
+  #bar > div { height:100%; width:0; background:var(--acc); }
+  canvas { width:100%; height:180px; display:block; }
+  .legend span { margin-right:14px; font-size:13px; } .legend b { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:5px; }
+  button { background:var(--acc); color:#001018; border:0; border-radius:8px; padding:10px 16px; font-weight:600; cursor:pointer; font-size:15px; }
+  button.sec { background:#2d333b; color:var(--fg); } button:disabled { opacity:.4; cursor:default; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  .feat { display:grid; grid-template-columns: repeat(2, 1fr); gap:10px; margin:12px 0; }
+  .feat div { background:#0e1116; border-radius:8px; padding:10px; } .feat b { font-size:22px; display:block; }
+  .feat span { color:var(--mut); font-size:12px; }
+  input { background:#0e1116; color:var(--fg); border:1px solid #30363d; border-radius:6px; padding:7px 9px; width:240px; }
+  #status, #sendStatus { color:var(--mut); font-size:13px; }
+  @media (max-width: 800px) { main { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header><h1>NeckSense</h1><small>webcam neck test · ALS Compass · research prototype, not a medical device</small></header>
+<main>
+  <section>
+    <div class="stage">
+      <video id="video" autoplay playsinline muted></video>
+      <div id="prompt">Press <b>Start</b> and sit about 60 cm from the camera.<small>The 60-second routine guides you step by step.</small></div>
+    </div>
+    <div id="bar"><div></div></div>
+    <div class="row" style="margin-top:10px">
+      <button id="start" disabled>Start 60 s test</button>
+      <button id="stop" class="sec" disabled>Stop</button>
+      <span id="status">Loading face tracker…</span>
+    </div>
+  </section>
+  <section class="card">
+    <div class="legend"><span><b style="background:var(--pitch)"></b>pitch (nod)</span><span><b style="background:var(--yaw)"></b>yaw (turn)</span><span><b style="background:var(--roll)"></b>roll (tilt)</span></div>
+    <canvas id="plot" width="800" height="360"></canvas>
+    <div class="feat">
+      <div><b id="f_vel">–</b><span>peak velocity, °/s (nod)</span></div>
+      <div><b id="f_smooth">–</b><span>smoothness, LDLJ (closer to 0 = smoother)</span></div>
+      <div><b id="f_off">–</b><span>off-plane ratio (0 = clean nod)</span></div>
+      <div><b id="f_hold">–</b><span>head held upright, s</span></div>
+    </div>
+    <div class="row">
+      <input id="api" placeholder="API base, e.g. http://localhost:8000">
+      <button id="send" disabled>Send to ALS Compass</button>
+      <button id="dl" class="sec" disabled>Download JSON</button>
+    </div>
+    <p id="sendStatus"></p>
+  </section>
+</main>
+<script type="module" src="./app.mjs"></script>
+</body>
+</html>
