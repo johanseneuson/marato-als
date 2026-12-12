@@ -46,6 +46,12 @@ def test_fvc_best_trial_within_window(df):
     assert row(df, "1001", 0).fvc_pct_pred == 82  # max of trials, measured day 2
     assert row(df, "1003", 85).fvc_pct_pred == 66
     assert row(df, "1001", 182).isna()["fvc_pct_pred"]  # nearest FVC is 18 days away -> null
+    assert row(df, "1001", 0).fvc_source == "recorded"
+
+
+def test_fvc_from_litres_and_subject_normal(df):
+    r = row(df, "1002", 120)  # no pct recorded: best litres 3.0 / predicted normal 4.0
+    assert r.fvc_pct_pred == pytest.approx(75.0) and r.fvc_source == "subject_normal"
 
 
 def test_weight_units_window_and_baseline(df):

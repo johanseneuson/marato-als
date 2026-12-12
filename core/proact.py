@@ -71,7 +71,7 @@ def _read(src: Path, key: str) -> pd.DataFrame | None:
     p = _find(src, key)
     if p is None:
         return None
-    df = pd.read_csv(p, low_memory=False)
+    df = pd.read_csv(p, low_memory=False, encoding="utf-8-sig")
     df.columns = [c.strip().lower() for c in df.columns]
     return df
 
@@ -113,15 +113,62 @@ def load_alsfrs(src: Path) -> pd.DataFrame:
     return out.drop(columns="_n").reset_index(drop=True)
 
 
-def load_fvc(src: Path) -> pd.DataFrame:
+def load_height(src: Path) -> pd.Series:
+    """Median height (cm) per patient from vital signs; inches converted, implausible values dropped."""
+    raw = _read(src, "vital")
+    if raw is None or "height" not in raw:
+        return pd.Series(dtype=float)
+    h = _col(raw, ["height"])
+    units = raw.get("height_units", pd.Series("", index=raw.index)).astype(str).str.lower()
+    h = h.where(~units.str.startswith(("inch", "in")), h * 2.54)
+    h = h.where((h > 120) & (h < 220))
+    return h.groupby(_pid(raw)).median().dropna()
+
+
+def _fit_normal_model(liters_normal: pd.Series, X: pd.DataFrame):
+    """Least squares: predicted-normal FVC (L) ~ 1 + height_cm + age + male, fitted on rows where the export has it."""
+    ok = liters_normal.notna() & X.notna().all(axis=1)
+    if ok.sum() < 50:
+        return None
+    A = np.column_stack([np.ones(ok.sum()), X[ok].to_numpy(float)])
+    coef, *_ = np.linalg.lstsq(A, liters_normal[ok].to_numpy(float), rcond=None)
+    return coef
+
+
+def load_fvc(src: Path, static: pd.DataFrame | None = None, height: pd.Series | None = None) -> pd.DataFrame:
+    """FVC % predicted per measurement. Source, in order: recorded pct_of_normal (best trial); best litres / the
+    export's subject_normal (predicted litres); best litres / predicted normal from a height+age+sex linear model
+    fitted on the rows that do have subject_normal (in-data, no external reference equation) [assumed method]."""
     raw = _read(src, "fvc")
+    cols = ["patient_id", "day", "fvc_pct_pred", "fvc_source"]
     if raw is None:
-        return pd.DataFrame(columns=["patient_id", "day", "fvc_pct_pred"])
-    pct = [c for c in raw.columns if c.startswith("pct_of_normal")]
-    val = raw[pct].apply(pd.to_numeric, errors="coerce").max(axis=1) if pct else pd.Series(np.nan, index=raw.index)
-    df = pd.DataFrame({"patient_id": _pid(raw), "day": _col(raw, ["forced_vital_capacity_delta", "fvc_delta", "delta"]),
-                       "fvc_pct_pred": val})
-    return df.dropna()
+        return pd.DataFrame(columns=cols)
+    pid = _pid(raw)
+    pct_cols = [c for c in raw.columns if c.startswith("pct_of_normal")]
+    lit_cols = [c for c in raw.columns if c.startswith("subject_liters")]
+    pct = raw[pct_cols].apply(pd.to_numeric, errors="coerce").max(axis=1) if pct_cols else pd.Series(np.nan, index=raw.index)
+    units = raw.get("forced_vital_capacity_units", pd.Series("", index=raw.index)).astype(str)
+    lit = raw[lit_cols].apply(pd.to_numeric, errors="coerce").max(axis=1) if lit_cols else pd.Series(np.nan, index=raw.index)
+    lit = lit.where((units != "%") & (lit > 0.1) & (lit < 8))
+    normal = _col(raw, ["subject_normal"]).where(lambda x: (x > 1) & (x < 9))
+    out = pd.DataFrame({"patient_id": pid, "day": _col(raw, ["forced_vital_capacity_delta", "fvc_delta", "delta"]),
+                        "fvc_pct_pred": pct, "fvc_source": np.where(pct.notna(), "recorded", None)})
+    from_normal = out.fvc_pct_pred.isna() & lit.notna() & normal.notna()
+    out.loc[from_normal, "fvc_pct_pred"] = 100 * lit[from_normal] / normal[from_normal]
+    out.loc[from_normal, "fvc_source"] = "subject_normal"
+    if static is not None and height is not None and len(height):
+        st = static.drop_duplicates("patient_id").set_index("patient_id")
+        X = pd.DataFrame({"height": pid.map(height), "age": pid.map(pd.to_numeric(st.get("age"), errors="coerce")),
+                          "male": pid.map((st.get("sex") == "M").astype(float).where(st.get("sex").notna()))},
+                         index=raw.index)
+        coef = _fit_normal_model(normal, X)
+        need = out.fvc_pct_pred.isna() & lit.notna() & X.notna().all(axis=1)
+        if coef is not None and need.any():
+            pred = coef[0] + X[need].to_numpy(float) @ coef[1:]
+            out.loc[need, "fvc_pct_pred"] = 100 * lit[need].to_numpy(float) / pred
+            out.loc[need, "fvc_source"] = "model_normal"
+    out = out.dropna(subset=["day", "fvc_pct_pred"])
+    return out[(out.fvc_pct_pred > 3) & (out.fvc_pct_pred < 200)][cols]
 
 
 def load_weight(src: Path) -> pd.DataFrame:
@@ -145,10 +192,13 @@ def load_static(src: Path) -> pd.DataFrame:
         parts.append(pd.DataFrame({"patient_id": _pid(demo), "age": _col(demo, ["age"]),
                                    "sex": sex.where(sex.isin(["F", "M"]))}).drop_duplicates("patient_id"))
     if hist is not None:
-        site = hist.get("site_of_onset", pd.Series("", index=hist.index)).astype(str).str.lower()
+        site = hist.get("site_of_onset", pd.Series("", index=hist.index)).fillna("").astype(str).str.lower()
+        # some trials code onset only as 0/1 dummy columns (Site_of_Onset___Bulbar, ___Limb, ___Spine, ...)
+        dummy = lambda k: _col(hist, [f"site_of_onset___{k}"]).fillna(0) == 1
+        bulbar = site.str.contains("bulbar") | dummy("bulbar") | dummy("limb_and_bulbar")
+        spinal = site.str.contains("limb|spin") | dummy("limb") | dummy("spine")
         # mixed "Limb and Bulbar" -> bulbar: the bulbar component is what drives dysphagia risk [assumed]
-        onset = np.where(site.str.contains("bulbar"), "bulbar",
-                         np.where(site.str.contains("limb|spinal"), "spinal", None))
+        onset = np.where(bulbar, "bulbar", np.where(spinal, "spinal", None))
         h = pd.DataFrame({"patient_id": _pid(hist), "onset": onset, "onset_day": _col(hist, ["onset_delta"])})
         # history can have several rows per patient: keep the first non-null of each field
         parts.append(h.groupby("patient_id", as_index=False).first())
@@ -175,8 +225,10 @@ def _attach_nearest(visits: pd.DataFrame, meas: pd.DataFrame, col: str) -> pd.Se
 def build_visits(src: Path | str | None = None) -> pd.DataFrame:
     src = Path(src or os.environ.get("PROACT_DIR") or DEFAULT_SRC)
     v = load_alsfrs(src)
-    fvc, wt, static = load_fvc(src), load_weight(src), load_static(src)
+    wt, static = load_weight(src), load_static(src)
+    fvc = load_fvc(src, static, load_height(src))
     v["fvc_pct_pred"] = _attach_nearest(v, fvc, "fvc_pct_pred")
+    v["fvc_source"] = _attach_nearest(v, fvc, "fvc_source")
     v["weight_kg"] = _attach_nearest(v, wt, "weight_kg")
     base = wt.sort_values("day").groupby("patient_id")["weight_kg"].first()
     v["weight_baseline_kg"] = v["patient_id"].map(base)
@@ -187,7 +239,7 @@ def build_visits(src: Path | str | None = None) -> pd.DataFrame:
     v["days_since_onset"] = v["visit_day"] - pd.to_numeric(v["onset_day"], errors="coerce")
     v["synthetic"] = False
     cols = ["patient_id", "synthetic", "visit_day", *ITEMS, "alsfrs_total", "alsfrs_version", "weight_kg",
-            "weight_baseline_kg", "fvc_pct_pred", "onset", "age", "sex", "days_since_onset"]
+            "weight_baseline_kg", "fvc_pct_pred", "fvc_source", "onset", "age", "sex", "days_since_onset"]
     return v[cols].sort_values(["patient_id", "visit_day"]).reset_index(drop=True)
 
 
@@ -224,6 +276,7 @@ def cohort_summary(df: pd.DataFrame) -> dict:
         "visits_per_patient_median": float(per.size().median()),
         "followup_days_median": float(follow.median()),
         "pct_visits_with_fvc": round(100 * df["fvc_pct_pred"].notna().mean(), 1),
+        "fvc_source_counts": {str(k): int(v) for k, v in df["fvc_source"].value_counts().items()},
         "pct_visits_with_weight": round(100 * df["weight_kg"].notna().mean(), 1),
         "pct_visits_alsfrs_r": round(100 * (df["alsfrs_version"] == "ALSFRS-R").mean(), 1),
         "onset_counts": {str(k): int(v) for k, v in per["onset"].first().value_counts(dropna=False).items()},

@@ -1,7 +1,8 @@
-subject_id,Subject_Liters_Trial_1,pct_of_Normal_Trial_1,Subject_Liters_Trial_2,pct_of_Normal_Trial_2,Subject_Liters_Trial_3,pct_of_Normal_Trial_3,Forced_Vital_Capacity_Delta,Forced_Vital_Capacity_Units
-1001,3.1,80,3.2,82,,,2,Liters
-1001,2.6,70,2.5,68,,,95,Liters
-1001,2.0,55,,,,,200,Liters
-1002,3.5,90,,,,,0,Liters
-1003,3.0,85,,,,,1,Liters
-1003,2.4,66,,,,,84,Liters
+subject_id,Subject_Liters_Trial_1,pct_of_Normal_Trial_1,Subject_Liters_Trial_2,pct_of_Normal_Trial_2,Subject_Liters_Trial_3,pct_of_Normal_Trial_3,Forced_Vital_Capacity_Delta,subject_normal,Forced_Vital_Capacity_Units
+1001,3.1,80,3.2,82,,,2,,Liters
+1001,2.6,70,2.5,68,,,95,,Liters
+1001,2.0,55,,,,,200,,Liters
+1002,3.5,90,,,,,0,,Liters
+1002,3.0,,2.8,,,,118,4.0,Liters
+1003,3.0,85,,,,,1,,Liters
+1003,2.4,66,,,,,84,,Liters
