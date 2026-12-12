@@ -58,9 +58,9 @@
  "Iker · marato-als-lane2": {
   "who": "Iker (claude 2)",
   "lane": "marato-als-lane2",
-  "ticket": null,
-  "branch": "",
-  "text": "Get next claimable ticket",
-  "at": "2026-12-12T12:51:51.889Z"
+  "ticket": 109,
+  "branch": "iker/t109-printable-one-page-visit-repor",
+  "text": "claimed #109",
+  "at": "2026-12-12T12:52:05.694Z"
  }
 }
