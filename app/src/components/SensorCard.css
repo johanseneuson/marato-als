@@ -19,3 +19,10 @@
 @keyframes sensor-toast { 0% { transform: translateY(20px); opacity: 0; } 10%, 85% { transform: translateY(0); opacity: 1; } 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .sensor-fresh, .sensor-fresh .sensor-values dd, .sensor-toast { animation: none; } }
 .sensor-group { margin: 14px 0 0; font-size: 13px; font-weight: 600; color: var(--ink-2, #52514e); }
+.sensor-code { margin: 0; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.sensor-code strong { font-size: 30px; letter-spacing: 3px; font-variant-numeric: tabular-nums; }
+.sensor-connect { border: 0; background: #161616; color: #fff; border-radius: var(--r); padding: 9px 16px; cursor: pointer; font: inherit; }
+.sensor-tag { margin-left: 8px; font-size: 11px; border: 1px solid var(--line); border-radius: 999px; padding: 1px 7px; color: #6b6b6b; }
+.sensor-history { width: 100%; margin: 8px 0; }
+.sensor-values { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+

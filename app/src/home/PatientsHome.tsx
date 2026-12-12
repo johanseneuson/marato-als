@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { getForecast, getVisits } from "../api";
+import { createPatient, getForecast, getNewPatients, getVisits } from "../api";
 import { fill, monthsIn, useLang, useT } from "../i18n";
 import { domainScore, lossColor, lost } from "../three/domains";
 import type { Forecast, PatientRow, Visit } from "../types";
@@ -124,6 +124,14 @@ export default function PatientsHome({ patients }: { patients: PatientRow[] }) {
   const [query, setQuery] = useState("");
   const [onset, setOnset] = useState<"all" | "bulbar" | "spinal">("all");
   const [limit, setLimit] = useState(PAGE);
+  const [added, setAdded] = useState<string[]>([]); // patients created for the phone app
+  useEffect(() => {
+    getNewPatients().then(({ data }) => setAdded(data)).catch(() => undefined);
+  }, []);
+  const addPatient = () =>
+    createPatient().then(({ data }) => {
+      if (data.patient_id) window.location.hash = `p/${data.patient_id}`;
+    }).catch(() => undefined);
   const pool = Math.min(POOL, patients.length);
 
   useEffect(() => {
@@ -196,6 +204,12 @@ export default function PatientsHome({ patients }: { patients: PatientRow[] }) {
               <span>{backLabel} <strong>{lastPatient.patient_id}</strong></span>
             </a>
           )}
+        </div>
+        <div className="home-app">
+          <button type="button" className="btn" onClick={addPatient}>+ {h("newPatient")}</button>
+          {added.map((id) => (
+            <a key={id} href={`#p/${id}`}>{id}</a>
+          ))}
         </div>
       </header>
 

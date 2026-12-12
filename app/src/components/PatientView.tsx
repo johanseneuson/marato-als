@@ -1,12 +1,13 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { getForecast, getVisits } from "../api";
 import { useLang, useT } from "../i18n";
 import Replay, { usePrevious } from "../replay/Replay";
 import { useTween } from "../replay/useTween";
 import VisitReport, { reportLabel } from "../report/VisitReport";
-import type { Forecast, Visit } from "../types";
+import type { Forecast, Sensor, Visit } from "../types";
 import ForecastPanel from "./ForecastPanel";
 import LineChart from "./LineChart";
+import SensorCard from "./SensorCard";
 import "../three/three.css";
 import "./PatientView.css";
 
@@ -34,6 +35,11 @@ export default function PatientView({ id, onOffline }: Props) {
   const [upTo, setUpTo] = useState(0);
   const [forecast, setForecast] = useState<Forecast | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [loaded, setLoaded] = useState(false);
+  const onReading = useCallback(
+    (sensor: Sensor) => setVisits((vs) => vs.map((v, i) => (i === vs.length - 1 ? { ...v, sensor } : v))),
+    [],
+  );
   const previous = usePrevious(visits, upTo);
   const moving = useTween(forecast);
 
@@ -42,11 +48,13 @@ export default function PatientView({ id, onOffline }: Props) {
     setVisits([]);
     setForecast(null);
     setError(null);
+    setLoaded(false);
     getVisits(id)
       .then(({ data, offline }) => {
         if (!live) return;
         onOffline(offline);
         setVisits(data.visits);
+        setLoaded(true);
         setUpTo(data.visits.length - 1);
       })
       .catch((e: Error) => live && setError(e.message));
@@ -72,6 +80,8 @@ export default function PatientView({ id, onOffline }: Props) {
     return () => void (live = false);
   }, [visits, upTo, onOffline, lang]);
 
+  // A patient created for the phone app has no clinic visits yet: only the tests.
+  if (loaded && !visits.length) return <SensorCard patientId={id} />;
   if (!visits.length) return <p className="muted">{error ?? t("loading")}</p>;
 
   const shown = visits.slice(0, upTo + 1);
@@ -130,6 +140,8 @@ export default function PatientView({ id, onOffline }: Props) {
           </section>
         </div>
       )}
+
+      <SensorCard patientId={id} onReading={onReading} />
 
       {/* 3D cervical neck movement replay + actionable clinical threshold charts */}
       <section className="pv-metrics">

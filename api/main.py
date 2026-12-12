@@ -23,6 +23,7 @@ from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from api.links import Links
 from core import guidelines, summaries
 from core.forecast import load_model
 from core.schema import ALSFRS_ITEMS
@@ -58,6 +59,15 @@ class SensorIn(BaseModel):
     turn_offplane_ratio: num(0, 10) | None = None
     ddk_rate: num(0, 20) | None = None
     ddk_irregularity: num(0, 5) | None = None
+
+
+class SensorPost(SensorIn):
+    """What the phone posts: the measures, plus the patient's code when it has one."""
+    code: Annotated[str, Field(pattern=r"^\d{6}$")] | None = None
+
+
+class CodeIn(BaseModel):
+    code: Annotated[str, Field(pattern=r"^\d{6}$")]
 
 
 class VisitIn(BaseModel):
@@ -137,12 +147,17 @@ class CohortForecasts:
                 self.failed += 1
 
 
-def create_app(model=None, patients: dict[str, list[dict]] | None = None) -> FastAPI:
+def create_app(model=None, patients: dict[str, list[dict]] | None = None, links: Links | None = None) -> FastAPI:
     patients = load_patients() if patients is None else patients
     current = {"patient_id": next(iter(patients), None)}  # the patient on screen, for sensor readings
     latest = {"seq": 0, "patient_id": None, "received_at": None}  # last NeckSense reading, for the live dashboard
     app = FastAPI(title="ALS Compass API (research prototype)")
     app.state.cohort = None if model is None else CohortForecasts(model, patients)
+    links = links or Links()
+    for pid, tests in links.tests.items():  # after a restart, put the last real test back on the latest visit
+        real = [t for t in tests if not t["synthetic"]]
+        if real and pid in patients:
+            patients[pid][-1]["sensor"] = real[-1]["sensor"]
 
     @app.exception_handler(RequestValidationError)
     async def bad_request(_: Request, exc: RequestValidationError) -> JSONResponse:
@@ -177,8 +192,39 @@ def create_app(model=None, patients: dict[str, list[dict]] | None = None) -> Fas
         done = len(c.rows)
         return {"id": c.id, "total": len(c.patients), "done": done, "failed": c.failed, "rows": c.rows[offset:done]}
 
+    def known(patient_id: str) -> str:
+        if patient_id not in patients and patient_id not in links.new:
+            raise HTTPException(404, f"unknown patient {patient_id}")
+        return patient_id
+
+    @app.get("/api/new-patients")
+    def new_patients() -> list[str]:
+        return links.new
+
+    @app.post("/api/new-patients")
+    def new_patient() -> dict:
+        patient_id = links.new_patient()
+        return {"patient_id": patient_id, "code": links.make_code(patient_id)}
+
+    @app.post("/api/patients/{patient_id}/code")
+    def patient_code(patient_id: str) -> dict:
+        return {"code": links.make_code(known(patient_id))}
+
+    @app.get("/api/patients/{patient_id}/tests")
+    def patient_tests(patient_id: str) -> dict:
+        return {"code": links.code_of(known(patient_id)), "tests": links.tests.get(patient_id, [])}
+
+    @app.post("/api/link")
+    def link(body: CodeIn) -> dict:
+        """The app checks a code the patient typed."""
+        if body.code not in links.codes:
+            raise HTTPException(404, "unknown code")
+        return {"patient_id": links.codes[body.code]}
+
     @app.get("/api/patients/{patient_id}")
     def get_patient(patient_id: str) -> dict:
+        if patient_id in links.new:
+            return {"visits": []}
         visits = visits_of(patient_id)
         current["patient_id"] = patient_id
         return {"visits": visits}
@@ -238,20 +284,27 @@ def create_app(model=None, patients: dict[str, list[dict]] | None = None) -> Fas
         return FileResponse(path, media_type="image/png")
 
     @app.post("/api/sensor")
-    def sensor(body: SensorIn) -> dict:
-        pid = current["patient_id"]
-        visits_of(pid)[-1]["sensor"] = body.model_dump()
-        latest.update(seq=latest["seq"] + 1, patient_id=pid,
-                      received_at=datetime.now(timezone.utc).isoformat(timespec="seconds"))
+    def sensor(body: SensorPost) -> dict:
+        if body.code is not None and body.code not in links.codes:
+            raise HTTPException(404, "unknown code")
+        # Without a code (the browser sensor pages) the reading goes to the patient on screen.
+        pid = current["patient_id"] if body.code is None else links.codes[body.code]
+        reading = body.model_dump(exclude={"code"})
+        now = datetime.now(timezone.utc).isoformat(timespec="seconds")
+        if pid not in links.new:
+            visits_of(pid)[-1]["sensor"] = reading
+        links.add_test(pid, now, reading)
+        latest.update(seq=latest["seq"] + 1, patient_id=pid, received_at=now)
         return {"ok": True}
 
     @app.get("/api/sensor")
     def sensor_latest() -> dict:
         """What the dashboard polls during a live neck test: seq goes up by one with every POST /api/sensor."""
         pid = current["patient_id"] if latest["patient_id"] is None else latest["patient_id"]
-        last = visits_of(pid)[-1] if pid is not None else {}
+        last = patients[pid][-1] if pid in patients else {}
+        sensor = links.tests[pid][-1]["sensor"] if pid in links.new and pid in links.tests else last.get("sensor")
         return {"seq": latest["seq"], "patient_id": pid, "visit_day": last.get("visit_day"),
-                "sensor": last.get("sensor"), "received_at": latest["received_at"]}
+                "sensor": sensor, "received_at": latest["received_at"]}
 
     return app
 
@@ -270,7 +323,7 @@ def main() -> None:
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--port", type=int, default=8000)
     args = ap.parse_args()
-    app = create_app(_model_or_none())
+    app = create_app(_model_or_none(), links=Links(ROOT / "data" / "sensor" / "links.json"))
     if app.state.cohort:
         app.state.cohort.start()  # ready before anyone opens the clinic view
     uvicorn.run(app, host=args.host, port=args.port)
