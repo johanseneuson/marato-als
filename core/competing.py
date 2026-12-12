@@ -1,7 +1,7 @@
 """Which comes first as competing risks: nutrition proxy, NIV proxy (and both at one visit), with death.
 
 Cause-specific Weibull models (each censors at the other causes) give a cumulative incidence per patient. It is compared
-with the forecast's current estimate, which multiplies two survival curves fitted separately and ignores death.
+with the independence product of the two marginal survival curves fitted separately without death.
 Observed frequencies come from the Aalen-Johansen estimator on the held-out patients.
 
 Death counts as the first event only if it falls within DEATH_GAP days of the last assessment: after a longer gap a
@@ -71,16 +71,25 @@ def aalen_johansen(time: np.ndarray, cause: np.ndarray, tau: float) -> dict[int,
     return {k: float((before * c / at_risk).sum()) for k, c in counts.items()}
 
 
-def fit_causes(model: Forecaster, train: pd.DataFrame, events: pd.DataFrame) -> Forecaster:
-    """A copy of the fitted forecaster whose models are cause-specific; causes too rare to fit are left out."""
-    z = (features(train).loc[events.index].fillna(model.medians) - model.mean) / model.std
-    out = copy.copy(model)
-    out.models = {}
+MIN_CAUSE_EVENTS = 30
+
+
+def fit_cause_models(z: pd.DataFrame, events: pd.DataFrame, penalizer: float = 0.01) -> dict[str, WeibullAFTFitter]:
+    """Fit one cause-specific Weibull AFT model per cause with enough events; rare causes are left out."""
+    zc = z.loc[events.index]
+    models: dict[str, WeibullAFTFitter] = {}
     for name, code in CAUSES.items():
         hit = events.cause == code
-        if hit.sum() >= 30:
-            data = z.assign(T=events.time, E=hit)
-            out.models[name] = WeibullAFTFitter(penalizer=model.penalizer).fit(data, "T", "E")
+        if hit.sum() >= MIN_CAUSE_EVENTS:
+            models[name] = WeibullAFTFitter(penalizer=penalizer).fit(zc.assign(T=events.time, E=hit), "T", "E")
+    return models
+
+
+def fit_causes(model: Forecaster, train: pd.DataFrame, events: pd.DataFrame) -> Forecaster:
+    """A copy of the fitted forecaster whose models are cause-specific; causes too rare to fit are left out."""
+    z = (features(train).fillna(model.medians) - model.mean) / model.std
+    out = copy.copy(model)
+    out.models = fit_cause_models(z, events, model.penalizer)
     return out
 
 
@@ -118,9 +127,10 @@ def decile_error(predicted: np.ndarray, observed_of) -> tuple[float, list]:
 
 def evaluate(train: pd.DataFrame, test: pd.DataFrame, data: str, deaths: pd.Series, boot: int = 200,
              seed: int = 2026) -> dict:
-    current = Forecaster().fit(train, data)
+    current = Forecaster().fit(train, data, deaths=deaths)
     train_events = first_events(train, deaths)
-    causes = fit_causes(current, train, train_events)
+    causes = copy.copy(current)
+    causes.models = current.cause_models
     events = first_events(test, deaths)
     rows = test.loc[events.index]
     pred = predictions(current, causes, features(test).loc[events.index])
