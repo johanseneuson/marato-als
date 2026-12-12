@@ -34,10 +34,10 @@
  "Iker · marato-als": {
   "who": "Iker (claude 1)",
   "lane": "marato-als",
-  "ticket": 55,
-  "branch": "iker/t55-passive-monitoring-dashboard-c",
-  "text": "Install requirements and rerun the tests",
-  "at": "2026-12-12T11:56:31.491Z"
+  "ticket": null,
+  "branch": "",
+  "text": "shipped #55",
+  "at": "2026-12-12T11:58:45.751Z"
  },
  "Johan · phonewt": {
   "who": "Johan (claude 1)",
