@@ -18,10 +18,10 @@
  "Joan · marato-als": {
   "who": "Joan (claude 1)",
   "lane": "marato-als",
-  "ticket": 166,
-  "branch": "joan/t166-fixed-landmark-eval-one-row-pe",
-  "text": "claimed #166",
-  "at": "2026-12-12T13:44:38.333Z"
+  "ticket": null,
+  "branch": "",
+  "text": "shipped #166",
+  "at": "2026-12-12T13:50:02.893Z"
  },
  "Johan · corsfix": {
   "who": "Johan (claude)",
