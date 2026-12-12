@@ -6,13 +6,12 @@ import SwiftUI
 @main
 struct Icon {
     @MainActor static func main() {
-        let size: CGFloat = 1024, scale: CGFloat = 2.85  // points of icon per point of the drawing's 400 sheet
+        let size: CGFloat = 1024, scale: CGFloat = 2.6  // points of icon per point of the drawing's 400 sheet
         let art = ZStack {
-            LinearGradient(colors: [Color(red: 0.31, green: 0.52, blue: 0.96), Color(red: 0.11, green: 0.31, blue: 0.85)],
-                           startPoint: .top, endPoint: .bottom)
-            BrainDoctorDrawing(time: 1.25, bust: true)
+            Color.white
+            BrainDoctorDrawing(time: 1.25)  // the whole character, standing naturally
                 .frame(width: 468 * scale, height: 468 * scale)
-                .offset(y: -12 * scale)  // the head and coat, centred
+                .offset(y: -34 * scale)  // centred from head to shoes
         }
         .frame(width: size, height: size)
         .clipped()
