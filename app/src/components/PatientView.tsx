@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from "react";
-import { getForecast, getVisits } from "../api";
+import { deletePatient, getForecast, getVisits } from "../api";
 import { fill, useLang, useT } from "../i18n";
 import Replay, { usePrevious } from "../replay/Replay";
 import { useTween } from "../replay/useTween";
@@ -22,6 +22,12 @@ const weightChange = (v: Visit) =>
   v.weight_kg === null || !v.weight_baseline_kg
     ? null
     : Math.round((1000 * (v.weight_kg - v.weight_baseline_kg)) / v.weight_baseline_kg) / 10;
+
+const DELETE_TEXT = {
+  en: { button: "Delete patient", ask: "Delete patient", warn: "Their code and tests will be erased." },
+  es: { button: "Eliminar paciente", ask: "¿Eliminar al paciente", warn: "Se borrarán su código y sus pruebas." },
+  ca: { button: "Suprimeix pacient", ask: "Vols suprimir el pacient", warn: "S'esborraran el codi i les proves." },
+};
 
 interface Props {
   id: string;
@@ -81,7 +87,19 @@ export default function PatientView({ id, onOffline }: Props) {
   }, [visits, upTo, onOffline, lang]);
 
   // A patient created for the phone app has no clinic visits yet: only the tests.
-  if (loaded && !visits.length) return <SensorCard patientId={id} />;
+  if (loaded && !visits.length) {
+    const s = DELETE_TEXT[lang];
+    const remove = () => {
+      if (!window.confirm(`${s.ask} ${id}? ${s.warn}`)) return;
+      deletePatient(id).then((ok) => { if (ok) window.location.hash = "pacients"; }).catch(() => undefined);
+    };
+    return (
+      <>
+        <SensorCard patientId={id} />
+        <button type="button" className="pv-delete" onClick={remove}>{s.button}</button>
+      </>
+    );
+  }
   if (!visits.length) return <p className="muted">{error ?? t("loading")}</p>;
 
   const shown = visits.slice(0, upTo + 1);

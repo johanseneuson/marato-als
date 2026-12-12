@@ -341,3 +341,5 @@
     gap: 16px;
   }
 }
+.pv-delete { margin-top: 16px; border: 1px solid #f2b8b5; background: #fff; color: #8c1d18; border-radius: var(--r); padding: 9px 16px; cursor: pointer; font: inherit; }
+.pv-delete:hover { background: #fdecea; }

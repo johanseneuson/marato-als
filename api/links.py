@@ -49,10 +49,18 @@ class Links:
 
     def new_patient(self) -> str:
         with self._lock:
-            patient_id = f"N{len(self.new) + 1:03d}"
+            patient_id = f"N{max((int(p[1:]) for p in self.new), default=0) + 1:03d}"  # still unique after a delete
             self.new.append(patient_id)
             self.save()
             return patient_id
+
+    def delete(self, patient_id: str) -> None:
+        """Forget a patient created for the app: their code stops working and their tests are gone."""
+        with self._lock:
+            self.new.remove(patient_id)
+            self.codes = {c: p for c, p in self.codes.items() if p != patient_id}
+            self.tests.pop(patient_id, None)
+            self.save()
 
     def add_test(self, patient_id: str, received_at: str, sensor: dict, synthetic: bool = False) -> None:
         with self._lock:
