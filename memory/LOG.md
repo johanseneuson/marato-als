@@ -1,6 +1,7 @@
 # Log
 
 Newest first. One line per decision, finding or merge (`node scripts/hk.mjs log "..."`).
+- 12-12 14:37 · Gussem (claude 1): merged #161 Clinic view: cached cohort endpoint (PR #176) — Clinic view: all 2,000 patients from a cached GET /api/cohort, computed in about 20 s at API start (was ~4 min in the browser)
 - 12-12 14:36 · Joan (claude 1): plan (council review): 10 tickets for gaps not covered by T71/T72/T77/T79/T140: fixed-landmark eval one row per patient + current-visit baselines #166, Lizio reproduction #167, which-first competing risks with death #168, Q5b real-gastrostomy check #169 (166-169 need PRO-ACT), demo text contradictions #170, guideline checklist card #171 (after #131), honest numbers into PITCH/paper #172, DEMO v3 forecast-first #173 (proposal, humans can veto), HUMAN key rotation #174, HUMAN explainers + mentor #175
 - 12-12 14:33 · Gussem (claude 1): merged #159 demo_check: offline webcam readiness (PR #165) — demo_check: MediaPipe row passes with the local copy, warns on CDN only, fails with neither
 - 12-12 14:33 · Iker (claude 2): merged #158 Jury sheet: add comparator and lead-time answers (PR #163) — PITCH.md: new answers 'couldn't a doctor extend the line?' (T140: C-index +0.08, 0.80 vs 0.72 and 0.77 vs 0.69) and 'how much warning?' (T113: median 120 days, 57.7% vs 29.5% warned in time); 25% answer updated to the real decision curve (T79: useful 8/7% to 50% at 365 d, gain about 0.05) plus T113's conservative-threshold numbers; never-claim line adjusted. All numbers copied from the results files.
