@@ -4,8 +4,9 @@
     python scripts/repro.py --data synth     # smoke test that the analyses run; no published numbers to compare
 
 Covers T6, T7, T8, T71, T79, T98, T113, T140 and the newer T166 (fixed landmarks), T167 (Lizio specification), T168
-(competing risks), T169 (Q5b tube marker, needs the raw PRO-ACT ALSFRS file), T194 (leakage ablation) and T195 (organiser
-labels). Checks that need raw files that are not on this machine are skipped and listed, never faked.
+(competing risks), T169 (Q5b tube marker, needs the raw PRO-ACT ALSFRS file), T194 (leakage ablation), T195 (organiser
+labels) and T196 (interval censoring and informative dropout). Checks that need raw files that are not on this machine
+are skipped and listed, never faked.
 
 Exit code 1 if a number differs from the published one, or a published one is no longer in its results file.
 """
@@ -20,8 +21,8 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from core import (baseline, competing, decision_curve, eval_order, label_check, landmark_eval, lead_time, leakage,  # noqa: E402
-                  lizio, naive_slope, outcomes, q5b_check, vocals)
+from core import (baseline, censoring, competing, decision_curve, eval_order, label_check, landmark_eval, lead_time,  # noqa: E402
+                  leakage, lizio, naive_slope, outcomes, q5b_check, vocals)
 from core.forecast import Forecaster, evaluate, split_patients  # noqa: E402
 from core.landmark import build_landmarks  # noqa: E402
 
@@ -106,14 +107,25 @@ def compute(data: str) -> dict[str, tuple[str, str]]:
     put("label_c_first.tube", lab["nutrition"]["scores"]["month_0"]["c_index"], ".2f")
 
     deaths_folder = ROOT / "data" / "raw" / "proact"
+    deaths = pd.Series(dtype=float) if data == "synth" else competing.load_deaths(deaths_folder)  # synthetic: no deaths
     if data == "synth" or any(deaths_folder.glob("*DEATHDATA*.csv")):
         print("competing risks (T168) ...", flush=True)
-        deaths = pd.Series(dtype=float) if data == "synth" else competing.load_deaths(deaths_folder)  # synthetic: no deaths
         comp = competing.evaluate(train, test, data, deaths, boot=0)["all_visits"]
         put("competing.auc.current", comp["current"]["auc"], ".2f")
         put("competing.auc.competing", comp["competing"]["auc"], ".2f")
         put("competing.p_niv_first_error.current", comp["current"]["p_niv_first"]["decile_error"], ".3f")
         put("competing.p_niv_first_error.competing", comp["competing"]["p_niv_first"]["decile_error"], ".3f")
+
+    print("censoring sensitivity (T196) ...", flush=True)
+    cens = censoring.run(visits, data, boot=0, interval=True, deaths=deaths)
+    for e in E:
+        put(f"censoring.gap_days.{e}", cens["gaps"][e]["median_gap_days"], ".0f")
+        iv = cens["interval_censoring"][e]["scored_against_visit_dates"]
+        put(f"censoring.midpoint_c.{e}", iv["midpoint"]["c_index"], ".2f")
+        put(f"censoring.interval_c.{e}", iv["interval"]["c_index"], ".2f")
+        put(f"censoring.refit_risk_365.{e}", cens["dropout"][e]["scored"]["refit_altered_labels"]["predicted"], ".3f")
+    put("censoring.dropout_slope.nutrition", cens["dropout"]["nutrition"]["slopes"]["dropout"]["median_slope"], ".2f")
+    put("censoring.completer_slope.nutrition", cens["dropout"]["nutrition"]["slopes"]["completer"]["median_slope"], ".2f")
 
     raw_alsfrs = next((deaths_folder).glob("*ALSFRS*.csv"), None) if data == "proact" else None
     if raw_alsfrs is not None:  # the Q5b tube marker only exists in the raw export
@@ -166,6 +178,12 @@ PUBLISHED = {
     # T195: our proxy against the organisers' labels
     "label_days_before.niv": ("43", "T195"), "label_days_before.tube": ("92", "T195"),
     "label_c_first.niv": ("0.67", "T195"), "label_c_first.tube": ("0.82", "T195"),
+    # T196: interval censoring and informative dropout sensitivity
+    "censoring.gap_days.nutrition": ("43", "T196"), "censoring.gap_days.niv": ("43", "T196"),
+    "censoring.midpoint_c.nutrition": ("0.80", "T196"), "censoring.midpoint_c.niv": ("0.77", "T196"),
+    "censoring.interval_c.nutrition": ("0.80", "T196"), "censoring.interval_c.niv": ("0.77", "T196"),
+    "censoring.dropout_slope.nutrition": ("-0.98", "T196"), "censoring.completer_slope.nutrition": ("-0.52", "T196"),
+    "censoring.refit_risk_365.nutrition": ("0.509", "T196"), "censoring.refit_risk_365.niv": ("0.536", "T196"),
 }
 
 
