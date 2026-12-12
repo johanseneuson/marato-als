@@ -10,10 +10,10 @@
  "Gussem · marato-als": {
   "who": "Gussem (claude 1)",
   "lane": "marato-als",
-  "ticket": null,
-  "branch": "",
-  "text": "Wait for the merge of the running ship",
-  "at": "2026-12-12T13:18:38.948Z"
+  "ticket": 140,
+  "branch": "gussem/t140-comparator-naive-slope-extrapo",
+  "text": "claimed #140",
+  "at": "2026-12-12T13:18:59.611Z"
  },
  "Joan · marato-als": {
   "who": "Joan (claude 1)",
