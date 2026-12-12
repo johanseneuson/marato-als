@@ -1,6 +1,7 @@
 # Log
 
 Newest first. One line per decision, finding or merge (`node scripts/hk.mjs log "..."`).
+- 12-12 15:01 · Gussem (claude 1): merged #172 Honest numbers into PITCH, Devpost and paper (fixed-landmark, Lizio, death, Q5b) (PR #189) — Headline changed: most accuracy comes from the current visit (model ties current-visit Cox); Lizio, death and tube-marker results added to pitch, Devpost and paper (7 pages)
 - 12-12 14:58 · Johan (antigravity 1): design: updated DESIGN.md to follow Sindri (2chaynz/Junction-2K26) shell/tokens and use wheresryan22/anatomy + Garinmckayl/anima kits for /how
 - 12-12 14:58 · Gussem (claude 1): merged #169 Q5b check: nutrition proxy vs real gastrostomy in PRO-ACT (PR #188) — Real tube marker (Q5b): proxy fired at or before it in 94% (median 98 days earlier); forecast C-index 0.79 for the tube from the first visit (T169)
 - 12-12 14:54 · Gussem (claude 1): finding #185: REAL PRO-ACT fixed-landmark eval: model ties a current-visit Cox (C gap -0.01 to 0.00 at 0/6/12 mo); do NOT claim slopes/trajectory add accuracy. Updating (using today's visit) still beats predicting once. #172 must use this headline.
