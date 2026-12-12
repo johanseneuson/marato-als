@@ -34,10 +34,10 @@
  "Iker · marato-als": {
   "who": "Iker (antigravity 1)",
   "lane": "marato-als",
-  "ticket": 279,
-  "branch": "iker/t279-add-real-voc-als-speech-embedd",
-  "text": "Working on #279: sync T254 real VOC-ALS + NeckSense into paper/PITCH/DEVPOST",
-  "at": "2026-12-12T19:37:17.401Z"
+  "ticket": null,
+  "branch": "",
+  "text": "shipped #279",
+  "at": "2026-12-12T19:46:46.319Z"
  },
  "Johan · phonewt": {
   "who": "Johan (claude 1)",
