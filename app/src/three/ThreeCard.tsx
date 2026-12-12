@@ -17,6 +17,11 @@ export default function ThreeCard({ shown, start }: { shown: Visit[]; start: num
         <h2>{t("neckReplay")}</h2>
         <HeadReplay shown={shown} start={start} />
       </div>
+      {/* CC BY 3.0 requires this credit (licence text: three.js examples/models/gltf/LeePerrySmith). Keep it in English. */}
+      <p className="three-credit">
+        3D head scan by Lee Perry-Smith (<a href="https://www.triplegangers.com/" target="_blank" rel="noreferrer">Infinite-Realities</a>),{" "}
+        <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noreferrer">CC BY 3.0</a>, modified. Based on a work at triplegangers.com.
+      </p>
     </section>
   );
 }
