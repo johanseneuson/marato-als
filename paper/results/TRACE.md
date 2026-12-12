@@ -2,8 +2,8 @@
 
 Rule: a number may enter the paper only if it is listed here with a source. A source is a results file (produced by a
 command in this repo) or a verified reference (`memory/LITERATURE.md`, `paper/refs.bib`). Method parameters we chose
-are marked *design*. Last full check: #105 (paper v4), 12 Dec 2026, 181 numeric tokens extracted from main.tex (156 in
-v3 plus 25 new, all from T98 or the verified VOC-ALS descriptor) and all accounted for below.
+are marked *design*. Last full check: #215 (paper v6), 12 Dec 2026, 333 numeric tokens extracted from main.tex; the 40 new since the previous
+check are all in T195/T196 (rows below) and all accounted for.
 #106 (a duplicate ticket for the same VOC-ALS section) was checked against this state: nothing missing.
 
 ## Abstract
@@ -91,3 +91,13 @@ Not counted as claims: section and table layout numbers (`Section~3`, `\multicol
 | 0.91 | published c-index, not comparable | lizio2026 |
 | 0.80; 0.055 vs 0.087 | competing risks with death | T168 |
 | 1,431; 78%, 16%, 94%; 98 days; 0.79; 28%, 1% | gastrostomy marker | T169 |
+
+## Six questions: organiser labels and censoring (#215)
+| number(s) | claim | source |
+|---|---|---|
+| 29,894 of 84,890 visits; 3,607 of 9,751 patients | original ALSFRS visits without q12; patients never answering q12 | T195 |
+| 58% and 80% strictly before, rest at the same visit; 43 and 92 days | our proxy against the organisers' NIV (q12 <= 3) and tube (q3 <= 1) labels | T195 |
+| 0.82 (0.80-0.85); 0.67 (0.63-0.70) | forecast C-index for the tube / BiPAP label, first visit | T195 |
+| -0.98 vs -0.52; -0.65 vs -0.48, p = 0.052; 16% vs 7%; 180 days | dropouts vs completers: last-2-visit ALSFRS-R slope (points/month), death within 180 d | T196 |
+| 90 days; 0.015 (0.011-0.020); 0.006 (0.003-0.011); 0.03; 0.476 to 0.509; 0.508 to 0.536 | steepest fifth of dropouts relabelled as events: C change and mean predicted 365-day risk | T196 |
+| 0.001 or less; 43 days; 0.009; 365 days | midpoint / interval-censored dating: C change, median visit gap around events, risk change | T196 |

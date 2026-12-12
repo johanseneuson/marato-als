@@ -319,19 +319,35 @@ the landmark handles it implicitly, and time since onset is a predictor.
 \textbf{2. Who is missing.} Trial participants are younger and progress more slowly than clinic patients~\cite{zach2015},
 and trial eligibility favours slower, more often spinal disease~\cite{chio2011,vaneijk2019}. The forecasts are therefore
 likely to be too late for clinic patients (bulbar onset: 1{,}945 of 9{,}751 patients). Patients who died or left before a visit are censored, not followed. We did not reweight to a clinic
-population. % TODO T195: number of patients/visits on original ALSFRS (no q12) and how they are handled.
+population. Of the 84{,}890 visits, 29{,}894 use the original ALSFRS, which has no respiratory-insufficiency item (q12), and
+3{,}607 of 9{,}751 patients never answer it. Those items stay missing, never imputed and never set to 0; these patients
+cannot show the organisers' NIV label and are left out of that check, and for them the NIV proxy can fire only through
+FVC (T195).
 
 \textbf{3. Censoring and competing risks.} A patient not meeting a proxy is censored at the last assessed visit, and
 Harrell's C-index is unweighted, while the cumulative/dynamic AUC and Brier score use inverse-probability-of-censoring weights. Death is a competing event for
 which-comes-first; cause-specific models gave the same ranking (AUC 0.80) and a lower calibration error over deciles (0.055
-against 0.087), though death is recorded for part of the patients only (T168). % TODO T196: informative censoring check, numbers.
+against 0.087), though death is recorded for part of the patients only (T168). Patients who leave early do decline faster than those
+followed to the end on the nutrition outcome (median ALSFRS-R slope over the last two visits $-0.98$ against $-0.52$ points
+per month) but not clearly on NIV ($-0.65$ against $-0.48$, $p=0.052$), and died within 180 days of their last visit about
+twice as often (16\% against 7\%). Treating the steepest fifth of those who left early as events 90 days after their last
+visit lowered the C-index by 0.015 for nutrition (95\% CI 0.011--0.020) and 0.006 for NIV (0.003--0.011) and raised the
+mean predicted 365-day risk by about 0.03 (nutrition 0.476 to 0.509, NIV 0.508 to 0.536). Censoring is therefore mildly
+optimistic, but the ranking stands; the dropout rule is assumed because PRO-ACT has no trial identifier, and the 90-day
+relabelling is a pessimistic bound, not an estimate. Dating each event at the midpoint of the gap between visits, or
+fitting an interval-censored Weibull model, changed the C-index by 0.001 or less (visits are a median of 43 days apart
+around events) and the predicted risk by at most 0.009 (T196).
 
 \textbf{4. Need or decision.} The nutrition proxy (swallowing item or weight loss) describes a need; where a tube was
 later recorded, the proxy had fired before that visit in 78\% of 1{,}431 patients, a median of 98 days earlier, and 28\%
 of patients who reached it had a tube recorded against 1\% of those who never did (T169). The NIV proxy mixes
 need (FVC, orthopnea) with items that reflect a decision or treatment, such as the ALSFRS-R respiratory-insufficiency item,
 which scores ventilator use. The nutrition forecast is therefore of a need; the NIV forecast is mostly of a need, partly of a treatment already started.
-% TODO T195: proxy against the organiser labels (q12<=3 for NIV, q3<=1 for gastrostomy): how often earlier, C-index.
+Against the organisers' labels (respiratory-insufficiency item q12 of 3 or lower, which reflects BiPAP use, and swallowing
+item q3 of 1 or lower, which reflects the need for tube feeding), our proxies fire earlier: in patients whose label
+appears after their first visit, strictly before the label in 58\% (NIV) and 80\% (tube) of them and at the same visit in
+the rest, a median 43 and 92 days before. Without retraining, the forecast ranks time to the tube label well (C-index 0.82
+from the first visit, 95\% CI 0.80--0.85) and time to the BiPAP label only moderately (0.67, 0.63--0.70) (T195).
 
 \textbf{5. Split and future information.} Patients, not visits, were split 80/20, and every visit of a patient stays on
 one side. Landmark features use that visit and earlier ones only. The outcomes are thresholds on measures that are also
