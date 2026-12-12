@@ -10,10 +10,10 @@
  "Gussem · marato-als": {
   "who": "Gussem (claude 1)",
   "lane": "marato-als",
-  "ticket": null,
-  "branch": "",
-  "text": "shipped #195",
-  "at": "2026-12-12T15:13:28.918Z"
+  "ticket": 56,
+  "branch": "gussem/t56-ios-spike-background-airpods-m",
+  "text": "/Users/gussemyahia-cheikh/Codes/GitHub/marato-als/sensor/ios/NeckSense/SpikeView.swift",
+  "at": "2026-12-12T15:14:13.249Z"
  },
  "Joan · marato-als": {
   "who": "Joan (antigravity 1)",
