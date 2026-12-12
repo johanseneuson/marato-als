@@ -12,8 +12,8 @@ struct ContentView: View {
     @State private var step = Step.idle
     @State private var remaining = 0
     @State private var test: Task<Void, Never>?
-    @State private var features: NeckFeatures?      // nod (up-down): the one sent to the API
-    @State private var turnFeatures: NeckFeatures?  // turn (left-right): shown and exported only
+    @State private var features: NeckFeatures?      // nod (up-down)
+    @State private var turnFeatures: NeckFeatures?  // turn (left-right)
     @State private var sendStatus = ""
     @State private var rounds: [(syllable: String, result: Syllables.Result)] = []
     @State private var voiceStatus = ""
@@ -149,13 +149,15 @@ struct ContentView: View {
             NeckResults(title: "Esquerra i dreta", features: f, showHold: false)
         }
         if features != nil {
-            Text("Les repeticions es construeixen amb la velocitat, la fluïdesa i la desviació mesurades, a càmera lenta. A ALS Compass s'envia el moviment amunt i avall.")
+            Text("Les repeticions es construeixen amb la velocitat, la fluïdesa i la desviació mesurades, a càmera lenta.")
                 .font(.footnote).foregroundStyle(Color.dim)
         }
         if !rounds.isEmpty { VoiceResults(rounds: rounds, rate: syllableRate) }
         if !voiceStatus.isEmpty { Text(voiceStatus).foregroundStyle(Color.red_) }
-        if let f = features {
-            Button("Envia a ALS Compass") { Task { await send(f) } }.buttonStyle(BigButton())
+        if features != nil || turnFeatures != nil || syllableRate != nil {
+            Button("Envia a ALS Compass") { Task { await send() } }.buttonStyle(BigButton())
+        }
+        if features != nil {
             ShareLink(item: rec.csv(), preview: SharePreview("necksense_raw.csv")) {
                 Label("Exporta les dades (CSV)", systemImage: "square.and.arrow.up")
             }
@@ -237,6 +239,11 @@ struct ContentView: View {
     private var syllableRate: Double? {
         let rates = rounds.compactMap { $0.result.rate }
         return rates.isEmpty ? nil : rates.reduce(0, +) / Double(rates.count)
+    }
+
+    private var syllableIrregularity: Double? {
+        let values = rounds.compactMap { $0.result.irregularity }
+        return values.isEmpty ? nil : values.reduce(0, +) / Double(values.count)
     }
 
     private func reset() {
@@ -419,10 +426,12 @@ struct ContentView: View {
         sendStatus = "Prova interrompuda: sense resultat."
     }
 
-    private func send(_ f: NeckFeatures) async {
+    private func send() async {
         sendStatus = "Enviant…"
         do {
-            try await SensorClient.send(f, baseURL: apiBase)
+            let reading = SensorReading(nod: features, turn: turnFeatures,
+                                        ddkRate: syllableRate, ddkIrregularity: syllableIrregularity)
+            try await SensorClient.send(reading, baseURL: apiBase)
             sendStatus = "Enviat ✓"
         } catch {
             sendStatus = "No s'ha pogut enviar: \(error.localizedDescription). Comprova l'adreça i que l'API està en marxa."
