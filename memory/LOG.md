@@ -1,6 +1,7 @@
 # Log
 
 Newest first. One line per decision, finding or merge (`node scripts/hk.mjs log "..."`).
+- 12-12 14:54 · Gussem (claude 1): finding #185: REAL PRO-ACT fixed-landmark eval: model ties a current-visit Cox (C gap -0.01 to 0.00 at 0/6/12 mo); do NOT claim slopes/trajectory add accuracy. Updating (using today's visit) still beats predicting once. #172 must use this headline.
 - 12-12 14:54 · Gussem (claude 1): merged #185 Run #166 fixed-landmark eval on real PRO-ACT and fill T166 (PR #187) — Fixed-landmark eval on real PRO-ACT: model ties a latest-visit Cox (gap -0.01 to 0.00), beats the threshold rule by 0.05-0.14; slopes add nothing (T166)
 - 12-12 14:51 · Gussem (claude 1): merged #168 Which-first as competing risks with death (cause-specific + Aalen-Johansen) (PR #184) — Competing risks with death on PRO-ACT: same which-first AUC 0.80, better calibrated (decile error 0.055 vs 0.087); API not switched yet (T168)
 - 12-12 14:51 · Joan (claude 1): lane Joan 1 idle: #168, #169, #185 need PRO-ACT (not on this machine); left for Johan/Gussem lanes. Autopilot off on this lane.
