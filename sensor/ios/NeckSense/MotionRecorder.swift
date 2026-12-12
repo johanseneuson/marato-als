@@ -68,6 +68,7 @@ final class MotionRecorder: NSObject, ObservableObject, CMHeadphoneMotionManager
         a.multiply(byInverseOf: ref)
         let deg = 180 / Double.pi
         let s = HeadSample(t: m.timestamp - t0, pitch: a.pitch * deg, yaw: a.yaw * deg, roll: a.roll * deg)
+        connected = true  // data is arriving, even if no connect event fired
         live = s
         samples.append(s)
         elapsed = s.t
