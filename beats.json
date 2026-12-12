@@ -20,8 +20,8 @@
   "lane": "marato-als",
   "ticket": null,
   "branch": "",
-  "text": "Build paper PDF from merged main",
-  "at": "2026-12-12T17:04:33.047Z"
+  "text": "cd C:/Users/Usuari/Desktop/3rAi/marato-als-lane2 && for f in T7 T8 T13 T54 T71 T72 T77 T79 T98 T113 T140 T166 T167 T168 T169 T194 T195 T196;",
+  "at": "2026-12-12T17:11:12.756Z"
  },
  "Johan · corsfix": {
   "who": "Johan (claude)",
