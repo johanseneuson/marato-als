@@ -5,7 +5,7 @@
 From routine visit data (ALSFRS-R, weight, lung function), ALS Compass forecasts the gastrostomy window and the
 non-invasive ventilation window, with uncertainty and the chance that breathing comes first. It updates them at every
 visit and explains what moved them. A 60-second neck movement test on any phone or laptop camera (or AirPods) sends its
-result to the clinic screen live; a simulated month of passive AirPods monitoring shows when to ask for that test.
+result to the clinic screen live, shown next to the forecast (it is not a model input); a simulated month of passive AirPods monitoring shows when to ask for that test.
 
 - **Real data:** trained and tested on PRO-ACT (9,751 patients, 84,890 visits). At follow-up visits, updating beats a
   once-only model: C-index 0.81 vs 0.72 (nutrition) and 0.78 vs 0.70 (breathing) on held-out patients. Which comes
