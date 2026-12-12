@@ -92,9 +92,9 @@ function render({ state: s, err }) {
   const t = s.tickets, open = t.filter((x) => x.state === "OPEN"), closed = t.filter((x) => x.state === "CLOSED");
   const closedSet = new Set(closed.map((x) => x.number));
   const cols = {
-    "Ready": open.filter((x) => !x.claimed && !x.labels.includes("doing") && !x.labels.includes("blocked") && x.needs.every((n) => closedSet.has(n))),
+    "Ready": open.filter((x) => !x.claimed && !x.labels.includes("human") && !x.labels.includes("doing") && !x.labels.includes("blocked") && x.needs.every((n) => closedSet.has(n))),
     "In progress": open.filter((x) => (x.claimed || x.labels.includes("doing")) && !x.labels.includes("blocked")),
-    "Parked / waiting": open.filter((x) => x.labels.includes("blocked") || (!x.claimed && !x.labels.includes("doing") && !x.needs.every((n) => closedSet.has(n)))),
+    "Parked / waiting": open.filter((x) => x.labels.includes("blocked") || x.labels.includes("human") || (!x.claimed && !x.labels.includes("doing") && !x.needs.every((n) => closedSet.has(n)))),
     "Done": closed.slice(0, 14),
   };
   $("kanban").replaceChildren(...Object.entries(cols).map(([name, list]) => el("div", { class: "col" },
