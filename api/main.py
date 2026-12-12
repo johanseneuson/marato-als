@@ -9,10 +9,11 @@ import argparse
 import json
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, ConfigDict
 
+from core import summaries
 from core.forecast import load_model
 from core.schema import ALSFRS_ITEMS
 from core.synth import load_visits
@@ -47,6 +48,11 @@ class VisitIn(BaseModel):
 
 class ForecastIn(BaseModel):
     visits: list[VisitIn]
+
+
+class SummaryIn(BaseModel):
+    forecast: dict
+    lang: str = "en"
 
 
 def load_patients() -> dict[str, list[dict]]:
@@ -94,7 +100,13 @@ def create_app(model=None, patients: dict[str, list[dict]] | None = None) -> Fas
         return {"visits": visits}
 
     @app.post("/api/forecast")
-    def forecast(body: ForecastIn) -> dict:
+    def forecast(body: ForecastIn, lang: str = Query("en", pattern="^(en|es|ca)$")) -> dict:
+        out = _forecast(body)
+        if lang != "en":  # fast template notes; POST /api/summary asks Claude
+            out |= summaries.template(out, lang)
+        return out
+
+    def _forecast(body: ForecastIn) -> dict:
         visits = sorted((v.model_dump() for v in body.visits), key=lambda v: v["visit_day"])
         if not visits:
             raise HTTPException(422, "visits is empty")
@@ -110,6 +122,15 @@ def create_app(model=None, patients: dict[str, list[dict]] | None = None) -> Fas
         if visits[-1]["days_since_onset"] is None or visits[-1]["age"] is None:
             raise HTTPException(422, "age and days_since_onset are required")
         return model.predict(visits)
+
+    @app.post("/api/summary")
+    def summary(body: SummaryIn) -> dict:
+        if body.lang not in summaries.LANGS:
+            raise HTTPException(422, f"lang must be one of {summaries.LANGS}")
+        try:
+            return summaries.summarize(body.forecast, body.lang)
+        except (KeyError, TypeError) as e:
+            raise HTTPException(422, f"not a forecast: missing {e}") from e
 
     @app.post("/api/sensor")
     def sensor(body: SensorIn) -> dict:
