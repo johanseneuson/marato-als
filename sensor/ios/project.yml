@@ -8,7 +8,10 @@ targets:
   NeckSense:
     type: application
     platform: iOS
-    sources: [NeckSense]
+    sources:
+      - NeckSense
+      - path: ../../app/public/models/head_airpods.glb  # the dashboard's head model, one copy for both
+        buildPhase: resources
     configFiles:
       Debug: Signing.xcconfig
       Release: Signing.xcconfig

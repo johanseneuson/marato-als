@@ -38,6 +38,11 @@ struct SettingsView: View {
                                    value: String(format: "%.0f° / %.0f° / %.0f°", rec.live.pitch, rec.live.yaw, rec.live.roll))
                     NavigationLink("Background and battery measurements") { SpikeView() }
                 }
+
+                Section("Credits") {
+                    Text("3D head scan by Lee Perry-Smith (Infinite-Realities), CC BY 3.0, with AirPods and a neck rig added. Based on a work at triplegangers.com.")
+                        .font(.footnote)
+                }
             }
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)

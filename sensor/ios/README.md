@@ -57,6 +57,9 @@ The app's source files:
 - `MicRecorder.swift`, `Syllables.swift`: the pa-ta-ka recording and its syllable rate
 - `ExerciseAnimation.swift`: the figure showing each movement
 - `SpikeView.swift`: team screen measuring background delivery, rate, wear events and battery (writes `spike.log`)
+- `ExerciseAnimation.swift`, `GLBHead.swift`: the dashboard's 3D head (`app/public/models/head_airpods.glb`) with the same
+  motion as `app/src/three/HeadReplay.tsx`
+- `Companion.swift`: the brain guide (own drawing)
 - `NeckFeatures.swift`: the maths, pure Swift with no frameworks
 - `MotionRecorder.swift`: the AirPods stream
 - `SensorClient.swift`: sends the POST
@@ -65,3 +68,7 @@ The app's source files:
 **Build status:** built with Xcode 27.2 and run on an iPhone 14, where AirPods head motion streams. The app logs
 connection state and sample rate to standard error: `xcrun devicectl device process launch --console --device <id>
 org.marato-als.NeckSense`.
+
+## Credits
+Head model: 3D head scan by Lee Perry-Smith (Infinite-Realities), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/),
+with AirPods and a neck rig added; based on a work at triplegangers.com.

@@ -1,67 +1,166 @@
+import SceneKit
 import SwiftUI
 
-/// Our own simple figure showing the movement to do, looping. Nod is seen from the side, turn and hold from the front.
-struct ExerciseAnimation: View {
+/// The dashboard's 3D head doing the movement: same model, same motion, camera and dotted crown arc as
+/// app/src/three/HeadReplay.tsx. With `features` it replays a measured test, without it shows how to do the movement.
+struct ExerciseAnimation: UIViewRepresentable {
     enum Movement { case nod, turn, hold }
     let movement: Movement
+    var features: NeckFeatures? = nil
 
-    var body: some View {
-        TimelineView(.animation) { timeline in
-            Canvas { context, size in
-                let t = timeline.date.timeIntervalSinceReferenceDate
-                // Draw in a 200 x 200 square, scaled to fit.
-                let k = min(size.width, size.height) / 200
-                context.translateBy(x: (size.width - 200 * k) / 2, y: (size.height - 200 * k) / 2)
-                context.scaleBy(x: k, y: k)
-                switch movement {
-                case .nod: drawSide(context, angle: 28 * sin(t * .pi))               // one nod every 2 s
-                case .turn: drawFront(context, turn: sin(t * .pi), mouth: 0)
-                case .hold: drawFront(context, turn: 0, mouth: max(0, sin(t * 7)))   // head still, talking
-                }
+    /// HeadReplay.tsx `motion()`: angles in radians at time t (s).
+    static func motion(_ features: NeckFeatures?, _ t: Double) -> (pitch: Double, yaw: Double, roll: Double) {
+        let deg = Double.pi / 180, amplitude = 18 * deg, slowMotion = 0.35
+        let peak = min(200, max(30, features?.neck_peak_vel_dps ?? 100)) * deg
+        let w = (peak / (35 * deg)) * slowMotion
+        let jerk = min(1, max(0, (-(features?.neck_smoothness ?? -5) - 5) / 5))
+        let hesitation = jerk * 1.8 * deg * sin(w * t * 3 + 0.6)
+        let off = min(0.45, features?.neck_offplane_ratio ?? 0) * amplitude * 0.6
+        let s1 = sin(w * t)
+        let eased = s1 - 0.08 * s1 * s1 * s1
+        return (amplitude * eased + hesitation, off * sin(0.5 * w * t + 0.8), 0.3 * off * sin(0.65 * w * t + 1.5))
+    }
+
+    func makeCoordinator() -> Animator { Animator() }
+
+    func makeUIView(context: Context) -> SCNView {
+        let view = SCNView()
+        view.backgroundColor = .clear
+        view.antialiasingMode = .multisampling4X
+        view.scene = context.coordinator.scene
+        view.delegate = context.coordinator
+        view.rendersContinuously = true
+        view.isPlaying = true
+        view.isAccessibilityElement = true
+        return view
+    }
+
+    func updateUIView(_ view: SCNView, context: Context) {
+        context.coordinator.movement = movement
+        context.coordinator.features = features
+        view.accessibilityLabel = movement == .nod ? "Head nodding down and up"
+            : movement == .turn ? "Head turning left and right" : "Head held upright"
+    }
+
+    final class Animator: NSObject, SCNSceneRendererDelegate {
+        var movement = Movement.nod
+        var features: NeckFeatures?
+        let scene = SCNScene()
+
+        private let model = GLBHead.load()
+        private var dots: [SCNNode] = []
+        private var last: TimeInterval?
+        private var time = 0.0
+        private var pose = SIMD3<Float>(0, 0, 0)  // smoothed pitch, yaw, roll
+
+        private let count = 25
+        private let back = -28 * Double.pi / 180
+        private let front = 34 * Double.pi / 180
+        private func angle(_ i: Int) -> Double { back + Double(i) / Double(count - 1) * (front - back) }
+
+        /// A soft shadow under the bust, like the dashboard's.
+        private static func shadow() -> SCNNode {
+            let size = CGSize(width: 256, height: 256)
+            let image = UIGraphicsImageRenderer(size: size).image { context in
+                let colors = [UIColor(white: 0, alpha: 0.22).cgColor, UIColor(white: 0, alpha: 0).cgColor] as CFArray
+                guard let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: colors, locations: [0, 1]) else { return }
+                context.cgContext.drawRadialGradient(gradient, startCenter: CGPoint(x: 128, y: 128), startRadius: 0,
+                                                     endCenter: CGPoint(x: 128, y: 128), endRadius: 128, options: [])
+            }
+            let plane = SCNPlane(width: 2.4, height: 1.8)
+            let material = SCNMaterial()
+            material.lightingModel = .constant
+            material.diffuse.contents = image
+            material.writesToDepthBuffer = false
+            material.isDoubleSided = true
+            plane.materials = [material]
+            let node = SCNNode(geometry: plane)
+            node.eulerAngles.x = -.pi / 2
+            node.position = SCNVector3(0, -0.73, 0)
+            return node
+        }
+
+        override init() {
+            super.init()
+            scene.rootNode.addChildNode(Self.shadow())
+            if let model {
+                let group = SCNNode()
+                group.position = SCNVector3(0, -0.72, 0)
+                group.addChildNode(model.rig)
+                scene.rootNode.addChildNode(group)
+            }
+            for i in 0..<count {
+                let sphere = SCNSphere(radius: 0.013)
+                let material = SCNMaterial()
+                material.lightingModel = .constant
+                material.writesToDepthBuffer = false
+                sphere.materials = [material]
+                let dot = SCNNode(geometry: sphere)
+                dot.position = SCNVector3(0, -0.16 + cos(angle(i)) * 1.08, sin(angle(i)) * 1.08)
+                dots.append(dot)
+                scene.rootNode.addChildNode(dot)
+            }
+
+            let camera = SCNNode()
+            camera.camera = SCNCamera()
+            camera.camera?.fieldOfView = 35
+            camera.camera?.zNear = 0.1
+            camera.position = SCNVector3(1.85, 0.35, 2.45)
+            camera.look(at: SCNVector3(0, 0.08, 0))
+            scene.rootNode.addChildNode(camera)
+
+            func light(_ type: SCNLight.LightType, _ intensity: CGFloat, _ color: UIColor = .white, from: SCNVector3? = nil) {
+                let node = SCNNode()
+                node.light = SCNLight()
+                node.light?.type = type
+                node.light?.intensity = intensity
+                node.light?.color = color
+                if let from { node.position = from; node.look(at: SCNVector3Zero) }
+                scene.rootNode.addChildNode(node)
+            }
+            light(.ambient, 420)
+            light(.directional, 750, from: SCNVector3(3, 5, 4))
+            light(.directional, 350, UIColor(red: 0.86, green: 0.91, blue: 0.97, alpha: 1), from: SCNVector3(-3, 2, -3))
+        }
+
+        /// Pitch, yaw, roll to show at time t.
+        private func target(_ t: Double) -> (pitch: Double, yaw: Double, roll: Double) {
+            let m = ExerciseAnimation.motion(features, t)
+            switch movement {
+            case .nod: return m
+            case .turn: return (m.yaw * 0.3, m.pitch, m.roll)  // the same curve, turning instead of nodding
+            case .hold: return (0, 0, 0)
             }
         }
-        .accessibilityLabel(movement == .nod ? "Figure nodding down and up"
-                            : movement == .turn ? "Figure turning its head left and right"
-                            : "Figure holding its head upright and speaking")
-    }
 
-    private var skin: GraphicsContext.Shading { .color(Color(red: 0.93, green: 0.76, blue: 0.62)) }
-    private var shirt: GraphicsContext.Shading { .color(.blue_.opacity(0.85)) }
-    private var ink: GraphicsContext.Shading { .color(Color(white: 0.15)) }
+        func renderer(_ renderer: SCNSceneRenderer, updateAtTime now: TimeInterval) {
+            let dt = min(now - (last ?? now), 0.05)
+            last = now
+            time += dt
+            let m = target(time)
+            let k = Float(1 - pow(1 - 0.14, dt * 60))  // the web's smoothing, at any frame rate
+            pose += (SIMD3(Float(m.pitch), Float(m.yaw), Float(m.roll)) - pose) * k
+            if let model {
+                model.head.simdOrientation = simd_quatf(angle: model.restPitch + pose.x, axis: SIMD3(1, 0, 0))
+                    * simd_quatf(angle: pose.y, axis: SIMD3(0, 1, 0)) * simd_quatf(angle: pose.z, axis: SIMD3(0, 0, 1))
+            }
 
-    private func body(_ context: GraphicsContext) {
-        context.fill(Path(roundedRect: CGRect(x: 45, y: 148, width: 110, height: 60), cornerRadius: 30), with: shirt)
-        context.fill(Path(roundedRect: CGRect(x: 86, y: 118, width: 28, height: 40), cornerRadius: 10), with: skin)
-    }
-
-    private func drawSide(_ context: GraphicsContext, angle: Double) {
-        body(context)
-        var head = context
-        head.translateBy(x: 100, y: 128)          // the neck pivot
-        head.rotate(by: .degrees(angle))
-        head.translateBy(x: -100, y: -128)
-        head.fill(Path(ellipseIn: CGRect(x: 66, y: 40, width: 72, height: 90)), with: skin)
-        var nose = Path()
-        nose.move(to: CGPoint(x: 134, y: 76))
-        nose.addLine(to: CGPoint(x: 150, y: 92))
-        nose.addLine(to: CGPoint(x: 134, y: 96))
-        head.fill(nose, with: skin)
-        head.fill(Path(ellipseIn: CGRect(x: 118, y: 72, width: 8, height: 8)), with: ink)
-        head.fill(Path(ellipseIn: CGRect(x: 86, y: 74, width: 14, height: 22)), with: .color(Color(red: 0.84, green: 0.62, blue: 0.5)))
-    }
-
-    private func drawFront(_ context: GraphicsContext, turn: Double, mouth: Double) {
-        body(context)
-        let shift = 24 * turn                      // features slide towards the side the face turns to
-        context.fill(Path(ellipseIn: CGRect(x: 62 + shift * 0.2, y: 36, width: 76 - abs(shift) * 0.3, height: 94)), with: skin)
-        for side in [-1.0, 1.0] {
-            let x = 100 + shift + side * 17 * (1 - 0.3 * abs(turn))
-            context.fill(Path(ellipseIn: CGRect(x: x - 4, y: 72, width: 8, height: 8)), with: ink)
+            // The blue pulse on the arc follows the pitch, with a short wake.
+            let amplitude = 18 * Double.pi / 180
+            func toArc(_ p: Double) -> Double { back * 0.85 + (p + amplitude) / (2 * amplitude) * (front * 0.88 - back * 0.85) }
+            let active = toArc(Double(pose.x)), tail = toArc(target(max(0, time - 0.32)).pitch)
+            for (i, dot) in dots.enumerated() {
+                dot.isHidden = movement == .turn  // the arc shows nodding only
+                let a = angle(i), distance = abs(a - active)
+                let inWake = a >= min(active, tail) - 0.05 && a <= max(active, tail) + 0.05
+                let glow = max(exp(-distance * distance / 0.018), inWake ? 0.55 * exp(-distance / 0.35) : 0)
+                let v = CGFloat(min(1, glow))
+                dot.simdScale = SIMD3(repeating: Float(0.65 + 0.85 * v))
+                // #cbd5e1 (idle) to #1d4ed8 (active)
+                dot.geometry?.firstMaterial?.diffuse.contents = UIColor(
+                    red: (203 + (29 - 203) * v) / 255, green: (213 + (78 - 213) * v) / 255,
+                    blue: (225 + (216 - 225) * v) / 255, alpha: 0.6 + 0.4 * v)
+            }
         }
-        var nose = Path()
-        nose.move(to: CGPoint(x: 100 + shift, y: 82))
-        nose.addLine(to: CGPoint(x: 100 + shift * 1.35, y: 97))
-        context.stroke(nose, with: ink, style: StrokeStyle(lineWidth: 3, lineCap: .round))
-        context.fill(Path(ellipseIn: CGRect(x: 88 + shift, y: 108, width: 24, height: 4 + 10 * mouth)), with: ink)
     }
 }

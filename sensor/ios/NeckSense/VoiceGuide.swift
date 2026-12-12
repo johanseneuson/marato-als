@@ -5,6 +5,7 @@ import AVFoundation
 struct Phrases {
     let language: String
     let ready, nod, turn, hold, voiceIntro, repeatAfterMe, asFast, done: String
+    let greeting, results: String  // shown by the companion, not spoken
 
     /// "Repeat after me: pa, pa, pa. As fast and steadily as you can."
     func syllable(_ s: String) -> String { "\(repeatAfterMe) \(s), \(s), \(s), \(s). \(asFast)" }
@@ -18,7 +19,9 @@ struct Phrases {
         voiceIntro: "Molt bé. Ara farem la veu. No et treguis els auriculars.",
         repeatAfterMe: "Repeteix després de mi:",
         asFast: "Tan de pressa i regular com puguis.",
-        done: "Molt bé. Ja hem acabat.")
+        done: "Molt bé. Ja hem acabat.",
+        greeting: "Hola! T'acompanyo. Posa't els AirPods i apuja el volum.",
+        results: "Ja està! Aquí tens el que he mesurat.")
 
     static let spanish = Phrases(
         language: "es-ES",
@@ -29,7 +32,9 @@ struct Phrases {
         voiceIntro: "Muy bien. Ahora la voz. No te quites los auriculares.",
         repeatAfterMe: "Repite después de mí:",
         asFast: "Tan rápido y regular como puedas.",
-        done: "Muy bien. Hemos terminado.")
+        done: "Muy bien. Hemos terminado.",
+        greeting: "¡Hola! Te acompaño. Ponte los AirPods y sube el volumen.",
+        results: "¡Listo! Esto es lo que he medido.")
 }
 
 /// Speaks an instruction and returns when it has finished, so measurement windows start after the voice.
@@ -39,6 +44,7 @@ final class VoiceGuide: NSObject, ObservableObject, AVSpeechSynthesizerDelegate 
         didSet { if muted { synth.stopSpeaking(at: .immediate) } }
     }
     @Published private(set) var text = ""
+    @Published private(set) var speaking = false
 
     let phrases: Phrases
     var usesFallback: Bool { phrases.language != Phrases.catalan.language }
@@ -104,11 +110,13 @@ final class VoiceGuide: NSObject, ObservableObject, AVSpeechSynthesizerDelegate 
         synth.stopSpeaking(at: .immediate)
         await withCheckedContinuation { (c: CheckedContinuation<Void, Never>) in
             finished = c
+            speaking = true
             synth.speak(utterance(sentence))
         }
     }
 
     private func resume() {
+        speaking = false
         finished?.resume()
         finished = nil
     }

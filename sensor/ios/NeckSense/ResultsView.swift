@@ -8,13 +8,13 @@ struct NeckResults: View {
 
     var body: some View {
         Card {
-            Text("Neck movement").font(.headline)
+            title("Neck movement", .blue_)
             row("Peak speed", String(format: "%.0f °/s", features.neck_peak_vel_dps), "95th percentile of head speed")
-            Divider()
+            Rectangle().fill(Color.line).frame(height: 1)
             row("Smoothness", String(format: "%.1f", features.neck_smoothness), "Log dimensionless jerk; closer to 0 is smoother")
-            Divider()
+            Rectangle().fill(Color.line).frame(height: 1)
             row("Off-plane movement", String(format: "%.2f", features.neck_offplane_ratio), "0 means purely in the asked direction")
-            Divider()
+            Rectangle().fill(Color.line).frame(height: 1)
             row("Held upright", String(format: "%.1f s", features.hold_s), "Longest stretch within 10° of the start pose")
         }
     }
@@ -40,7 +40,7 @@ struct VoiceResults: View {
 
     var body: some View {
         Card {
-            Text("Voice: pa, ta, ka").font(.headline)
+            title("Voice: pa, ta, ka", .red_)
             ForEach(rounds, id: \.syllable) { round in
                 HStack {
                     Text("/\(round.syllable)/")
@@ -51,7 +51,7 @@ struct VoiceResults: View {
                 .accessibilityElement(children: .combine)
             }
             if let rate {
-                Divider()
+                Rectangle().fill(Color.line).frame(height: 1)
                 HStack(alignment: .firstTextBaseline) {
                     Text("Syllables per second")
                     Spacer()
@@ -85,5 +85,13 @@ struct VoiceResults: View {
             .frame(maxHeight: .infinity)
         }
         .frame(height: 20)
+    }
+}
+
+/// A square colour key and a heading, as in the dashboard's legends.
+private func title(_ text: String, _ color: Color) -> some View {
+    HStack(spacing: 8) {
+        Rectangle().fill(color).frame(width: 8, height: 8)
+        Text(text).font(.headline)
     }
 }

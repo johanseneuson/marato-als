@@ -26,52 +26,79 @@ struct ContentView: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(spacing: 20) {
-                    switch step {
-                    case .idle: startScreen
-                    case .finished: resultsScreen
-                    default: stepScreen
+            VStack(spacing: 0) {
+                topBar
+                ScrollView {
+                    VStack(spacing: 16) {
+                        switch step {
+                        case .idle: startScreen
+                        case .finished: resultsScreen
+                        default: stepScreen
+                        }
                     }
+                    .padding(20)
+                    .frame(maxWidth: 560)
+                    .frame(maxWidth: .infinity)
                 }
-                .padding(20)
-                .frame(maxWidth: 560)
-                .frame(maxWidth: .infinity)
             }
-            .background(Color.canvas.ignoresSafeArea())
+            .background(Color.white.ignoresSafeArea())
+            .foregroundStyle(Color.ink)
             .safeAreaInset(edge: .bottom) { actions }
-            .navigationTitle("NeckSense")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                if !running {
-                    Button { showSettings = true } label: { Image(systemName: "gearshape") }
-                        .accessibilityLabel("Settings")
-                }
-            }
+            .toolbar(.hidden, for: .navigationBar)
             .sheet(isPresented: $showSettings) {
                 SettingsView(rec: rec, voice: voice, plane: $plane, seconds: $seconds, apiBase: $apiBase, holdSeconds: holdSeconds)
             }
         }
         .tint(.blue_)
+        .preferredColorScheme(.light)  // the dashboard is light only
     }
 
     // MARK: screens
 
+    /// Wordmark and context on one row, the steps as tabs below while the test runs.
+    private var topBar: some View {
+        VStack(spacing: 0) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text("NeckSense").font(.headline)
+                Text("ALS Compass").font(.subheadline).foregroundStyle(Color.dim)
+                Spacer()
+                if !running {
+                    Button { showSettings = true } label: { Image(systemName: "gearshape").foregroundStyle(Color.ink) }
+                        .accessibilityLabel("Settings")
+                }
+            }
+            .padding(.horizontal, 20)
+            .frame(height: 48)
+            if running { progress }
+            Rectangle().fill(Color.line).frame(height: 1)
+        }
+    }
+
+    private var progress: some View {
+        let stage = [Step.moveIntro, .moving].contains(step) ? 1 : [.holdIntro, .holding].contains(step) ? 2
+            : [.voiceIntro, .speaking].contains(step) ? 3 : 0
+        return HStack(spacing: 0) {
+            ForEach(Array(["Movement", "Hold", "Voice"].enumerated()), id: \.offset) { i, name in
+                VStack(spacing: 6) {
+                    Text(name).font(.subheadline.weight(stage == i + 1 ? .semibold : .regular))
+                        .foregroundStyle(stage == i + 1 ? Color.ink : Color.dim)
+                    Rectangle().fill(stage == i + 1 ? Color.red_ : Color.clear).frame(height: 2)
+                }
+                .frame(maxWidth: .infinity)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(stage == 0 ? "Getting ready" : "Step \(stage) of 3")
+    }
+
     @ViewBuilder private var startScreen: some View {
-        ExerciseAnimation(movement: movement).frame(height: 130)
-        VStack(spacing: 8) {
-            Text("Neck and voice check").font(.largeTitle.weight(.bold))
-            Text("About a minute and a half, sitting down.").font(.title3).foregroundStyle(.secondary)
+        ExerciseAnimation(movement: movement).frame(height: 230).panel()
+        Companion(message: voice.phrases.greeting)
+        VStack(spacing: 0) {
+            numbered(1, plane == .pitch ? "Nod down and up" : "Turn left and right", "\(Int(seconds)) s")
+            numbered(2, "Hold your head upright", "\(Int(holdSeconds)) s")
+            numbered(3, "Say pa, ta, ka", "3 × \(Int(syllableSeconds)) s")
         }
-        .multilineTextAlignment(.center)
-        Card {
-            numbered(1, plane == .pitch ? "Nod down and up" : "Turn left and right", "\(Int(seconds)) seconds")
-            Divider()
-            numbered(2, "Hold your head upright", "\(Int(holdSeconds)) seconds")
-            Divider()
-            numbered(3, "Say pa, ta, ka", "3 × \(Int(syllableSeconds)) seconds")
-        }
-        Text("Put both AirPods in and turn the volume up.").font(.body)
         if case .error(let message) = rec.state { Text(message).foregroundStyle(Color.red_) }
         if !sendStatus.isEmpty { Text(sendStatus).foregroundStyle(Color.red_) }
         if !voiceStatus.isEmpty { Text(voiceStatus).foregroundStyle(Color.red_) }
@@ -79,26 +106,22 @@ struct ContentView: View {
     }
 
     @ViewBuilder private var stepScreen: some View {
-        progress
-        ExerciseAnimation(movement: movement).frame(height: 220)
+        ExerciseAnimation(movement: movement).frame(height: 250).panel()
         if step == .connecting {
-            ProgressView().controlSize(.large)
-            Text("Waiting for the AirPods…").font(.title2.weight(.semibold))
-            if !rec.hint.isEmpty { Text(rec.hint).font(.callout).foregroundStyle(.secondary) }
+            Companion(message: rec.hint.isEmpty ? "Waiting for the AirPods…" : rec.hint)
         } else {
-            Text(voice.text).font(.title2.weight(.semibold)).multilineTextAlignment(.center)
+            Companion(message: voice.text, speaking: voice.speaking)
         }
         if step == .speaking {
-            Text(speakingSyllable).font(.system(size: 44, weight: .bold)).foregroundStyle(Color.blue_)
+            Text(speakingSyllable).font(.system(size: 40, weight: .bold)).foregroundStyle(Color.blue_)
                 .accessibilityLabel("Say \(speakingSyllable) now")
         }
         if step == .moving || step == .holding || step == .speaking {
             Countdown(remaining: remaining, total: Int(step == .moving ? seconds : step == .holding ? holdSeconds : syllableSeconds))
         }
         if step == .moving {
-            Text(String(format: "%.0f°", plane == .pitch ? rec.live.pitch : rec.live.yaw))
-                .font(.title3.monospacedDigit()).foregroundStyle(.secondary)
-                .accessibilityLabel("Head angle")
+            Text(String(format: "Your head: %.0f°", plane == .pitch ? rec.live.pitch : rec.live.yaw))
+                .font(.subheadline.monospacedDigit()).foregroundStyle(Color.dim)
         }
         if step == .holding {
             let upright = abs(rec.live.pitch) <= 10 && abs(rec.live.roll) <= 10
@@ -106,13 +129,18 @@ struct ContentView: View {
                 .font(.title3.weight(.semibold)).foregroundStyle(upright ? Color.green_ : Color.red_)
         }
         if step == .speaking {
-            ProgressView(value: min(micLevel * 3, 1)) { Text("Microphone level").font(.footnote) }
+            ProgressView(value: min(micLevel * 3, 1)) { Text("Microphone level").font(.footnote).foregroundStyle(Color.dim) }
         }
     }
 
     @ViewBuilder private var resultsScreen: some View {
-        Text("Results").font(.largeTitle.weight(.bold)).frame(maxWidth: .infinity, alignment: .leading)
-        if let f = features { NeckResults(features: f) }
+        Companion(message: voice.phrases.results)
+        if let f = features {
+            ExerciseAnimation(movement: plane == .pitch ? .nod : .turn, features: f).frame(height: 230).panel()
+            Text("Replay built from your speed, smoothness and off-plane values, in slow motion.")
+                .font(.footnote).foregroundStyle(Color.dim)
+            NeckResults(features: f)
+        }
         if !rounds.isEmpty { VoiceResults(rounds: rounds, rate: syllableRate) }
         if !voiceStatus.isEmpty { Text(voiceStatus).foregroundStyle(Color.red_) }
         if let f = features {
@@ -124,6 +152,24 @@ struct ContentView: View {
         }
         if !sendStatus.isEmpty { Text(sendStatus) }
         footer
+    }
+
+    private func numbered(_ n: Int, _ title: String, _ detail: String) -> some View {
+        VStack(spacing: 0) {
+            Rectangle().fill(Color.line).frame(height: 1)
+            HStack(spacing: 14) {
+                Text("0\(n)").font(.subheadline.monospacedDigit()).foregroundStyle(Color.blue_)
+                Text(title)
+                Spacer()
+                Text(detail).font(.subheadline.monospacedDigit()).foregroundStyle(Color.dim)
+            }
+            .padding(.vertical, 12)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private var footer: some View {
+        Text("Research prototype, not a medical device.").font(.footnote).foregroundStyle(Color.dim)
     }
 
     /// The buttons that stay at the bottom of the screen.
@@ -153,34 +199,7 @@ struct ContentView: View {
         .padding(.vertical, 12)
         .frame(maxWidth: 560)
         .frame(maxWidth: .infinity)
-        .background(.bar)
-    }
-
-    private var progress: some View {
-        let stage = [Step.moveIntro, .moving].contains(step) ? 1 : [.holdIntro, .holding].contains(step) ? 2
-            : [.voiceIntro, .speaking].contains(step) ? 3 : 0
-        return VStack(spacing: 8) {
-            HStack(spacing: 6) {
-                ForEach(1...3, id: \.self) { Capsule().fill($0 <= stage ? Color.blue_ : Color.line).frame(height: 6) }
-            }
-            Text(stage == 0 ? "Getting ready" : "Step \(stage) of 3").font(.footnote).foregroundStyle(.secondary)
-        }
-        .accessibilityElement(children: .combine)
-    }
-
-    private func numbered(_ n: Int, _ title: String, _ detail: String) -> some View {
-        HStack(spacing: 14) {
-            Text("\(n)").font(.title3.weight(.bold).monospacedDigit()).foregroundStyle(Color.blue_)
-            VStack(alignment: .leading) {
-                Text(title).font(.title3)
-                Text(detail).font(.footnote).foregroundStyle(.secondary)
-            }
-        }
-        .accessibilityElement(children: .combine)
-    }
-
-    private var footer: some View {
-        Text("Research prototype, not a medical device.").font(.footnote).foregroundStyle(.secondary)
+        .background(Color.white)
     }
 
     private var movement: ExerciseAnimation.Movement {
