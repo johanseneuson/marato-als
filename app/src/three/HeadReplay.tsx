@@ -168,32 +168,34 @@ export default function HeadReplay({ shown, start }: { shown: Visit[]; start: nu
           <OrbitControls target={[0, 0.08, 0]} enableZoom={false} enablePan={false} />
         </Canvas>
       </div>
-      <table className="three-tests">
-        <thead>
-          <tr>
-            <th />
-            <th>{t("thTest")}</th>
-            <th>{t("thPeak")}</th>
-            <th>{t("thSmooth")}</th>
-            <th>{t("thOffPlane")}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {tests.map((v) => (
-            <tr key={v.visit_day} className={v === latest ? "now" : ""}>
-              <td>
-                <i className={v === latest ? "swatch-now" : "swatch-ghost"} />
-              </td>
-              <td>
-                {fill(t("monthN"), { n: month(v) })} {v === latest ? t("solid") : t("ghost")}
-              </td>
-              <td>{Math.round(v.sensor!.neck_peak_vel_dps!)} °/s</td>
-              <td>{v.sensor!.neck_smoothness?.toFixed(1) ?? "–"}</td>
-              <td>{v.sensor!.neck_offplane_ratio?.toFixed(2) ?? "–"}</td>
+      <div className="three-tests-wrap">
+        <table className="three-tests">
+          <thead>
+            <tr>
+              <th />
+              <th>{t("thTest")}</th>
+              <th>{t("thPeak")}</th>
+              <th>{t("thSmooth")}</th>
+              <th>{t("thOffPlane")}</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {tests.map((v) => (
+              <tr key={v.visit_day} className={v === latest ? "now" : ""}>
+                <td>
+                  <i className={v === latest ? "swatch-now" : "swatch-ghost"} />
+                </td>
+                <td>
+                  {fill(t("monthN"), { n: month(v) })} {v === latest ? t("solid") : t("ghost")}
+                </td>
+                <td>{Math.round(v.sensor!.neck_peak_vel_dps!)} °/s</td>
+                <td>{v.sensor!.neck_smoothness?.toFixed(1) ?? "–"}</td>
+                <td>{v.sensor!.neck_offplane_ratio?.toFixed(2) ?? "–"}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }
