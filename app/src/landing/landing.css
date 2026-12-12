@@ -3,37 +3,40 @@
    display and UI, a text serif for prose. Meaning colours from memory/DESIGN.md only. */
 
 :root {
-  --lp-paper: oklch(97.6% 0.004 247);
-  --lp-paper-2: oklch(94.6% 0.007 247);
-  --lp-surface: oklch(99.3% 0.002 247);
-  --lp-ink: oklch(21% 0.025 258);
-  --lp-ink-2: oklch(42% 0.02 258);
-  --lp-ink-3: oklch(52% 0.016 258);
-  --lp-line: oklch(21% 0.025 258 / 0.14);
-  --lp-line-2: oklch(21% 0.025 258 / 0.07);
-  --lp-night: oklch(16.5% 0.022 258);
-  --lp-night-ink: oklch(95% 0.008 250);
-  --lp-night-ink-2: oklch(74% 0.022 250);
-  --lp-night-line: oklch(95% 0.008 250 / 0.16);
-  --lp-nut: #2a6fbf;
-  --lp-niv: #d4572a;
-  --lp-niv-text: #b4441d;
-  --lp-nut-tint: color-mix(in oklch, #2a6fbf 12%, transparent);
-  --lp-niv-tint: color-mix(in oklch, #d4572a 12%, transparent);
+  /* Same sheet as the dashboard (app/src/styles.css): white surfaces, #f6f6f5 canvas, #e5e5e5 hairlines,
+     4px radius, blue for nutrition and red for breathing. The hero is the one dark moment. */
+  --lp-paper: #ffffff;
+  --lp-paper-2: #f6f6f5;
+  --lp-surface: #ffffff;
+  --lp-ink: #161616;
+  --lp-ink-2: #595959;
+  --lp-ink-3: #6e6e6e;
+  --lp-line: #e5e5e5;
+  --lp-line-2: #efefee;
+  --lp-line-strong: #cfcfcf;
+  --lp-night: #141414;
+  --lp-night-ink: #f5f5f4;
+  --lp-night-ink-2: #a8a8a6;
+  --lp-night-line: rgb(255 255 255 / 0.14);
+  --lp-nut: #1d4ed8;
+  --lp-niv: #d92d20;
+  --lp-niv-text: #d92d20;
   --lp-alert: #b42318;
-  --lp-synth: #8a6d00;
-  --lp-synth-bg: #fbf3d4;
+  --lp-synth: #7c5e00;
+  --lp-synth-bg: #fef9e7;
+  --lp-synth-line: #eed98a;
 
-  --lp-sans: "Archivo Variable", "Archivo", system-ui, sans-serif;
-  --lp-serif: "Source Serif 4 Variable", "Source Serif 4", Georgia, serif;
+  --lp-sans: "Inter Variable", "Inter", system-ui, sans-serif;
+  --lp-head: "Archivo Variable", "Archivo", "Inter Variable", system-ui, sans-serif;
+  --lp-serif: var(--lp-sans);
   /* Four sizes: one huge, the rest small. */
   --lp-fs-display: clamp(2.6rem, 0.7rem + 4.6vw, 6.5rem);
   --lp-fs-h2: clamp(2rem, 1.3rem + 2.4vw, 3.4rem);
-  --lp-fs-body: 1.125rem;
+  --lp-fs-body: 1.0625rem;
   --lp-fs-small: 0.875rem;
 
-  --lp-r: 6px;
-  --lp-r-in: 3px;
+  --lp-r: 4px;
+  --lp-r-in: 2px;
   --lp-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --lp-ease-move: cubic-bezier(0.77, 0, 0.175, 1);
   --lp-pad: clamp(20px, 5vw, 72px);
@@ -64,7 +67,7 @@ html:has(.lp) body { margin: 0; }
 
 /* ------------------------------------------------------------------ type */
 .lp-display {
-  font-family: var(--lp-sans);
+  font-family: var(--lp-head);
   font-size: var(--lp-fs-display);
   font-weight: 640;
   font-stretch: 64%;
@@ -73,6 +76,7 @@ html:has(.lp) body { margin: 0; }
   text-wrap: balance;
 }
 .lp-h2 {
+  font-family: var(--lp-head);
   font-size: var(--lp-fs-h2);
   font-weight: 620;
   font-stretch: 72%;
@@ -85,8 +89,8 @@ html:has(.lp) body { margin: 0; }
 .lp-prose {
   font-family: var(--lp-serif);
   font-size: var(--lp-fs-body);
-  line-height: 1.62;
-  max-width: 60ch;
+  line-height: 1.6;
+  max-width: 62ch;
   color: var(--lp-ink-2);
   text-wrap: pretty;
 }
@@ -113,7 +117,7 @@ html:has(.lp) body { margin: 0; }
   letter-spacing: 0.02em;
   color: var(--lp-synth);
   background: var(--lp-synth-bg);
-  border: 1px solid color-mix(in oklch, var(--lp-synth) 30%, transparent);
+  border: 1px solid var(--lp-synth-line);
   border-radius: var(--lp-r-in);
   padding: 1px 6px;
   line-height: 1.5;
@@ -139,8 +143,8 @@ html:has(.lp) body { margin: 0; }
 .lp-btn-light { background: var(--lp-night-ink); color: var(--lp-night); }
 .lp-btn-ghost-light { color: var(--lp-night-ink); border-color: var(--lp-night-line); }
 @media (hover: hover) and (pointer: fine) {
-  .lp-btn-light:hover { background: oklch(100% 0 0); }
-  .lp-btn-ghost-light:hover { border-color: oklch(95% 0.008 250 / 0.5); background: oklch(95% 0.008 250 / 0.06); }
+  .lp-btn-light:hover { background: #ffffff; }
+  .lp-btn-ghost-light:hover { border-color: rgb(255 255 255 / 0.5); background: rgb(255 255 255 / 0.06); }
 }
 
 /* ------------------------------------------------------------------ hero */
@@ -221,7 +225,7 @@ html:has(.lp) body { margin: 0; }
   transition: color 160ms ease, border-color 160ms ease, transform 120ms var(--lp-ease-out);
 }
 .lp-pause:active { transform: scale(0.97); }
-@media (hover: hover) and (pointer: fine) { .lp-pause:hover { color: var(--lp-night-ink); border-color: oklch(95% 0.008 250 / 0.4); } }
+@media (hover: hover) and (pointer: fine) { .lp-pause:hover { color: var(--lp-night-ink); border-color: rgb(255 255 255 / 0.4); } }
 .lp-ico-pause { width: 8px; height: 10px; border-inline: 3px solid currentColor; }
 .lp-ico-play { width: 0; height: 0; border-left: 9px solid currentColor; border-block: 5px solid transparent; }
 
@@ -241,7 +245,7 @@ html:has(.lp) body { margin: 0; }
   padding: 12px 14px;
   background: var(--lp-surface); color: var(--lp-ink);
   border: 1px solid var(--lp-line); border-radius: var(--lp-r);
-  box-shadow: 0 12px 32px -12px oklch(21% 0.025 258 / 0.28);
+  box-shadow: 0 8px 24px -12px rgb(0 0 0 / 0.18);
   font: 400 0.8125rem/1.45 var(--lp-sans); text-align: left; white-space: normal; letter-spacing: 0;
   opacity: 0; transform: translateY(-4px) scale(0.97); transform-origin: 12px 0;
   pointer-events: none; visibility: hidden;
@@ -264,7 +268,7 @@ html:has(.lp) body { margin: 0; }
 /* problem */
 .lp-claims { grid-column: 8 / -1; align-self: end; border-top: 1px solid var(--lp-line); }
 .lp-claim { padding: 22px 0 20px; border-bottom: 1px solid var(--lp-line); }
-.lp-claim p { font-family: var(--lp-serif); font-size: 1.25rem; line-height: 1.45; letter-spacing: -0.003em; text-wrap: pretty; }
+.lp-claim p { font-size: 1.125rem; line-height: 1.5; font-weight: 500; letter-spacing: -0.006em; text-wrap: pretty; }
 .lp-claim cite { display: block; margin-top: 10px; font-style: normal; color: var(--lp-ink-2); font-size: var(--lp-fs-small); }
 
 /* exploded view */
@@ -443,7 +447,7 @@ html:has(.lp) body { margin: 0; }
 /* built */
 .lp-built-figs { grid-column: 8 / -1; align-self: end; }
 .lp-counts { display: grid; gap: 4px; font-size: var(--lp-fs-body); color: var(--lp-ink-2); }
-.lp-counts b { font-size: var(--lp-fs-h2); font-weight: 620; font-stretch: 72%; color: var(--lp-ink); line-height: 1.05; margin-right: 8px; }
+.lp-counts b { font-family: var(--lp-head); font-size: var(--lp-fs-h2); font-weight: 620; font-stretch: 72%; color: var(--lp-ink); line-height: 1.05; margin-right: 8px; }
 .lp-merges { position: relative; height: 56px; margin-top: 28px; border-bottom: 1px solid var(--lp-ink); }
 .lp-merge { position: absolute; bottom: 0; width: 2px; height: 100%; margin-left: -1px; background: var(--lp-ink); opacity: 0.75; }
 .lp-merges-axis { display: flex; justify-content: space-between; margin-top: 6px; color: var(--lp-ink-3); font-size: 0.75rem; }
@@ -467,7 +471,7 @@ html:has(.lp) body { margin: 0; }
   display: inline-flex; align-items: center; gap: 2px; padding: 3px 3px 3px 10px;
   background: var(--lp-surface); color: var(--lp-ink-2);
   border: 1px solid var(--lp-line); border-radius: var(--lp-r);
-  box-shadow: 0 6px 20px -10px oklch(21% 0.025 258 / 0.35);
+  box-shadow: 0 4px 16px -8px rgb(0 0 0 / 0.16);
   font-size: 0.75rem;
 }
 .lp-variant span { margin-right: 6px; }

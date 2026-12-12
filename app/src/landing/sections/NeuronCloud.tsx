@@ -125,8 +125,8 @@ const frag = /* glsl */ `
   void main() {
     float d = length(gl_PointCoord - 0.5);
     float disc = smoothstep(0.5, 0.15, d);
-    vec3 cool = vec3(0.70, 0.79, 0.92);
-    vec3 warm = vec3(0.96, 0.95, 0.90);
+    vec3 cool = vec3(0.80, 0.82, 0.86);
+    vec3 warm = vec3(0.98, 0.97, 0.95);
     gl_FragColor = vec4(mix(cool, warm, clamp(vTone, 0.0, 1.0)), disc * vAlpha * 0.55);
   }
 `;

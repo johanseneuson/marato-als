@@ -113,7 +113,7 @@ const en = {
   whichFirstBody:
     "AUC {auc} (95% CI {lo} to {hi}) on held-out patients whose order of events is known. Calibrated on average: {pred}% predicted, {obs}% observed.",
   evidenceCaveat: "Proxy outcomes, trial participants, internal validation only.",
-  seeValidation: "Full model validation is in the dashboard sidebar, under “Model validation”.",
+  seeValidation: "Full model validation is in the dashboard, on the “Model validation” tab.",
   provSource: "Source",
   provData: "Data",
   provRows: "Evaluated on",
@@ -267,7 +267,7 @@ const es: Record<LKey, string> = {
   whichFirstBody:
     "AUC {auc} (IC 95% {lo} a {hi}) en pacientes reservados cuyo orden de eventos se conoce. Calibrado en promedio: {pred}% predicho, {obs}% observado.",
   evidenceCaveat: "Desenlaces indirectos, participantes de ensayos, solo validación interna.",
-  seeValidation: "La validación completa del modelo está en la barra lateral del panel, en «Validación del modelo».",
+  seeValidation: "La validación completa del modelo está en el panel, en la pestaña «Validación del modelo».",
   provSource: "Fuente",
   provData: "Datos",
   provRows: "Evaluado con",
@@ -419,7 +419,7 @@ const ca: Record<LKey, string> = {
   whichFirstBody:
     "AUC {auc} (IC 95% {lo} a {hi}) en pacients reservats amb l'ordre d'esdeveniments conegut. Calibrat de mitjana: {pred}% predit, {obs}% observat.",
   evidenceCaveat: "Desenllaços indirectes, participants d'assajos, només validació interna.",
-  seeValidation: "La validació completa del model és a la barra lateral del tauler, a «Validació del model».",
+  seeValidation: "La validació completa del model és al tauler, a la pestanya «Validació del model».",
   provSource: "Font",
   provData: "Dades",
   provRows: "Avaluat amb",
