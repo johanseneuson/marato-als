@@ -20,8 +20,8 @@
   "lane": "marato-als",
   "ticket": 170,
   "branch": "joan/t170-demo-text-fix-the-swallowing-3",
-  "text": "claimed #170",
-  "at": "2026-12-12T13:37:09.899Z"
+  "text": "PYTHONIOENCODING=utf-8 python -c \"import json;d=json.load(open('fixtures/forecast_example.json',encoding='utf-8'));print(json.dumps(d['drive",
+  "at": "2026-12-12T13:38:15.157Z"
  },
  "Johan · corsfix": {
   "who": "Johan (claude)",
