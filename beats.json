@@ -1,11 +1,11 @@
 {
  "Johan · marato-als": {
-  "who": "Johan (claude 1)",
+  "who": "Johan (antigravity 1)",
   "lane": "marato-als",
-  "ticket": null,
-  "branch": "",
-  "text": "Ship copy pass",
-  "at": "2026-12-12T13:30:21.695Z"
+  "ticket": 123,
+  "branch": "johan/t123-explainer-page-how-shell-narra",
+  "text": "claimed #123",
+  "at": "2026-12-12T14:04:47.237Z"
  },
  "Gussem · marato-als": {
   "who": "Gussem (claude 1)",
