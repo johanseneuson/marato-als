@@ -555,8 +555,8 @@
   align-items: flex-end;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 16px;
-  margin: 8px 0 24px;
+  gap: 12px;
+  margin: 0 0 12px;
 }
 
 .pp-crumb {

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useT } from "../i18n";
 
 export interface Series {
   name: string;
@@ -20,6 +21,7 @@ const W = 540, H = 170, L = 30, R = 10, T = 8, B = 20;
 
 export default function LineChart({ title, unit = "", series, yDomain, xMax, threshold, format }: Props) {
   const [hover, setHover] = useState<number | null>(null);
+  const t = useT();
   const days = series[0].points.map((p) => p.x);
   const x = (d: number) => L + (d / Math.max(xMax, 1)) * (W - L - R);
   const y = (v: number) => T + (1 - (v - yDomain[0]) / (yDomain[1] - yDomain[0])) * (H - T - B);
@@ -53,11 +55,11 @@ export default function LineChart({ title, unit = "", series, yDomain, xMax, thr
         <span>{title}</span>
         <span className="readout" aria-live="polite">
           {hover !== null &&
-            `month ${Math.round(days[hover] / 30.44)} · ` +
+            `${t("monthWord")} ${Math.round(days[hover] / 30.44)} · ` +
               series
                 .map((s) => {
                   const v = s.points[hover]?.y;
-                  return `${series.length > 1 ? s.name + " " : ""}${v === null || v === undefined ? "not measured" : fmt(v)}`;
+                  return `${series.length > 1 ? s.name + " " : ""}${v === null || v === undefined ? t("notMeasured") : fmt(v)}`;
                 })
                 .join(" · ")}
         </span>
@@ -86,8 +88,8 @@ export default function LineChart({ title, unit = "", series, yDomain, xMax, thr
             <text className="tick" x={L - 5} y={y(t) + 3} textAnchor="end">{Math.round(t)}</text>
           </g>
         ))}
-        <text className="tick" x={L} y={H - 5}>first visit</text>
-        <text className="tick" x={W - R} y={H - 5} textAnchor="end">month {Math.round(xMax / 30.44)}</text>
+        <text className="tick" x={L} y={H - 5}>{t("firstVisitAxis")}</text>
+        <text className="tick" x={W - R} y={H - 5} textAnchor="end">{t("monthWord")} {Math.round(xMax / 30.44)}</text>
         {threshold && (
           <g>
             <line className="threshold" x1={L} x2={W - R} y1={y(threshold.y)} y2={y(threshold.y)} />

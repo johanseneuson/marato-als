@@ -14,15 +14,15 @@
 
 /* Full-width clinician forecast hero (tight vertical rhythm, zero wasted whitespace) */
 .pv-hero {
-  padding: 4px 0 8px;
+  padding: 0 0 6px;
 }
 
 .fc-stage {
   display: grid;
-  grid-template-columns: 230px minmax(0, 1fr);
-  gap: 28px;
+  grid-template-columns: 225px minmax(0, 1fr);
+  gap: 24px;
   align-items: start;
-  padding: 0 0 6px;
+  padding: 0 0 4px;
 }
 
 .fc-facts {
@@ -102,8 +102,8 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 8px;
-  min-height: 18px;
+  margin-bottom: 2px;
+  min-height: 14px;
 }
 
 .fc-chart-wrap svg .line-label {
