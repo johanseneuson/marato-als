@@ -305,6 +305,45 @@ supports it for a fixed horizon, but as a warning before the next visit it is co
 level to act on is for clinicians to set. The straight-line comparator is our own formalisation and does not capture a
 clinician's judgement.
 
+
+\subsection{Six questions before using a forecast}\label{sec:six}
+We answer the six questions that clinical survival-modelling reviewers ask; the reporting checklist is in
+\texttt{paper/tripod.md}, following TRIPOD+AI~\cite{collins2024}.
+
+\textbf{1. Time zero.} Time zero is each visit: every visit at which a patient is still free of the proxy is a landmark,
+and the forecast runs from that visit using only measurements up to it. Patients who already met a proxy at their first
+visit (1{,}835) contribute no landmark for that outcome. PRO-ACT patients enter at trial enrolment, not at onset, so they
+are all prevalent cases. We do not model delayed entry explicitly; conditioning on being event-free and under follow-up at
+the landmark handles it implicitly, and time since onset is a predictor.
+
+\textbf{2. Who is missing.} Trial participants are younger and progress more slowly than clinic patients~\cite{zach2015},
+and trial eligibility favours slower, more often spinal disease~\cite{chio2011,vaneijk2019}. The forecasts are therefore
+likely to be too late for clinic patients (bulbar onset: 1{,}945 of 9{,}751 patients). Patients who died or left before a visit are censored, not followed. We did not reweight to a clinic
+population. % TODO T195: number of patients/visits on original ALSFRS (no q12) and how they are handled.
+
+\textbf{3. Censoring and competing risks.} A patient not meeting a proxy is censored at the last assessed visit, and
+the C-index, AUC and Brier score use inverse-probability-of-censoring weights. Death is a competing event for
+which-comes-first; cause-specific models gave the same ranking (AUC 0.80) and a lower calibration error over deciles (0.055
+against 0.087), though death is recorded for part of the patients only (T168). % TODO T196: informative censoring check, numbers.
+
+\textbf{4. Need or decision.} The nutrition proxy (swallowing item or weight loss) describes a need; where a tube was
+later recorded, the proxy had fired before that visit in 78\% of 1{,}431 patients, a median of 98 days earlier, and 28\%
+of patients who reached it had a tube recorded against 1\% of those who never did (T169). The NIV proxy mixes
+need (FVC, orthopnea) with items that reflect a decision or treatment, such as the ALSFRS-R respiratory-insufficiency item,
+which scores ventilator use. The forecast is therefore of a need, not of when a clinician or patient chose treatment.
+% TODO T195: proxy against the organiser labels (q12<=3 for NIV, q3<=1 for gastrostomy): how often earlier, C-index.
+
+\textbf{5. Split and future information.} Patients, not visits, were split 80/20, and every visit of a patient stays on
+one side. Landmark features use that visit and earlier ones only. The outcomes are thresholds on measures that are also
+predictors, so we removed the event-defining measurements: at the first visit the C-index fell from 0.76 to 0.74 for
+nutrition and from 0.73 to 0.68 for NIV, so most discrimination remains but breathing leans on its defining measurements
+more than nutrition does (T194).
+
+\textbf{6. Calibration and use outside PRO-ACT.} Calibration on held-out patients is in Figure~\ref{fig:cal}, with the
+caveat in the limitations about patient weighting. A temporal validation is not possible: PRO-ACT times are relative to
+each trial's start, with no calendar dates. Validation is internal. Before any clinical use the model needs external
+validation in a clinic cohort with recorded gastrostomy and NIV dates, and recalibration to that population.
+
 \section{Conclusion}
 Updating a two-outcome forecast at every visit improved discrimination at follow-up over forecasting once, on held-out
 trial data; the gain comes from the current measurements rather than the history. The order of the two needs was
