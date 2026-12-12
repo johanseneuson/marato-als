@@ -10,7 +10,8 @@ import "./home/home.css";
 import PatientsHome, { prefetchPatientsHome, profileOf, rememberPatient } from "./home/PatientsHome";
 import Splash from "./home/Splash";
 import { useHomeT } from "./home/strings";
-import { fill, useT } from "./i18n";
+import { fill, useLang, useT } from "./i18n";
+import { reportLabel } from "./report/VisitReport";
 import type { PatientRow } from "./types";
 
 // Hash routes:
@@ -136,6 +137,7 @@ function Shell({ route }: { route: Exclude<Route, { view: "splash" }> }) {
 
 function PatientPage({ id, row, onOffline }: { id: string; row?: PatientRow; onOffline: (v: boolean) => void }) {
   const h = useHomeT();
+  const lang = useLang();
   useEffect(() => rememberPatient(id), [id]);
   const profile = profileOf(id);
   const onset = row?.onset === "bulbar" ? h("onset_bulbar") : row?.onset === "spinal" ? h("onset_spinal") : null;
@@ -148,6 +150,9 @@ function PatientPage({ id, row, onOffline }: { id: string; row?: PatientRow; onO
             {[profile ? id : null, onset, row ? fill(h("visitsN"), { n: row.n_visits }) : null].filter(Boolean).join(" · ")}
           </p>
         </div>
+        <button type="button" className="pv-print-btn" onClick={() => window.print()}>
+          {reportLabel(lang)}
+        </button>
       </div>
       <PatientView id={id} onOffline={onOffline} />
     </>
