@@ -2,10 +2,10 @@
  "Johan · marato-als": {
   "who": "Johan (claude)",
   "lane": "marato-als",
-  "ticket": 16,
-  "branch": "johan/t16-verified-literature-refsbib",
-  "text": "Fetch abstracts via Europe PMC API",
-  "at": "2026-12-12T11:11:16.134Z"
+  "ticket": 13,
+  "branch": "johan/t13-necksense-web-webcam-head-moti",
+  "text": "Start server and verify assets resolve",
+  "at": "2026-12-12T11:15:23.833Z"
  },
  "Gussem · marato-als": {
   "who": "Gussem (claude)",
