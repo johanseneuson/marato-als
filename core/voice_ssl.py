@@ -124,20 +124,28 @@ def analyse(df: pd.DataFrame, emb: pd.DataFrame, boot: int = 1000, repeats: int 
     out: dict = {"subjects_with_audio": int(len(data)), "embedding_dims": int(n_emb), "cv": f"5-fold x {repeats}"}
     for task, (d, y) in tasks.items():
         r = {"n": int(len(y)), "positives": int(y.sum())}
+        scores = {}
         for kind in ("hand_ddk", "hand_all", "ssl", "ssl_ddk"):
-            s = oof_scores(d, y, kind, n_emb, repeats)
+            s = scores[kind] = oof_scores(d, y, kind, n_emb, repeats)
             r[kind] = {"auc": auc(s, y), "ci95": boot_auc(s, y, boot)}
+        rng = np.random.default_rng(1)  # paired: same resampled subjects for both scores
+        gaps = [auc(scores["ssl"][k], y[k]) - auc(scores["hand_ddk"][k], y[k])
+                for k in (rng.integers(0, len(y), len(y)) for _ in range(boot))]
+        r["gap_ssl_minus_hand_ddk"] = {"auc": r["ssl"]["auc"] - r["hand_ddk"]["auc"],
+                                       "ci95": [float(np.nanpercentile(gaps, 2.5)), float(np.nanpercentile(gaps, 97.5))]}
         out[task] = r
     return out
 
 
 def table(res: dict) -> str:
-    lines = ["| task | n (positives) | syllable features | + vowel features | speech-model embedding | embedding + syllables |",
-             "|---|---|---|---|---|---|"]
+    lines = ["| task | n (positives) | syllable features | + vowel features | speech-model embedding | embedding + syllables "
+             "| embedding minus syllables |", "|---|---|---|---|---|---|---|"]
     for task in ("als_vs_healthy", "impaired_swallowing_in_als"):
         r = res[task]
         cells = [f"{r[k]['auc']:.2f} ({r[k]['ci95'][0]:.2f}-{r[k]['ci95'][1]:.2f})"
                  for k in ("hand_ddk", "hand_all", "ssl", "ssl_ddk")]
+        g = r["gap_ssl_minus_hand_ddk"]
+        cells.append(f"{g['auc']:+.2f} ({g['ci95'][0]:+.2f} to {g['ci95'][1]:+.2f})")
         lines.append(f"| {task} | {r['n']} ({r['positives']}) | " + " | ".join(cells) + " |")
     return "\n".join(lines)
 
