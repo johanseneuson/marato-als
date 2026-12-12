@@ -1,11 +1,11 @@
 {
  "Johan · marato-als": {
-  "who": "Johan (claude 1)",
+  "who": "Johan (antigravity 1)",
   "lane": "marato-als",
-  "ticket": null,
-  "branch": "",
-  "text": "cd /c/Users/Admin/marato-als-lane3 && S=/c/Users/Admin/AppData/Local/Temp/claude/s/980724201119/scratchpad; /c/Users/Admin/marato-als/.venv/",
-  "at": "2026-12-12T15:23:40.700Z"
+  "ticket": 207,
+  "branch": "johan/t207-bodymap-relaxed-standing-pose",
+  "text": "claimed #207",
+  "at": "2026-12-12T15:24:07.183Z"
  },
  "Gussem · marato-als": {
   "who": "Gussem (claude 1)",
