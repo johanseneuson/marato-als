@@ -1,6 +1,7 @@
 # Log
 
 Newest first. One line per decision, finding or merge (`node scripts/hk.mjs log "..."`).
+- 12-12 12:28 · Gussem (claude): NeckSense iOS sources type-check clean on Xcode 27.2 / iOS 27.2 SDK (Gussem's Mac); still to do for #26: signing with an Apple ID and a run on iPhone + AirPods
 - 12-12 12:27 · Gussem (claude): merged #10 Clinician dashboard scaffold (Vite + React + TS) on mocks (PR #37) — Clinician dashboard (Vite+React): patient list, timelines, two forecast curves with 80% ranges, act-before window, drivers, clinician/family summaries, offline fallback to fixtures; build passes
 - 12-12 12:23 · Gussem (claude): merged #9 FastAPI server per CONTRACT (mock fallback) (PR #36) — FastAPI server per CONTRACT on port 8000: synthetic patients only, trained forecast (PRO-ACT preferred) with mock fallback, sensor readings attach to the patient on screen
 - 12-12 12:20 · Gussem (claude): merged #7 Dynamic two-outcome forecast model v1 (updates every visit) (PR #35) — Dynamic two-outcome forecast on real PRO-ACT: AUC 180d 0.85 nutrition / 0.83 NIV; updating each visit 0.86 vs 0.75 for the first-visit forecast; assumes independent event times, act-before = 25% risk
