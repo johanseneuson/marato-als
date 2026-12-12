@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { alertDay as findAlert, H, K, track, WINDOW, type Track } from "./detect";
+import { fill, useLang, useT } from "../i18n";
 import { DEMO_PATIENT, loadPassive } from "./load";
 import Sparkline from "./Sparkline";
 import { FEATURES } from "./types";
@@ -22,6 +23,9 @@ export default function PassiveCard({ patientId }: { patientId: string }) {
   const lastDay = data.days[nDays - 1].day;
   const [day, setDay] = useState(lastDay);
   const [playing, setPlaying] = useState(false);
+  const t = useT();
+  const lang = useLang();
+  const list = (xs: string[]) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} ${t("and")} ${xs[xs.length - 1]}`);
 
   const tracks = useMemo(
     () => FEATURES.map((f) => track(data.days, f.key)).filter((t): t is Track => t !== null),
@@ -45,60 +49,60 @@ export default function PassiveCard({ patientId }: { patientId: string }) {
   const play = () => { if (day >= lastDay) setDay(Math.min(baselineEnd, lastDay)); setPlaying((p) => !p); };
 
   let status: { tone: string; text: string };
-  if (day <= baselineEnd) status = { tone: "learn", text: `Learning this person's own baseline (first 14 days worn).` };
-  else if (fired) status = { tone: "alert", text: `Sustained decline since day ${(alert ?? 0) + 1}: at least 2 of 3 movement features below this person's own baseline.` };
-  else if (drifting.length) status = { tone: "drift", text: `Drift building in ${drifting.map((f) => f.label.toLowerCase()).join(" and ")}. Keep watching; no alert yet.` };
-  else status = { tone: "ok", text: "Within this person's usual range." };
+  if (day <= baselineEnd) status = { tone: "learn", text: t("pvLearn") };
+  else if (fired) status = { tone: "alert", text: fill(t("pvAlert"), { n: (alert ?? 0) + 1 }) };
+  else if (drifting.length) status = { tone: "drift", text: fill(t("pvDrift"), { f: list(drifting.map((f) => t(f.label).toLocaleLowerCase(lang))) }) };
+  else status = { tone: "ok", text: t("pvOk") };
 
   return (
     <section className="card passive">
       <header className="passive-head">
         <div>
-          <h2>Daily head movement, passive (AirPods)</h2>
-          <p className="muted small">Everyday head turns while the earbuds are worn, compared with this person's own first two weeks.</p>
+          <h2>{t("pvTitle")}</h2>
+          <p className="muted small">{t("pvSub")}</p>
         </div>
-        <span className="badge">SYNTHETIC: simulated daily data</span>
+        <span className="badge">{t("pvBadge")}</span>
       </header>
 
       <div className={`passive-status ${status.tone}`} role="status">
         <span>{status.text}</span>
         {fired && (
           <a className="passive-cta" href={NECKSENSE_URL} target="_blank" rel="noreferrer">
-            Take the 60-second neck test →
+            {t("pvCta")}
           </a>
         )}
       </div>
 
       <div className="passive-controls">
-        <button type="button" onClick={play} aria-label={playing ? "Pause" : "Play the month day by day"}>
-          {playing ? "❚❚ Pause" : "▶ Play the month"}
+        <button type="button" onClick={play} aria-label={playing ? t("pauseWord") : t("pvPlayAria")}>
+          {playing ? t("pause") : t("pvPlay")}
         </button>
-        <input type="range" min={0} max={lastDay} value={day} aria-label="Day shown"
+        <input type="range" min={0} max={lastDay} value={day} aria-label={t("pvDayAria")}
           onChange={(e) => { setPlaying(false); setDay(+e.target.value); }} />
-        <span className="passive-day">Day {day + 1} of {lastDay + 1}</span>
+        <span className="passive-day">{fill(t("pvDay"), { n: day + 1, m: lastDay + 1 })}</span>
       </div>
 
       <div className="passive-rows">
         {FEATURES.map((f) => {
-          const t = tracks.find((x) => x.key === f.key);
-          const s = cusumAt(t, day);
+          const tr = tracks.find((x) => x.key === f.key);
+          const s = cusumAt(tr, day);
           const latest = [...shown].reverse().find((d) => d[f.key] !== null)?.[f.key] ?? null;
           return (
             <div key={f.key} className={`passive-row${f.detect ? "" : " context"}`}>
               <div className="passive-label">
-                <strong>{f.label}</strong>
-                <span className="muted small">{latest === null ? "not worn" : f.format(latest)}{t && ` · usual ${f.format(t.center)}`}</span>
+                <strong>{t(f.label)}</strong>
+                <span className="muted small">{latest === null ? t("pvNotWorn") : f.format(latest)}{tr && ` · ${fill(t("pvUsual"), { v: f.format(tr.center) })}`}</span>
               </div>
-              <Sparkline days={shown} nDays={nDays} feature={f.key} label={f.label} alertDay={fired ? alert : null}
-                band={t ? { low: t.low, high: t.high, center: t.center, baselineEnd: t.baselineEnd } : undefined} />
+              <Sparkline days={shown} nDays={nDays} feature={f.key} label={t(f.label)} alertDay={fired ? alert : null}
+                band={tr ? { low: tr.low, high: tr.high, center: tr.center, baselineEnd: tr.baselineEnd } : undefined} />
               {f.detect ? (
-                <div className="cusum" title="CUSUM: running sum of days below the personal baseline">
+                <div className="cusum" title={t("pvCusumTitle")}>
                   <div className="cusum-bar"><i className={s !== null && s >= H ? "over" : ""}
                     style={{ width: `${Math.min(1, (s ?? 0) / H) * 100}%` }} /></div>
                   <span className="small">{s === null ? "–" : `${Math.min(s, H).toFixed(1)} / ${H}`}</span>
                 </div>
               ) : (
-                <span className="muted small cusum">context only</span>
+                <span className="muted small cusum">{t("pvContext")}</span>
               )}
             </div>
           );
@@ -106,11 +110,8 @@ export default function PassiveCard({ patientId }: { patientId: string }) {
       </div>
 
       <p className="muted small">
-        Shaded band: median ± 2 robust SD of the first 14 days worn. Bar: one-sided CUSUM (k = {K}, alert at h = {H});
-        the alert needs 2 of the 3 movement features within {WINDOW} days, then the active neck test confirms or clears it.
-        Thresholds are textbook defaults [assumed]; in simulation they give about 2 false alerts per person-year
-        (0.6 at h = 8; paper/results/T54.md). Gaps = AirPods not worn.
-        {data.source === "browser" ? " Data generated in the browser (simulator fixture not available)." : " Data: fixtures/passive_example.json."}
+        {fill(t("pvMethod"), { k: K, h: H, w: WINDOW })}
+        {data.source === "browser" ? t("pvSrcBrowser") : t("pvSrcFixture")}
       </p>
     </section>
   );

@@ -1,3 +1,5 @@
+import type { Key } from "../i18n";
+
 // Passive daily head-motion monitoring (memory/PASSIVE_MONITORING.md). One row per day of daily aggregates.
 export type FeatureKey = "turn_p90_yaw_vel" | "turn_ldlj" | "pitch_range" | "upright_frac" | "turns_per_h";
 
@@ -21,16 +23,16 @@ export interface PassiveData {
 
 export interface FeatureSpec {
   key: FeatureKey;
-  label: string;
+  label: Key;
   unit: string;
   detect: boolean; // one of the movement features the 2-of-3 rule uses
   format: (v: number) => string;
 }
 
 export const FEATURES: FeatureSpec[] = [
-  { key: "turn_p90_yaw_vel", label: "Head-turn speed", unit: "°/s", detect: true, format: (v) => `${Math.round(v)} °/s` },
-  { key: "turn_ldlj", label: "Turn smoothness", unit: "LDLJ", detect: true, format: (v) => v.toFixed(2) },
-  { key: "pitch_range", label: "Up–down range used", unit: "°", detect: true, format: (v) => `${Math.round(v)}°` },
-  { key: "upright_frac", label: "Time head upright", unit: "%", detect: false, format: (v) => `${Math.round(v * 100)}%` },
-  { key: "turns_per_h", label: "Head turns per hour", unit: "/h", detect: false, format: (v) => `${Math.round(v)}/h` },
+  { key: "turn_p90_yaw_vel", label: "fTurn", unit: "°/s", detect: true, format: (v) => `${Math.round(v)} °/s` },
+  { key: "turn_ldlj", label: "fSmooth", unit: "LDLJ", detect: true, format: (v) => v.toFixed(2) },
+  { key: "pitch_range", label: "fPitch", unit: "°", detect: true, format: (v) => `${Math.round(v)}°` },
+  { key: "upright_frac", label: "fUpright", unit: "%", detect: false, format: (v) => `${Math.round(v * 100)}%` },
+  { key: "turns_per_h", label: "fTurns", unit: "/h", detect: false, format: (v) => `${Math.round(v)}/h` },
 ];
