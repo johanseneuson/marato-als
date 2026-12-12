@@ -65,11 +65,21 @@ predicts tube placement within 6 months, once, from 263 patients.
   gastrostomy, clinic patients).
 - **Real tube marker.** Where PRO-ACT marks a tube, our nutrition proxy had fired at or before it in 94% of patients
   (median 98 days earlier).
-- **Death.** The app's which-first ignores it. A competing-risks version ranks the same and is better calibrated; not yet
-  in the app.
+- **Death.** The which-first probability now uses cause-specific competing-risks models, with death counted where it is
+  recorded. Same ranking (AUC 0.80), better calibrated: decile error 0.055 vs 0.087 for the earlier independence product.
+  Death is recorded for only part of the patients, so this part is partial.
 - **Which comes first:** AUC 0.80 (95% CI 0.77–0.83), 52.0% predicted vs 54.2% observed NIV-first; for bulbar onset
   34.4% vs 33.1%. The order is known for only part of the visits, so this group is selected.
 - **Weak spots:** bulbar onset for nutrition (C-index 0.69) and visits without FVC for NIV (0.70).
+- **Leakage check.** Some event thresholds use the same scale items the model reads. Without those items, the first-visit
+  C-index drops from 0.76 to 0.74 (nutrition) and from 0.73 to 0.68 (NIV). Most of the discrimination remains.
+- **Against the organisers' labels.** Our proxies fire a median 43 days before BiPAP use is recorded (ALSFRS-R q12 <= 3)
+  and 92 days before tube feeding is needed (q3 <= 1). Without retraining, the first-visit C-index is 0.67 for BiPAP and
+  0.82 for tube feeding. Original-ALSFRS visits have no q12, so those fields stay empty and are never imputed.
+- **Censoring.** Dating events at the visit midpoint, or with interval-censored fits, changes the C-index by 0.001 or
+  less. Early dropouts decline faster; treating the steepest dropouts (18% to 21% of all dropouts) as events 90 days after
+  their last visit lowers the C-index by 0.015 (nutrition) and 0.006 (NIV). Censoring is mildly optimistic, but the
+  ranking stands.
 - **Passive monitoring (simulation only):** about 2 false alerts per person-year at the default threshold, 0.6 at a
   stricter one that still catches a 2%-per-week decline in about 1.5 months.
 
