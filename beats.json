@@ -34,10 +34,10 @@
  "Iker · marato-als": {
   "who": "Iker (claude 1)",
   "lane": "marato-als",
-  "ticket": 100,
-  "branch": "iker/t100-finish-caesen-replay-3d-passiv",
-  "text": "Confirm the empty proxy error and find the line",
-  "at": "2026-12-12T12:41:58.670Z"
+  "ticket": null,
+  "branch": "",
+  "text": "shipped #100",
+  "at": "2026-12-12T12:46:26.436Z"
  },
  "Johan · phonewt": {
   "who": "Johan (claude 1)",
