@@ -92,26 +92,28 @@ def _c(t, d, risk) -> float:
 
 
 def score(rows: pd.DataFrame, event: str, risks: dict[str, np.ndarray], boot: int, seed: int) -> dict:
-    """risks[method] has shape (n, len(HORIZONS)); the C-index uses the last horizon's risk."""
+    """risks[method] has shape (n, len(HORIZONS)); the C-index uses the last horizon's risk. Every method is compared
+    with "model" (paired patient bootstrap); core.ml_benchmark passes more methods than METHODS."""
     t, d = rows[f"{event}_time"].to_numpy(float), rows[f"{event}_event"].to_numpy(bool)
     g = _censoring_survival(t, d)
     out: dict = {"patients": int(len(rows)), "events": int(d.sum())}
-    for m in METHODS:
+    methods = list(risks)
+    for m in methods:
         out[m] = {"c_index": _c(t, d, risks[m][:, -1])}
         for i, tau in enumerate(HORIZONS):
             out[m][f"auc_{tau}"] = auc(t, d, risks[m][:, i], tau, g)
     if boot and len(rows) > 10 and d.sum() > 2:
-        rng, draws = np.random.default_rng(seed), {m: [] for m in METHODS}
+        rng, draws = np.random.default_rng(seed), {m: [] for m in methods}
         for _ in range(boot):
             k = rng.integers(0, len(rows), len(rows))
             if not d[k].any():
                 continue
-            for m in METHODS:
+            for m in methods:
                 draws[m].append(_c(t[k], d[k], risks[m][k, -1]))
         draws = {m: np.array(v) for m, v in draws.items()}
-        for m in METHODS:
+        for m in methods:
             out[m]["c_index_ci95"] = [float(q) for q in np.percentile(draws[m], [2.5, 97.5])]
-        for other in ("latest_cox", "threshold"):
+        for other in [m for m in methods if m != "model"]:
             gap = draws["model"] - draws[other]
             out[f"gap_vs_{other}"] = {"c_index": out["model"]["c_index"] - out[other]["c_index"],
                                       "ci95": [float(q) for q in np.percentile(gap, [2.5, 97.5])]}

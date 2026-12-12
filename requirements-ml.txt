@@ -1,0 +1,9 @@
+scikit-learn>=1.9,<1.10
+narwhals
+osqp
+numexpr
+joblib
+# Windows + Python 3.13: ecos has no wheel, so install scikit-survival with --no-deps after this file:
+#   pip install -r requirements-ml.txt ; pip install --no-deps scikit-survival==0.28.0
+scikit-survival==0.28.0 ; sys_platform != "win32"
+torch>=2.2
