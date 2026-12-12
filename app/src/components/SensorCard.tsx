@@ -8,14 +8,14 @@ const POLL_MS = 3000;
 
 const TEXT = {
   en: { title: "Tests from the phone app", connect: "Connect app", code: "Patient code",
-    hint: "The patient types it once in NeckSense.", none: "No test received yet.", last: "Latest test",
+    hint: "The patient types it on opening the Talaia app.", none: "No test received yet.", last: "Latest test",
     earlier: "All tests", synthetic: "synthetic", date: "Date", neck: "Head up and down", fresh: "New test received", columns: ["Up-down speed", "Head held", "Left-right speed", "Syllables"] },
   es: { title: "Pruebas desde la app del móvil", connect: "Conectar la app", code: "Código del paciente",
-    hint: "El paciente lo escribe una vez en NeckSense.", none: "Aún no se ha recibido ninguna prueba.",
+    hint: "El paciente lo escribe al abrir la app Talaia.", none: "Aún no se ha recibido ninguna prueba.",
     last: "Última prueba", earlier: "Todas las pruebas", synthetic: "sintético", date: "Fecha",
     neck: "Cabeza arriba y abajo", fresh: "Nueva prueba recibida", columns: ["Vel. arriba-abajo", "Cabeza sostenida", "Vel. lateral", "Sílabas"] },
   ca: { title: "Proves des de l'app del mòbil", connect: "Connecta l'app", code: "Codi del pacient",
-    hint: "El pacient l'escriu un cop a NeckSense.", none: "Encara no s'ha rebut cap prova.", last: "Darrera prova",
+    hint: "El pacient l'escriu en obrir l'app Talaia.", none: "Encara no s'ha rebut cap prova.", last: "Darrera prova",
     earlier: "Totes les proves", synthetic: "sintètic", date: "Data", neck: "Cap amunt i avall", fresh: "Prova nova rebuda", columns: ["Vel. amunt-avall", "Cap aguantat", "Vel. lateral", "Síl·labes"] },
 };
 

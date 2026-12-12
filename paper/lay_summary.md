@@ -1,4 +1,4 @@
-# ALS Compass: lay summary
+# Talaia: lay summary
 
 Numbers come from `paper/results/TRACE.md`: 9,751 (T5), 102 (T98), 60 seconds (T13, design).
 

@@ -3,7 +3,7 @@
 **Status: PROPOSED, pending the team vote (decision issue on GitHub). Agents: build the parts below that every option shares.**
 
 ## Working title
-**ALS Compass**: a forecast that updates at every visit and tells the clinic *what comes first, feeding tube or ventilation, and when*.
+**Talaia**: a forecast that updates at every visit and tells the clinic *what comes first, feeding tube or ventilation, and when*.
 
 ## What we build (shared by every option)
 1. **Dynamic two-outcome forecast** (the challenge's core): at each visit, from ALSFRS-R items, weight and FVC history, predict

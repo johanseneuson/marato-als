@@ -1,11 +1,11 @@
-# ALS Compass: jury sheet (one page)
+# Talaia: jury sheet (one page)
 
 For whoever faces the jury. The 3-minute script and the demo steps are in [DEMO.md](DEMO.md); this sheet is what to
 say when they ask. Every number has its source file in `paper/results/`.
 
 ## 30-second pitch
 "In ALS, the feeding tube is safest before breathing fails, but clinics have no tool that says which need comes first,
-and when. ALS Compass reads an ordinary clinic visit (ALSFRS-R, weight, FVC) and forecasts both, with a range, the
+and when. Talaia reads an ordinary clinic visit (ALSFRS-R, weight, FVC) and forecasts both, with a range, the
 chance that breathing comes first, and an act-before date. Tested on 9,751 trial patients: most accuracy comes from
 where the patient is today; we add both risks, their order and a guideline-anchored window, refreshed every visit. A phone camera adds a 60-second neck test, and in real
 recordings a 20-second 'pa-ta-ka' tracked swallowing. Research prototype, not a medical device."
@@ -51,7 +51,7 @@ recordings a 20-second 'pa-ta-ka' tracked swallowing. Research prototype, not a 
 5. **"Where does it fail?"** Bulbar onset for the tube (0.69 vs 0.81 spinal) and missing FVC for breathing (0.70) (T72).
 6. **"Is 'which comes first' reliable?"** AUC 0.80 and calibrated on average (T71), but only where the order is known,
    which is a selected group.
-7. **"Does the neck test work in ALS?"** Not shown on patients. The NeckSense iOS app (6-digit patient code, guided
+7. **"Does the neck test work in ALS?"** Not shown on patients. The Talaia iOS app (6-digit patient code, guided
    up-down and left-right head movement with AirPods plus a pa-ta-ka voice step) and webcam fallback compute features
    after Pancani 2017; we verified the math on synthetic motion only (T13), with no real patient feasibility runs yet.
    Passive daily AirPods monitoring was dropped for the app and remains simulated, untested future work (T54).

@@ -129,7 +129,7 @@ function HeadWithCrownTrail({ sensor, playing }: { sensor: Sensor; playing: bool
 
 useGLTF.preload("/models/head_airpods.glb");
 
-// Synthetic fallback sensor profile derived from clinical visits when no NeckSense recording exists yet.
+// Synthetic fallback sensor profile derived from clinical visits when no Talaia recording exists yet.
 function syntheticSensorFor(v: Visit): Sensor {
   const total = v.alsfrs_total ?? 36;
   const bulbar = domainScore(v, "bulbar") ?? 9;
@@ -155,7 +155,7 @@ export default function HeadReplay({ shown, start }: { shown: Visit[]; start: nu
 
   return (
     <div className="three-panel">
-      <div className="three-canvas" aria-label="Head motion replay from NeckSense features">
+      <div className="three-canvas" aria-label="Head motion replay from Talaia features">
         <Canvas camera={{ position: [1.85, 0.35, 2.45], fov: 35 }} dpr={[1, 2]}>
           <color attach="background" args={["#f6f6f5"]} />
           <ambientLight intensity={0.55} />

@@ -1,8 +1,8 @@
-# ALS Compass · bitsxLaMarató 2026
+# Talaia · bitsxLaMarató 2026
 
 **At every ALS clinic visit: feeding tube or breathing support, which comes first, and when.**
 
-From routine visit data (ALSFRS-R, weight, lung function), ALS Compass forecasts the gastrostomy window and the
+From routine visit data (ALSFRS-R, weight, lung function), Talaia forecasts the gastrostomy window and the
 non-invasive ventilation window, with uncertainty and the chance that breathing comes first. It updates them at every
 visit and explains what moved them. A 60-second neck movement test on any phone or laptop camera (or AirPods) sends its
 result to the clinic screen live; a simulated month of passive AirPods monitoring shows when to ask for that test.

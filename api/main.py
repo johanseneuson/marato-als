@@ -1,4 +1,4 @@
-"""ALS Compass API (memory/CONTRACT.md). Serves synthetic patients only; real data never leaves data/.
+"""Talaia API (memory/CONTRACT.md). Serves synthetic patients only; real data never leaves data/.
 
     python -m api.main                  # http://localhost:8000
     python -m api.main --host 0.0.0.0   # also reachable from a phone on the same network (NeckSense)
@@ -152,7 +152,7 @@ def create_app(model=None, patients: dict[str, list[dict]] | None = None, links:
     patients = load_patients() if patients is None else patients
     current = {"patient_id": next(iter(patients), None)}  # the patient on screen, for sensor readings
     latest = {"seq": 0, "patient_id": None, "received_at": None}  # last NeckSense reading, for the live dashboard
-    app = FastAPI(title="ALS Compass API (research prototype)")
+    app = FastAPI(title="Talaia API (research prototype)")
     app.state.cohort = None if model is None else CohortForecasts(model, patients)
     forecast_cache: dict[str, dict] = {}
     cache_lock = threading.Lock()

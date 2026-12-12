@@ -81,8 +81,7 @@ struct ContentView: View {
     private var topBar: some View {
         VStack(spacing: 0) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text("NeckSense").font(.headline)
-                Text("ALS Compass").font(.subheadline).foregroundStyle(Color.dim)
+                Text("Talaia").font(.headline)
                 Spacer()
                 if !running {
                     Button { showSettings = true } label: { Image(systemName: "gearshape").foregroundStyle(Color.ink) }
@@ -174,7 +173,7 @@ struct ContentView: View {
         if !rounds.isEmpty { VoiceResults(rounds: rounds, rate: syllableRate) }
         if !voiceStatus.isEmpty { Text(voiceStatus).foregroundStyle(Color.red_) }
         if features != nil || turnFeatures != nil || syllableRate != nil {
-            Button("Envia a ALS Compass") { Task { await send() } }.buttonStyle(BigButton())
+            Button("Envia a Talaia") { Task { await send() } }.buttonStyle(BigButton())
             Text("S'enviarà amb el codi \(patientCode.prefix(3)) \(patientCode.suffix(3)).")
                 .font(.footnote).foregroundStyle(Color.dim)
         }
@@ -295,7 +294,7 @@ struct ContentView: View {
             features = nil
             turnFeatures = nil
             guard await MicRecorder.allowed() else {
-                voiceStatus = "Falta permís de micròfon: Configuració → NeckSense → Micròfon."
+                voiceStatus = "Falta permís de micròfon: Configuració → Talaia → Micròfon."
                 return end(.idle)
             }
             guard await syllableTest() else { return }
@@ -379,7 +378,7 @@ struct ContentView: View {
         if micAllowed {
             guard await syllableTest() else { return }
         } else {
-            voiceStatus = "Falta permís de micròfon: Configuració → NeckSense → Micròfon."
+            voiceStatus = "Falta permís de micròfon: Configuració → Talaia → Micròfon."
         }
         end(.finished)
         await voice.say(voice.phrases.done)
