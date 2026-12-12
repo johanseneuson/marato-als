@@ -30,19 +30,18 @@ No XcodeGen? Make a new Xcode project (iOS App, SwiftUI, name NeckSense), delete
 1. On the laptop, start the API (port 8000) and find its LAN IP (`ipconfig` on Windows, `ipconfig getifaddr en0` on a Mac).
    In the app, set **API base URL** to `http://<that IP>:8000`. Phone and laptop must be on the same Wi-Fi
    (the eduroam network often blocks device-to-device traffic, so use a phone hotspot instead).
-2. Sit upright and press **Start test**. The app speaks each instruction in Catalan (Spanish if the phone has no Catalan
-   voice, and it says so) while a figure shows the movement. The zero pose is taken after "sit still and look ahead":
-   the first readings from the AirPods can be tens of degrees off, so they are not used.
-3. Nod (or turn) for 15 s, then hold your head upright in silence for 20 s.
-   **Voice test (experimental)** is a separate button: /pa/, /ta/ and /ka/ for 6 s each, as fast and steadily as you can
-   (the browser voice test's rounds). On the one iPhone tried it recorded only silence, probably while the screen was
-   mirrored to the Mac but not confirmed; use the browser voice test (`sensor/web/voice.html`) instead. The syllable rate is computed on the phone with the
-   same algorithm as `core/vocals.py` and shown next to the VOC-ALS figures; it is not sent to the API, and the audio is
-   never written to a file. It is
-   recorded with the AirPods microphone (the phone's if there are none).
-   Each window starts only after its instruction has finished. **Voice** mutes and **Repeat** says the instruction again. The phrases are placeholders
-   in `VoiceGuide.swift`, not a validated speech test.
-4. Check the features, then press **Send to ALS Compass**. Use **Export raw samples (CSV)** for the paper's feasibility data.
+2. Sit upright and press **Comença la prova**. The app is in Catalan. Each step has its own screen: the figure, the
+   spoken instruction (Spanish voice if the phone has no Catalan one; Configuració says so), a countdown and the step
+   tabs. The zero pose is taken after "sit still and look ahead": the first readings from the AirPods can be tens of
+   degrees off, so they are not used.
+3. Nod for 15 s, turn left and right for 15 s, hold your head upright in silence for 20 s, then say /pa/, /ta/ and /ka/
+   for 6 s each, as fast and steadily as you can (the browser voice test's rounds). Features are computed for both
+   movements; only the nod ones go to `POST /api/sensor` (same contract as before), the turn ones are shown and are in
+   the CSV. The AirPods microphone is used; the syllable rate is computed on the phone with the same algorithm as
+   `core/vocals.py`, shown next to the VOC-ALS figures, not sent to the API, and the audio is never written to a file.
+   **Només la prova de veu** runs just this step. Do not mirror the iPhone to a Mac while testing: the app then records
+   silence. The phrases are placeholders in `VoiceGuide.swift`, not a validated speech test.
+4. Check the results, then press **Envia a ALS Compass**. Use **Exporta les dades (CSV)** for the paper's feasibility data.
 
 ## Features (must match the webcam test, sensor/web)
 Orientation relative to the start pose, in degrees, unwrapped and smoothed with a 3-sample moving average, then velocity by central differences.
@@ -54,9 +53,18 @@ Orientation relative to the start pose, in degrees, unwrapped and smoothed with 
 | `hold_s` | longest continuous time pitch and roll stay within 10° of upright during the hold step, in seconds |
 
 The app's source files:
+- `ContentView.swift`: the guided test and its screens
+- `ResultsView.swift`, `SettingsView.swift`, `Style.swift`: results, settings (server, movement, diagnostics), colours
 - `VoiceGuide.swift`: the spoken instructions and their text
 - `MicRecorder.swift`, `Syllables.swift`: the pa-ta-ka recording and its syllable rate
 - `ExerciseAnimation.swift`: the figure showing each movement
+- `SpikeView.swift`: team screen measuring background delivery, rate, wear events and battery (writes `spike.log`)
+- `ExerciseAnimation.swift`, `GLBHead.swift`: the dashboard's 3D head (`app/public/models/head_airpods.glb`) with the same
+  motion as `app/src/three/HeadReplay.tsx`
+- `Voice/`: the spoken Catalan instructions, AI-generated once with Google Gemini TTS (voice "Laomedeia",
+  `gemini-3.8-flash-tts`); the app plays these files and sends no audio or text anywhere to speak
+- `WelcomeView.swift`: the first page. `tools/icon.swift` makes the app icon from `tools/icon.svg`
+- `BrainDoctor.swift`, `Companion.swift`: the brain doctor guide, drawn and animated in code (own design), and its speech bubble
 - `NeckFeatures.swift`: the maths, pure Swift with no frameworks
 - `MotionRecorder.swift`: the AirPods stream
 - `SensorClient.swift`: sends the POST
@@ -65,3 +73,7 @@ The app's source files:
 **Build status:** built with Xcode 27.2 and run on an iPhone 14, where AirPods head motion streams. The app logs
 connection state and sample rate to standard error: `xcrun devicectl device process launch --console --device <id>
 org.marato-als.NeckSense`.
+
+## Credits
+Head model: 3D head scan by Lee Perry-Smith (Infinite-Realities), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/),
+with AirPods and a neck rig added; based on a work at triplegangers.com.

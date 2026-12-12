@@ -19,7 +19,7 @@ def test_published_number_is_in_its_results_file(key):
 
 def test_new_analyses_are_covered():
     sources = {source for _, source in repro.PUBLISHED.values()}
-    assert {"T166", "T167", "T168", "T169", "T194", "T195"} <= sources
+    assert {"T166", "T167", "T168", "T169", "T194", "T195", "T196"} <= sources
 
 
 def test_values_have_the_format_they_are_compared_in():
