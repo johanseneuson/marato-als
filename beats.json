@@ -20,8 +20,8 @@
   "lane": "marato-als",
   "ticket": null,
   "branch": "",
-  "text": "C:\\Users\\Usuari\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\side-session-notes\\local_14eeb3e3-83e8-4b99-bb1b-0c3ae4acf199\\ai\\sota_surviva",
-  "at": "2026-12-12T17:51:36.028Z"
+  "text": "cd C:/Users/Usuari/Desktop/3rAi/marato-als-lane2 && PYTHONIOENCODING=utf-8 .venv/Scripts/python -c \"",
+  "at": "2026-12-12T17:56:09.031Z"
  },
  "Johan · corsfix": {
   "who": "Johan (claude)",
