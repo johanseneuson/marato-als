@@ -20,8 +20,8 @@
   "lane": "marato-als",
   "ticket": null,
   "branch": "",
-  "text": "cd C:/Users/Usuari/Desktop/3rAi/marato-als-lane2 && git status --short | head; git log --oneline origin/main -4 -- paper/main.tex paper/refs",
-  "at": "2026-12-12T21:11:31.702Z"
+  "text": "Ship paper v8 again",
+  "at": "2026-12-12T21:18:39.327Z"
  },
  "Johan · corsfix": {
   "who": "Johan (claude)",
