@@ -1,9 +1,14 @@
 // NeckSense webcam test: MediaPipe Face Landmarker head pose → guided 60 s routine → CONTRACT sensor features.
-import { FaceLandmarker, FilesetResolver } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
 import { eulerFromMatrix, contractFeatures, movementFeatures, holdSeconds } from "./features.mjs";
 
-const WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm";
-const MODEL = "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task";
+// Local copy (node scripts/vendor_mediapipe.mjs) if there is one, so the test works offline; the CDN otherwise.
+const CDN = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
+const local = (p) => new URL(`./vendor/${p}`, import.meta.url).href;
+const vendored = await fetch(local("face_landmarker.task"), { method: "HEAD" }).then((r) => r.ok, () => false);
+const LIB = vendored ? local("vision_bundle.mjs") : `${CDN}/vision_bundle.mjs`;
+const WASM = vendored ? local("wasm") : `${CDN}/wasm`;
+const MODEL = vendored ? local("face_landmarker.task")
+  : "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task";
 
 // The routine. Pancani et al. 2017: extension and lateral flexion were the most affected movements, so "look up" is in.
 const PHASES = [
@@ -26,6 +31,7 @@ let seg = {}, trace = [], result = null;
 
 async function init() {
   try {
+    const { FaceLandmarker, FilesetResolver } = await import(LIB);
     const fs = await FilesetResolver.forVisionTasks(WASM);
     landmarker = await FaceLandmarker.createFromOptions(fs, {
       baseOptions: { modelAssetPath: MODEL, delegate: "GPU" },
