@@ -122,3 +122,11 @@ Not counted as claims: section and table layout numbers (`Section~3`, `\multicol
 | 10 repeats; 153 (102 ALS, 51 controls); 16 PCA components | speaker-level 5-fold CV × 10 setup on VOC-ALS | T254 |
 | 0.63 to 0.76 (+0.13, +0.04 to +0.25); 0.68 (+0.06, -0.04 to +0.17) | ALS vs healthy AUC: HuBERT base vs syllables; wav2vec 2.0 base vs syllables | T254 (REAL) |
 | 45 of 102; 0.79 vs 0.75 (+0.04, -0.05 to +0.13); 0.78 vs 0.75 (+0.03, -0.05 to +0.12) | impaired swallowing within ALS: HuBERT and wav2vec 2.0 vs syllables (no clear gain) | T254 (REAL) |
+
+## T247 real PRO-ACT ML and neural comparators (#272 / #288)
+| number(s) | claim | source |
+|---|---|---|
+| 200 trees; 300 depth-3 trees; 30-day bins to 750 days; 5 visits; 200 bootstraps | RSF, GB-Cox, DeepHit MLP and DeepHit GRU settings (*design*) | T247 |
+| Table `tab:ml`: 1,327 (574), 1,372 (517), 600 (164); 1,256 (595), 1,272 (509), 573 (161); nutrition 0.76–0.84, NIV 0.74–0.81 | per-patient C-index on real PRO-ACT across 7 survival models | T247 (REAL PRO-ACT) |
+| 0.01 to 0.02; 0.07 to 0.18; 0.77–0.84 / 0.74–0.80 | ML/neural gain over Weibull; carried-forward first-visit Cox drop at 6–12 mo; DeepHit GRU range | T247 (REAL PRO-ACT) |
+| 19 models, 34 datasets; 5% weight loss, AUROC 0.75 (12 mo), 0.86 (6 mo update) | neutral survival benchmark; prior ALS gastrostomy ML study | burk2026, weinreich2025 (T247, `refs.bib`) |

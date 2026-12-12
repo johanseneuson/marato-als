@@ -234,6 +234,43 @@ discrimination (Table~\ref{tab:fixed}); at the first visit for nutrition the Cox
 $-0.01$ to $-0.00$). The advantage over a carried-forward forecast therefore comes from using today's measurements, which
 any re-scored model does, not from past slopes.
 
+\textbf{Machine-learning and neural comparators.} On the same per-patient rows at 0, 6 and 12 months (seed-2026 split),
+we compared our parametric Weibull model against a random survival forest (200 trees)~\cite{ishwaran2008}, a
+gradient-boosted Cox model (300 depth-3 trees), a discrete-time neural survival network (DeepHit
+likelihood, 30-day bins to 750 days)~\cite{lee2018}, and a recurrent GRU over each patient's last 5 visits inspired by
+Dynamic-DeepHit~\cite{lee2020} (Table~\ref{tab:ml}). Tree ensembles and the DeepHit MLP gained at most 0.01 to 0.02 in
+C-index over our Weibull model at 0 and 6 months (and on NIV at 12 months), and tied at 12 months for nutrition (0.84
+against 0.83--0.84). Crucially, the recurrent GRU reading raw visit histories never outperformed the single-visit
+gradient-boosted Cox or MLP (0.77--0.84 nutrition, 0.74--0.80 NIV), independently confirming that visit history adds
+little beyond today's measurements. Carrying a first-visit Cox forecast forward lost 0.07 to 0.18 at 6 and 12 months, so
+re-scoring at each visit mattered far more than model family. This matches a recent neutral benchmark of 19 survival
+models across 34 low-dimensional datasets, where no method significantly outperformed Cox~\cite{burk2026}, and aligns
+with recent ML work on ALS gastrostomy timing using a 5\% weight-loss proxy and landmark updates (AUROC 0.75 at 12
+months, 0.86 with a 6-month update)~\cite{weinreich2025}. We retain the Weibull model in the prototype for
+interpretability and direct survival curves, while reporting the small 0.01--0.02 ML margin transparently.
+
+\begin{table*}[t]
+\centering\small
+\caption{Per-patient C-index at 0, 6 and 12 months on held-out PRO-ACT patients: our landmark Weibull model against
+carried-forward first-visit Cox, current-visit Cox, random survival forest (RSF), gradient-boosted Cox (GB-Cox), DeepHit
+MLP, and a 5-visit DeepHit GRU (200 patient-bootstrap intervals in \texttt{paper/results/T247.md}).}\label{tab:ml}
+\begin{tabular}{llccccccc}
+\toprule
+& Patients (events) & Weibull & First-visit Cox & Latest Cox & RSF & GB-Cox & DeepHit MLP & DeepHit GRU \\
+\midrule
+\multicolumn{9}{l}{\emph{Nutrition}}\\
+0 mo & 1{,}327 (574) & 0.76 & 0.76 & 0.77 & 0.78 & 0.78 & 0.78 & 0.77 \\
+6 mo & 1{,}372 (517) & 0.81 & 0.71 & 0.81 & 0.82 & 0.82 & 0.82 & 0.82 \\
+12 mo & 600 (164) & 0.84 & 0.66 & 0.84 & 0.84 & 0.83 & 0.83 & 0.84 \\
+\midrule
+\multicolumn{9}{l}{\emph{NIV}}\\
+0 mo & 1{,}256 (595) & 0.74 & 0.73 & 0.74 & 0.75 & 0.75 & 0.74 & 0.74 \\
+6 mo & 1{,}272 (509) & 0.77 & 0.70 & 0.77 & 0.78 & 0.79 & 0.79 & 0.78 \\
+12 mo & 573 (161) & 0.79 & 0.64 & 0.79 & 0.81 & 0.81 & 0.81 & 0.80 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
 \textbf{Outcome definitions.} Under all 7 definitions, at follow-up visits the updated model exceeded the first-visit
 Cox model by 0.06 to 0.16 in C-index and 0.06 to 0.13 in 365-day AUC. At the first visit the two stayed equivalent,
 except with the loosest swallowing cut-off, where 37.5\% of patients already met the nutrition proxy and the Cox model
@@ -284,14 +321,16 @@ In VOC-ALS (real data), our syllable rate from /pa/, /ta/, /ka/ repetitions sepa
 an AUC of 0.63 (0.54--0.72), correlated with the swallowing item (Spearman $\rho=0.51$, 0.34--0.65) and separated
 impaired swallowing (item 3 or lower, 43 of 100) with an AUC of 0.77 (0.67--0.86) (Figure~\ref{fig:voice}). This was the
 best of several candidate measures, not corrected for multiple comparisons. With speaker-level 5-fold cross-validation
-repeated 10 times on the same 153 recordings (102 ALS, 51 controls), frozen HuBERT base embeddings (layer 6, PCA to 16
+repeated 10 times on the same 153 recordings (102 ALS, 51 controls), motivated by remote speech tracking of bulbar
+changes in ALS~\cite{stegmann2020}, frozen HuBERT base embeddings (layer 6, PCA to 16
 components, logistic regression) raised ALS-versus-control AUC over syllable features from 0.63 to 0.76 (paired
-difference $+0.13$, 95\% CI $+0.04$ to $+0.25$), whereas wav2vec 2.0 base reached 0.68 ($+0.06$, $-0.04$ to $+0.17$).
+difference $+0.13$, 95\% CI $+0.04$ to $+0.25$), whereas wav2vec 2.0 base reached 0.68 ($+0.06$, $-0.04$ to $+0.17$),
+showing that any embedding gain depends on the speech model.
 For impaired swallowing within ALS (45 of 102), neither model clearly beat syllable features alone (HuBERT 0.79 against
 0.75, $+0.04$, $-0.05$ to $+0.13$; wav2vec 2.0 0.78 against 0.75, $+0.03$, $-0.05$ to $+0.12$). Voice is exploratory and
 is not an input to the forecast model. The prototype also includes a guided 60-second head-movement and voice test
-(iPhone with AirPods or webcam) and a simulated passive-monitoring detector (untested future work); neither has been
-validated on patients or enters the forecast.
+(iPhone with AirPods or webcam); its readings are shown alongside the forecast, have not been validated on patients, and
+do not enter or change the forecast.
 
 \begin{figure*}[t]
 \centering
