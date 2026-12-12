@@ -18,10 +18,10 @@
  "Joan · marato-als": {
   "who": "Joan (claude 1)",
   "lane": "marato-als",
-  "ticket": 15,
-  "branch": "joan/t15-plain-language-summaries-clini",
-  "text": "mcp__ccd_turn__update_plan",
-  "at": "2026-12-12T13:34:06.443Z"
+  "ticket": 170,
+  "branch": "joan/t170-demo-text-fix-the-swallowing-3",
+  "text": "claimed #170",
+  "at": "2026-12-12T13:37:09.899Z"
  },
  "Johan · corsfix": {
   "who": "Johan (claude)",
