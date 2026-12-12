@@ -22,7 +22,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 RESULTS = ROOT / "paper" / "results"
-DEFAULT_FILES = ["memory/PITCH.md", "memory/DEVPOST.md", "memory/DEMO.md", "paper/lay_summary.md"]
+DEFAULT_FILES = [
+    "memory/PITCH.md",
+    "memory/DEVPOST.md",
+    "memory/DEMO.md",
+    "paper/lay_summary.md",
+    "paper/main.tex",
+]
 
 # value -> reason it is fine even though no results file states it
 ALLOW = {
@@ -45,7 +51,13 @@ NOISE = [
     re.compile(r"\b\d{1,2}\s+(?:Dec|Sat|Sun)\w*", re.I),  # dates
     re.compile(r"(?:localhost|127\.0\.0\.1)\S*"),      # hosts and ports
 ]
-NUMBER = re.compile(r"(?<![\w.])(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)(?![\w])")
+LATEX_NOISE = [
+    re.compile(r"\A.*?(?=\\begin\{document\})", re.S),               # preamble (documentclass, geometry, author spacing)
+    re.compile(r"(?<!\\)%[^\n]*"),                                    # LaTeX comments (preserve \%)
+    re.compile(r"\\(?:cite\w*|ref|eqref|pageref|label|includegraphics(?:\[[^\]]*\])?|multicolumn|bibliographystyle|bibliography)\{[^}]*\}"),
+    re.compile(r"(?<![\w.])\d+(?:\.\d+)?(?:\\(?:text|column|line)width|(?:pt|em|ex|in|cm|mm|bp|sp|pc)\b)"),  # TeX lengths
+]
+NUMBER = re.compile(r"(?<![\w.])(\d{1,3}(?:(?:,|\{,\})\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)(?![\w])")
 
 
 EUROPEAN_THOUSANDS = re.compile(r"\d{1,3}(?:\.\d{3})+")  # "9.751" in the Catalan and Spanish texts means 9,751
@@ -54,7 +66,7 @@ EUROPEAN_THOUSANDS = re.compile(r"\d{1,3}(?:\.\d{3})+")  # "9.751" in the Catala
 def norm(raw: str) -> str | None:
     """Canonical value of a numeric token, or None if it is not a plain number."""
     try:
-        d = Decimal(raw.replace(",", ""))
+        d = Decimal(raw.replace("{,}", "").replace(",", ""))
     except InvalidOperation:
         return None
     text = format(d.normalize(), "f")
@@ -71,9 +83,10 @@ def tokens(text: str) -> set[str]:
     return out
 
 
-def extract(text: str) -> list[tuple[int, str, str, str]]:
+def extract(text: str, *, latex: bool = False) -> list[tuple[int, str, str, str]]:
     """(line number, raw token, normalised value, line text) for every checked number in a text."""
-    for pattern in NOISE:
+    patterns = (LATEX_NOISE + NOISE) if latex else NOISE
+    for pattern in patterns:
         # blank out, keeping newlines so line numbers survive
         text = pattern.sub(lambda m: re.sub(r"[^\n]", " ", m.group(0)), text)
     found = []
@@ -100,8 +113,9 @@ def audit(files: list[Path], known: set[str], root: Path = ROOT) -> list[tuple[s
     """(file, line, number, context) for every number that is neither in a results file nor in ALLOW."""
     bad = []
     for f in files:
-        original = f.read_text(encoding="utf-8").splitlines()
-        for n, raw, v, _ in extract(f.read_text(encoding="utf-8")):
+        content = f.read_text(encoding="utf-8")
+        original = content.splitlines()
+        for n, raw, v, _ in extract(content, latex=f.suffix.lower() == ".tex"):
             readings = {v}
             if EUROPEAN_THOUSANDS.fullmatch(raw):  # 9.751 may be nine thousand seven hundred fifty-one
                 readings.add(norm(raw.replace(".", "")))
@@ -125,7 +139,8 @@ def main(argv=None) -> int:
         return 1
     known = results_numbers()
     bad = audit(files, known)
-    print(f"{len(known)} numbers in paper/results/*.md; checked {sum(len(extract(f.read_text(encoding='utf-8'))) for f in files)} "
+    total = sum(len(extract(f.read_text(encoding="utf-8"), latex=f.suffix.lower() == ".tex")) for f in files)
+    print(f"{len(known)} numbers in paper/results/*.md; checked {total} "
           f"numbers in {len(files)} files")
     for file, line, raw, ctx in bad:
         print(f"{file}:{line:<4} {raw:>10}   ...{ctx}...")

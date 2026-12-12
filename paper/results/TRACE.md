@@ -2,8 +2,7 @@
 
 Rule: a number may enter the paper only if it is listed here with a source. A source is a results file (produced by a
 command in this repo) or a verified reference (`memory/LITERATURE.md`, `paper/refs.bib`). Method parameters we chose
-are marked *design*. Last full check: #215 (paper v6), 12 Dec 2026, 333 numeric tokens extracted from main.tex; the 40 new since the previous
-check are all in T195/T196 (rows below) and all accounted for.
+are marked *design*. Last full check: #273 (paper v7, synced after #241), 12 Dec 2026 — verified automatically by `python scripts/audit_numbers.py` (which now checks `paper/main.tex` as well as the four public markdown texts and runs inside `paper/build.mjs` and `pytest`).
 #106 (a duplicate ticket for the same VOC-ALS section) was checked against this state: nothing missing.
 
 ## Abstract
@@ -101,3 +100,18 @@ Not counted as claims: section and table layout numbers (`Section~3`, `\multicol
 | -0.98 vs -0.52; -0.65 vs -0.48, p = 0.052; 16% vs 7%; 180 days | dropouts vs completers: last-2-visit ALSFRS-R slope (points/month), death within 180 d | T196 |
 | 90 days; 0.015 (0.011-0.020); 0.006 (0.003-0.011); 0.03; 0.476 to 0.509; 0.508 to 0.536 | steepest fifth of dropouts relabelled as events: C change and mean predicted 365-day risk | T196 |
 | 0.001 or less; 43 days; 0.009; 365 days | midpoint / interval-censored dating: C change, median visit gap around events, risk change | T196 |
+
+## Paper v7 (#241, council review)
+| number(s) | claim | source |
+|---|---|---|
+| 1,557 | ALS Natural History Consortium landmark cohort size | schneck2025 (`refs.bib`) |
+| 23 hours | ENCALS composite endpoint: NIV > 23 hours/day, tracheostomy or death | westeneng2018 (`refs.bib`) |
+| 0.01; 100 | Weibull L2 penalty; subgroup bootstrap resamples | T7, T72 (*design*) |
+| 9,459 / 1,579; 9,033 / 1,489 | held-out follow-up landmark rows and patients (nutrition; NIV) | T8 |
+| 0.476 vs 0.463; 0.508 vs 0.479; +0.029 (-0.002 to 0.056) | mean predicted vs KM 365-day risk (nutrition; NIV) | T7 |
+| Table 1 (`tab:fixed`): 1,327 (574), 1,372 (517), 600 (164); 1,255 (594), 1,272 (509), 573 (161); 0.76, 0.81, 0.84; 0.74, 0.77, 0.79; -0.01 to +0.00; +0.05 to +0.14 | per-patient fixed-landmark C-index at 0 / 6 / 12 mo vs current-visit Cox and threshold rule | T166 (PRO-ACT table) |
+| 0.80 to 0.76 (-0.04, -0.05 to -0.03); 0.77 to 0.71 (-0.06, -0.08 to -0.05); 0.76 to 0.74; 0.73 to 0.68 | leakage ablation without event-defining items (all visits; first visit) | T194 |
+| 807 of 1,679 (590 lacking predictor, 282 censored before 180 d); +0.020 (0.002–0.041); 454 | Lizio-style refit complete-case counts and first-visit AUC difference | T167 |
+| 45%; 351 of 1,476; 90 days | order observed (667/1,476); test patients with recorded death; death window (*design*) | T71, T168 |
+| 33.6% and 33.3%; 7.5% and 50% | matched false-warning rates and thresholds (updated vs once-only) | T113 |
+| 0.63 (0.54–0.72) | VOC-ALS syllable rate AUC for ALS vs healthy controls | T98 |

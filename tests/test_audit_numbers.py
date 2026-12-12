@@ -60,7 +60,41 @@ def test_allowlist_and_european_thousands(tmp_path):
     assert audit.audit([page], set(), root=tmp_path)[0][2] == "9.751"
 
 
+def test_latex_extract_handles_thousands_comments_citations_and_lengths():
+    tex = (
+        "\\documentclass[10pt,twocolumn]{article}\n"
+        "\\usepackage[margin=0.75in]{geometry}\n"
+        "\\begin{document}\n"
+        "% comment with fake number 99999\n"
+        "PRO-ACT has 9{,}751 patients (95\\% CI 0.77--0.83)~\\cite{lizio2026}.\n"
+        "\\includegraphics[width=0.85\\textwidth]{figures/km.png}\n"
+        "Spacing 1.6em and 6pt ignored; \\multicolumn{12}{l}{header}.\n"
+        "\\end{document}\n"
+    )
+    found = audit.extract(tex, latex=True)
+    assert [(n, raw, v) for n, raw, v, _ in found] == [
+        (5, "9{,}751", "9751"),
+        (5, "95", "95"),
+        (5, "0.77", "0.77"),
+        (5, "0.83", "0.83"),
+    ]
+
+
+def test_latex_audit_flags_unsourced_number(tmp_path):
+    tex = tmp_path / "paper.tex"
+    tex.write_text(
+        "\\documentclass[10pt]{article}\n"
+        "\\begin{document}\n"
+        "Cohort of 9{,}751 patients had AUC 0.99.\n"
+        "\\end{document}\n",
+        encoding="utf-8",
+    )
+    bad = audit.audit([tex], {"9751"}, root=tmp_path)
+    assert [(line, raw) for _, line, raw, _ in bad] == [(3, "0.99")]
+
+
 def test_public_texts_pass_the_audit():
-    """The real texts on main: every number is in a results file (run `python scripts/audit_numbers.py` to see which)."""
+    """The real texts and paper/main.tex on main: every number is in a results file."""
     files = [ROOT / f for f in audit.DEFAULT_FILES]
+    assert (ROOT / "paper/main.tex") in files
     assert audit.audit(files, audit.results_numbers()) == []
