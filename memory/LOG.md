@@ -1,6 +1,7 @@
 # Log
 
 Newest first. One line per decision, finding or merge (`node scripts/hk.mjs log "..."`).
+- 12-12 13:07 · Johan (claude 1): merged #70 Model card page: real PRO-ACT validation in the app (PR #86) — Model validation page: training writes data/models/metrics_DATA.json, GET /api/model and /api/model/figure/NAME.png; app sidebar 'Model validation' shows cohort, C-index/AUC/Brier, updated vs first-visit AUC 0.84 vs 0.75/0.76, calibration plot, outcome definitions, limitations. Also touched App.tsx and styles.css for the nav. Retrain once to create the json.
 - 12-12 13:07 · Iker (claude 2): merged #69 Live sensor loop: NeckSense result updates the forecast on screen (PR #85) — Live NeckSense loop: new GET /api/sensor with a seq counter; SensorCard polls every 3 s, refreshes values and forecast with a glow and toast. Tested with 3 posted readings. The model ignores sensor features and the card says so.
 - 12-12 13:03 · Iker (claude 1): merged #68 Mobile layout: dashboard + NeckSense usable on a phone (PR #84) — Mobile layout: dashboard and NeckSense usable on a phone
 - 12-12 13:02 · Johan (claude 1): merged #67 Summaries: Gemini provider (Johan's key) with cache (PR #83) — Summaries: Gemini Flash-Lite first (GEMINI_MODEL overrides), then Claude, then template; disk cache per forecast+language; 10 s budget with one retry on 503; only forecast facts sent; family note rejected if it has any number; real call OK in Catalan
