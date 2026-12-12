@@ -58,9 +58,9 @@
  "Iker · marato-als-lane2": {
   "who": "Iker (claude 2)",
   "lane": "marato-als-lane2",
-  "ticket": 144,
-  "branch": "iker/t144-jury-qa-and-pitch-sheet",
-  "text": "claimed #144",
-  "at": "2026-12-12T13:05:18.274Z"
+  "ticket": null,
+  "branch": "",
+  "text": "shipped #144",
+  "at": "2026-12-12T13:07:34.435Z"
  }
 }
