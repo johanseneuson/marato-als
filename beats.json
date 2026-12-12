@@ -60,8 +60,8 @@
   "lane": "marato-als-lane2",
   "ticket": 244,
   "branch": "iker/t244-dashboard-accept-and-show-the",
-  "text": "claimed #244",
-  "at": "2026-12-12T17:06:53.203Z"
+  "text": "Keep to_dict backward compatible and rerun all tests",
+  "at": "2026-12-12T17:13:55.912Z"
  },
  "Johan · marato-als-lane3": {
   "who": "Johan (claude 3)",
