@@ -6,5 +6,13 @@
   "branch": "",
   "text": "shipped #1",
   "at": "2026-12-12T10:18:08.497Z"
+ },
+ "Gussem · marato-als": {
+  "who": "Gussem (claude)",
+  "lane": "marato-als",
+  "ticket": null,
+  "branch": "main",
+  "text": "Re-run setup checks and show team queue",
+  "at": "2026-12-12T10:34:50.401Z"
  }
 }
