@@ -2,7 +2,7 @@ name: check
 # The merge gate. `hk ship` waits for this before it merges. Also runs on main so a red main is visible on the board.
 on:
   pull_request:
-    branches: [main]
+    branches: [main, "design/**"]
   push:
     branches: [main]
 concurrency:

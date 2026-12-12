@@ -123,6 +123,15 @@ function issues(label, state = "all") {
 }
 const labelsOf = (i) => i.labels.map((l) => l.name);
 const areaOf = (i) => (labelsOf(i).find((l) => l.startsWith("area:")) || "area:-").slice(5);
+// Optional ticket lines: "Base: <branch>" (work branches from and merges into that integration branch instead of main),
+// "Only: <Name>" (only that person's agents may claim it).
+const baseOf = (i) => ((i.body || "").match(/^Base:\s*(\S+)/im)?.[1] || "main");
+const onlyOf = (i) => (i.body || "").match(/^Only:\s*([\p{L}'-]+)/imu)?.[1] || null;
+function fetchBase(base, timeout = 20000) {
+  if (base === "main") return fetchMain(timeout);
+  return tryDo(() => { g(["fetch", "--quiet", "origin", `+refs/heads/${base}:refs/remotes/origin/${base}`], { timeout }); return true; }, false);
+}
+const laneBase = () => lane().base || "main";
 const needsOf = (i) => [...((i.body || "").match(/^Needs:(.*)$/im)?.[1] || "").matchAll(/#(\d+)/g)].map((m) => +m[1]);
 function claims() {
   const out = {};
@@ -135,7 +144,8 @@ function claimable(all, area) {
   const held = claims();
   return all.filter((i) => i.state === "OPEN" && !held[i.number] &&
     !labelsOf(i).some((l) => ["doing", "blocked", "human"].includes(l)) &&
-    needsOf(i).every((n) => closed.has(n)) && (!area || areaOf(i) === area))
+    needsOf(i).every((n) => closed.has(n)) && (!area || areaOf(i) === area) &&
+    (!onlyOf(i) || onlyOf(i).toLowerCase() === (me(false)?.name || "").toLowerCase()))
     .sort((a, b) => a.number - b.number);
 }
 const slug = (s) => s.toLowerCase().normalize("NFD").replace(/[^\w\s-]/g, "").trim().replace(/[\s_]+/g, "-").slice(0, 30).replace(/-+$/, "");
@@ -156,6 +166,7 @@ function idleLane() {
   if (!fetchMain()) return;
   if (dirty()) return;
   g(["switch", "--quiet", "--detach", "origin/main"]);
+  setLane({ base: "main" });
 }
 
 // ---------- heartbeats ----------
@@ -299,6 +310,8 @@ C.claim = () => {
   const i = ghJson(["issue", "view", String(n), "--json", "number,title,state,labels,body"]);
   if (i.state !== "OPEN") fail(`#${n} is closed`);
   if (labelsOf(i).includes("human")) fail(`#${n} is a human task`);
+  if (onlyOf(i) && onlyOf(i).toLowerCase() !== m.name.toLowerCase()) fail(`#${n} is reserved for ${onlyOf(i)}'s agents`);
+  const base = baseOf(i);
   const tree = git(["mktree"], { cwd: ROOT, input: "" });
   const lock = g(["commit-tree", tree, "-m", `claim #${n} by ${prefix()} lane ${LANE} at ${nowIso()}`]);
   try { g(["push", "--quiet", "origin", `${lock}:refs/claims/${n}`], { timeout: 30000 }); }
@@ -307,12 +320,13 @@ C.claim = () => {
     throw e;
   }
   tryDo(() => gh(["issue", "edit", String(n), "--add-label", "doing", "--add-assignee", m.login]));
-  fetchMain();
+  if (!fetchBase(base)) fail(`base branch ${base} not found on origin`);
   const b = `${slug(m.name)}/t${n}-${slug(i.title)}`;
-  g(["switch", "--quiet", "-c", b, "origin/main"]);
+  g(["switch", "--quiet", "-c", b, `origin/${base}`]);
+  setLane({ base });
   tryDo(() => comment(n, `claimed, working on branch \`${b}\` (lane ${LANE}).`));
   beat(`claimed #${n}`);
-  console.log(`Claimed #${n}: ${i.title}\nBranch ${b}. Work, commit, then: node scripts/hk.mjs ship\n\n${i.body || ""}`);
+  console.log(`Claimed #${n}: ${i.title}\nBranch ${b} (from ${base}). Work, commit, then: node scripts/hk.mjs ship\n\n${i.body || ""}`);
 };
 
 C.release = () => {
@@ -378,12 +392,14 @@ C.resume = () => {
   if (cur && cur !== n) fail(`you're on #${cur}; ship or park it first`);
   if (dirty()) fail("commit or stash first");
   g(["fetch", "--quiet", "origin"]);
+  const base = baseOf(ghJson(["issue", "view", String(n), "--json", "body"]));
+  setLane({ base });
   const rb = g(["branch", "-r", "--list", `origin/*/t${n}-*`]).split("\n").map((s) => s.trim()).filter(Boolean)[0];
   if (rb) {
     const lb = rb.replace(/^origin\//, "");
     if (tryDo(() => g(["rev-parse", "--verify", "-q", lb]))) g(["switch", "--quiet", lb]); else g(["switch", "--quiet", "-c", lb, "--track", rb]);
-    if (tryDo(() => g(["rebase", "--quiet", "origin/main"]), false) === false) { tryDo(() => g(["rebase", "--abort"])); console.log("note: conflicts with main; resolve at ship time"); }
-  } else { const m = me(); const i = ghJson(["issue", "view", String(n), "--json", "title"]); g(["switch", "--quiet", "-c", `${slug(m.name)}/t${n}-${slug(i.title)}`, "origin/main"]); }
+    if (tryDo(() => g(["rebase", "--quiet", `origin/${base}`]), false) === false) { tryDo(() => g(["rebase", "--abort"])); console.log(`note: conflicts with ${base}; resolve at ship time`); }
+  } else { const m = me(); const i = ghJson(["issue", "view", String(n), "--json", "title"]); g(["switch", "--quiet", "-c", `${slug(m.name)}/t${n}-${slug(i.title)}`, `origin/${base}`]); }
   tryDo(() => gh(["issue", "edit", String(n), "--remove-label", "blocked"]));
   const answers = myQuestions("all").filter((q) => ticketOfQuestion(q) === n)
     .map((q) => `#${q.number}: ${[...answersOf(q).ticked, ...answersOf(q).human.map((c) => c.body)].join(" | ") || "(closed)"}`);
@@ -439,12 +455,13 @@ C.ship = () => {
   const b = branch(); const n = ticketOfBranch(b);
   if (!n) fail("not on a ticket branch (<you>/t<n>-slug). Claim a ticket first.");
   if (dirty()) fail("uncommitted changes: commit them first (small, plain message)");
-  const issue = ghJson(["issue", "view", String(n), "--json", "title"]);
+  const issue = ghJson(["issue", "view", String(n), "--json", "title,body"]);
+  const base = baseOf(issue);
   for (let round = 1; round <= 4; round++) {
-    fetchMain();
-    if (tryDo(() => g(["rebase", "--quiet", "origin/main"]), false) === false)
-      fail("rebase on main hit conflicts. Resolve them (keep both sides' intent), `git add` + `git rebase --continue`, then ship again.");
-    if (g(["rev-list", "--count", "origin/main..HEAD"]) === "0") fail("nothing to ship: no commits on top of main");
+    fetchMain(); fetchBase(base);
+    if (tryDo(() => g(["rebase", "--quiet", `origin/${base}`]), false) === false)
+      fail(`rebase on ${base} hit conflicts. Resolve them (keep both sides' intent), \`git add\` + \`git rebase --continue\`, then ship again.`);
+    if (g(["rev-list", "--count", `origin/${base}..HEAD`]) === "0") fail(`nothing to ship: no commits on top of ${base}`);
     console.log("· checks (node scripts/check.mjs)");
     const chk = spawnSync(process.execPath, [path.join(ROOT, "scripts", "check.mjs")], { cwd: ROOT, stdio: "inherit", windowsHide: true });
     if (chk.status !== 0) fail("checks failed. Fix, commit, ship again.");
@@ -453,7 +470,7 @@ C.ship = () => {
     let pr = ghJson(["pr", "list", "--head", b, "--state", "open", "--json", "number"])?.[0]?.number;
     if (!pr) {
       const body = `Closes #${n}\n\n${flags.summary || flags.s || ""}\n\nShipped by **${prefix()}** via \`hk ship\` (auto-merge after CI).`;
-      const url = gh(["pr", "create", "--base", "main", "--head", b, "--title", `#${n} ${issue.title}`, "--body", body]);
+      const url = gh(["pr", "create", "--base", base, "--head", b, "--title", `#${n} ${issue.title}`, "--body", body]);
       pr = +url.match(/(\d+)$/)[1];
     }
     console.log(`· PR #${pr}, waiting for CI`);
@@ -478,7 +495,7 @@ C.ship = () => {
     tryDo(() => gh(["issue", "edit", String(n), "--remove-label", "doing"]));
     idleLane();
     tryDo(() => g(["branch", "-q", "-D", b]));
-    appendLog(`merged #${n} ${issue.title} (PR #${pr})${flags.summary ? ` — ${flags.summary}` : ""}`);
+    appendLog(`merged #${n} ${issue.title} (PR #${pr}${base !== "main" ? ` into ${base}` : ""})${flags.summary ? ` — ${flags.summary}` : ""}`);
     beat(`shipped #${n}`);
     return console.log(`Shipped #${n} (PR #${pr}). Lane is back on main. Next: node scripts/hk.mjs next`);
   }
@@ -525,8 +542,11 @@ function watch() {
           if (!b) tryDo(() => g(["switch", "--quiet", "--detach", "origin/main"]));
           else if (b === "main") tryDo(() => g(["merge", "--quiet", "--ff-only", "origin/main"]));
           else if (ticketOfBranch(b)) {
-            if (tryDo(() => g(["rebase", "--quiet", "origin/main"]), false) === false) { tryDo(() => g(["rebase", "--abort"])); out.push("[team] your branch conflicts with main; you'll resolve it at `hk ship`."); }
-            else out.push("[team] your branch was rebased onto the new main automatically.");
+            const lb = laneBase();
+            if (lb === "main") {
+              if (tryDo(() => g(["rebase", "--quiet", "origin/main"]), false) === false) { tryDo(() => g(["rebase", "--abort"])); out.push("[team] your branch conflicts with main; you'll resolve it at `hk ship`."); }
+              else out.push("[team] your branch was rebased onto the new main automatically.");
+            }
           }
         }
       }

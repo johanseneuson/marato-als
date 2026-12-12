@@ -60,6 +60,8 @@ and (autopilot) stop you from stopping while there is work. Everything is one fi
 When a hook says `[team] main moved` and DECISION/CONTRACT changed, read them again before continuing.
 
 ## Parallel without conflicts
+- A ticket with `Base: <branch>` works on an integration branch (e.g. `design/unslop`): `hk` branches from it and ships into it, not main.
+  `Only: <Name>` reserves a ticket for that person's agents. A final ticket merges the integration branch into main.
 - One agent = one lane = one worktree. More agents on one machine: `hk lane 2`, open the agent in that folder.
 - Tickets are small (≤ 1–2 h) and name the **Files** they touch. Planner keeps tickets disjoint.
 - Your branch is rebased on main automatically while you work; `ship` rebases again. Resolve conflicts keeping both intents.
