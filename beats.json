@@ -2,10 +2,10 @@
  "Johan · marato-als": {
   "who": "Johan (claude)",
   "lane": "marato-als",
-  "ticket": 13,
-  "branch": "johan/t13-necksense-web-webcam-head-moti",
-  "text": "C:\\Users\\Admin\\marato-als\\sensor\\web\\features.mjs",
-  "at": "2026-12-12T10:53:06.301Z"
+  "ticket": null,
+  "branch": "",
+  "text": "Retry Drive download with UTF-8",
+  "at": "2026-12-12T11:01:29.258Z"
  },
  "Gussem · marato-als": {
   "who": "Gussem (claude)",
