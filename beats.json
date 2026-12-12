@@ -10,10 +10,10 @@
  "Gussem · marato-als": {
   "who": "Gussem (claude 1)",
   "lane": "marato-als",
-  "ticket": 162,
-  "branch": "gussem/t162-reproduce-every-headline-numbe",
-  "text": "claimed #162",
-  "at": "2026-12-12T13:38:25.745Z"
+  "ticket": null,
+  "branch": "",
+  "text": "shipped #162",
+  "at": "2026-12-12T13:42:08.715Z"
  },
  "Joan · marato-als": {
   "who": "Joan (claude 1)",
