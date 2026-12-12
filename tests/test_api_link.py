@@ -46,3 +46,17 @@ def test_new_patient_and_restart(tmp_path):
     again = app(Links(path))
     assert again.get("/api/patients/N001/tests").json()["code"] == made["code"]
     assert again.get("/api/patients/N001/tests").json()["tests"][0]["sensor"]["hold_s"] == 12.0
+
+
+def test_delete_only_app_patients():
+    c = app()
+    first, second = c.post("/api/new-patients").json(), c.post("/api/new-patients").json()
+    c.post("/api/sensor", json={"code": first["code"], "hold_s": 3.0})
+    assert c.delete("/api/patients/N001").json() == {"ok": True}
+    assert c.get("/api/new-patients").json() == [second["patient_id"]]
+    assert c.post("/api/link", json={"code": first["code"]}).status_code == 404
+    assert c.get("/api/patients/N001").status_code == 404
+    assert c.get("/api/sensor").status_code == 200
+    assert c.post("/api/new-patients").json()["patient_id"] == "N003"  # N002 is not reused
+    assert c.delete("/api/patients/S0001").status_code == 403
+    assert c.delete("/api/patients/N999").status_code == 404

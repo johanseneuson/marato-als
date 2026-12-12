@@ -234,6 +234,16 @@ def create_app(model=None, patients: dict[str, list[dict]] | None = None, links:
         patient_id = links.new_patient()
         return {"patient_id": patient_id, "code": links.make_code(patient_id)}
 
+    @app.delete("/api/patients/{patient_id}")
+    def delete_patient(patient_id: str) -> dict:
+        """Only patients created for the app: the dataset's patients stay."""
+        if known(patient_id) not in links.new:
+            raise HTTPException(403, "only patients created for the app can be deleted")
+        links.delete(patient_id)
+        if latest["patient_id"] == patient_id:
+            latest.update(patient_id=None, received_at=None)
+        return {"ok": True}
+
     @app.post("/api/patients/{patient_id}/code")
     def patient_code(patient_id: str) -> dict:
         return {"code": links.make_code(known(patient_id))}

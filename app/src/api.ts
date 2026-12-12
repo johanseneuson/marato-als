@@ -82,4 +82,7 @@ export const makeCode = (id: string) =>
 export const getNewPatients = () => call<string[]>("/api/new-patients", () => []);
 export const createPatient = () =>
   call<{ patient_id: string; code: string }>("/api/new-patients", () => ({ patient_id: "", code: "" }), {});
-
+export async function deletePatient(id: string): Promise<boolean> {
+  const res = await fetch(`/api/patients/${encodeURIComponent(id)}`, { method: "DELETE" });
+  return res.ok;
+}

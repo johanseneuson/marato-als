@@ -35,7 +35,7 @@ Not clinically validated and not inputs to the forecast.
 
 ## Phone app link (demo only, not access control)
 A patient's code is 6 random digits with no personal data. `POST /api/patients/{id}/code` → `{code}` (same code on
-every call); `POST /api/new-patients` → `{patient_id, code}` (`N001`…, no visits); `GET /api/new-patients` → ids;
+every call); `POST /api/new-patients` → `{patient_id, code}` (`N001`…, no visits); `GET /api/new-patients` → ids; `DELETE /api/patients/{id}` removes one of those (with its code and tests; dataset patients: 403);
 `POST /api/link {code}` → `{patient_id}` or 404. `POST /api/sensor` takes an optional `code` next to the `sensor`
 fields: the test is saved to that patient (unknown code: 404); without it, to the patient on screen.
 `GET /api/patients/{id}/tests` → `{code, tests:[{received_at, synthetic, sensor}]}`, oldest first. Kept in
