@@ -10,10 +10,10 @@
  "Gussem · marato-als": {
   "who": "Gussem (claude 1)",
   "lane": "marato-als",
-  "ticket": null,
-  "branch": "",
-  "text": "Find the app's status messages and connected devices",
-  "at": "2026-12-12T12:52:25.342Z"
+  "ticket": 132,
+  "branch": "gussem/t132-necksense-connected-label-stuc",
+  "text": "claimed #132",
+  "at": "2026-12-12T12:53:06.868Z"
  },
  "Joan · marato-als": {
   "who": "Joan (claude 1)",
