@@ -9,6 +9,7 @@ import LineChart from "./LineChart";
 import PassiveCard from "../passive/PassiveCard";
 import SensorCard from "./SensorCard";
 import VoiceCard from "../voice/VoiceCard";
+import VisitReport, { reportLabel } from "../report/VisitReport";
 
 const ThreeCard = lazy(() => import("../three/ThreeCard"));
 
@@ -92,8 +93,10 @@ export default function PatientView({ id, onOffline }: { id: string; onOffline: 
           </p>
         </div>
         {(last.synthetic || forecast?.synthetic_data) && <span className="badge">{t("synthetic")}</span>}
+        {forecast && <button type="button" className="vr-print-button" onClick={() => window.print()}>{reportLabel(lang)}</button>}
       </header>
 
+      <VisitReport visits={visits} upTo={upTo} forecast={forecast} />
       <Replay visits={visits} upTo={upTo} onChange={setUpTo} forecast={forecast} previous={previous} />
 
       {error && <p className="error">{t("forecastUnavailable")}: {error}</p>}
