@@ -127,7 +127,24 @@ export default function PatientView({ id, onOffline }: Props) {
             )}
           </section>
           <section>
-            <p className="pv-note-body">{forecast.summary_clinician}</p>
+            {forecast.guidelines?.length ? (
+              <ul className="pv-guide-list">
+                {forecast.guidelines.map((g) => (
+                  <li key={g.id} className={`pv-guide-item${g.fired ? " fired" : ""}`} title={g.guideline.quote}>
+                    <i className="pv-guide-dot" aria-hidden="true" />
+                    <div className="pv-guide-body">
+                      <div className="pv-guide-head">
+                        <strong>{g.title}</strong>
+                        <span className="pv-guide-src">{g.guideline.source.split("(")[0].trim()}</span>
+                      </div>
+                      <span className="pv-guide-meta">{g.measured}</span>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="pv-note-body">{forecast.summary_clinician}</p>
+            )}
           </section>
         </div>
       )}

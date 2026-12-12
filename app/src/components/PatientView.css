@@ -170,6 +170,77 @@
   max-width: 64ch;
 }
 
+.pv-guide-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pv-guide-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 11px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--canvas);
+  opacity: 0.72;
+}
+
+.pv-guide-item.fired {
+  background: var(--bg);
+  border-color: var(--line-strong);
+  opacity: 1;
+}
+
+.pv-guide-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-top: 5px;
+  flex: none;
+  background: var(--line-strong);
+}
+
+.pv-guide-item.fired .pv-guide-dot {
+  background: var(--niv);
+}
+
+.pv-guide-body {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.pv-guide-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pv-guide-head strong {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.pv-guide-src {
+  font-size: 11px;
+  color: var(--dim);
+  white-space: nowrap;
+}
+
+.pv-guide-meta {
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
 .pv-print-btn {
   border: 1px solid var(--line);
   border-radius: var(--r);

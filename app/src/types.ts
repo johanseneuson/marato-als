@@ -42,6 +42,15 @@ export interface Driver {
   text: string;
 }
 
+export interface GuidelineItem {
+  id: string;
+  fired: boolean;
+  title: string;
+  measured: string;
+  guideline: { quote: string; source: string };
+  estimate: string;
+}
+
 export interface Forecast {
   patient_id: string;
   as_of_day: number;
@@ -50,6 +59,7 @@ export interface Forecast {
   p_resp_first: number;
   act_before_day: number;
   drivers: Driver[];
+  guidelines?: GuidelineItem[];
   summary_clinician: string;
   summary_family: string;
   model: string;

@@ -37,7 +37,7 @@ function Moved({ label, before, after }: { label: string; before: EventForecast;
   const tone = after.median_days < before.median_days ? "sooner" : after.median_days > before.median_days ? "later" : "";
   return (
     <span className="moved">
-      {label} <s>{show(before)}</s> → <strong className={tone}>{show(after)}</strong>
+      {label} <span className="replay-prev">{show(before)}</span> → <strong className={tone}>{show(after)}</strong>
     </span>
   );
 }
