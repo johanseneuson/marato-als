@@ -23,7 +23,7 @@ from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from core import summaries
+from core import guidelines, summaries
 from core.forecast import load_model
 from core.schema import ALSFRS_ITEMS
 from core.synth import load_visits
@@ -179,6 +179,8 @@ def create_app(model=None, patients: dict[str, list[dict]] | None = None) -> Fas
     @app.post("/api/forecast")
     def forecast(body: ForecastIn, lang: str = Query("en", pattern="^(en|es|ca)$")) -> dict:
         out = _forecast(body)
+        last = max((v.model_dump() for v in body.visits), key=lambda v: v["visit_day"])
+        out["guidelines"] = guidelines.checklist(out, last, lang)
         if lang != "en":  # fast template notes; POST /api/summary asks Claude
             out |= summaries.template(out, lang)
         return out
