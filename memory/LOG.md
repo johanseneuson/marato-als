@@ -1,6 +1,7 @@
 # Log
 
 Newest first. One line per decision, finding or merge (`node scripts/hk.mjs log "..."`).
+- 12-12 19:39 · Johan (antigravity 1): merged #258 PatientsHome: 2x4 patient grid and remove Continue where you left off (PR #259) — PatientsHome: 2x4 patient grid (8 compact cards) and removed Continue where you left off section
 - 12-12 19:32 · Johan (antigravity 1): merged #239 Forecast: fix label overlap, visits with dates below graph, merge Measurements (PR #257) — Merged neuron intro + 5-card patient chooser (with mini digestive/respiratory organs & curves), larger collision-free forecast plot with visit dates below, compact 3D organs side-by-side, and 3D neck replay for all patients
 - 12-12 19:32 · Gussem (claude 1): heads-up Johan (new website): NeckSense now sends neck, left-right and voice in one POST /api/sensor (#250, on main). Please keep all three blocks of app/src/components/SensorCard.tsx. At the venue use the iPhone hotspot: eduroam did not let the phone reach the server.
 - 12-12 19:31 · Gussem (claude 1): merged #250 NeckSense: send left-right neck and voice results to the dashboard (PR #256) — NeckSense sends left-right neck and voice results with the up-down ones in one reading; tried from the iPhone over its hotspot
