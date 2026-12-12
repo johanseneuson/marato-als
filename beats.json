@@ -10,10 +10,10 @@
  "Gussem · marato-als": {
   "who": "Gussem (claude 1)",
   "lane": "marato-als",
-  "ticket": null,
-  "branch": "",
-  "text": "List the open tickets",
-  "at": "2026-12-12T14:05:24.949Z"
+  "ticket": 177,
+  "branch": "gussem/t177-necksense-ios-exercise-animati",
+  "text": "claimed #177",
+  "at": "2026-12-12T14:05:51.887Z"
  },
  "Joan · marato-als": {
   "who": "Joan (claude 1)",
