@@ -10,9 +10,9 @@
  "Gussem · marato-als": {
   "who": "Gussem (claude)",
   "lane": "marato-als",
-  "ticket": null,
-  "branch": "main",
-  "text": "Re-run setup checks and show team queue",
-  "at": "2026-12-12T10:34:50.401Z"
+  "ticket": 4,
+  "branch": "gussem/t4-synthetic-als-cohort-generator",
+  "text": "claimed #4",
+  "at": "2026-12-12T10:35:21.320Z"
  }
 }
