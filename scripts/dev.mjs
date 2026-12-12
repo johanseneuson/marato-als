@@ -48,8 +48,8 @@ function setupModel() {
 }
 
 const children = [];
-function start(name, cmd, args, cwd = root) {
-  const child = spawn(cmd, args, { cwd, stdio: "inherit" });
+function start(name, cmd, args, cwd = root, env = {}) {
+  const child = spawn(cmd, args, { cwd, stdio: "inherit", env: { ...process.env, ...env } });
   child.on("exit", (code) => {
     if (!stopping) console.error(`\n${name} stopped (exit ${code}).`);
   });
@@ -72,6 +72,10 @@ if (existsSync(at("api", "main.py")) && setupPython()) {
   console.log("No API to start (api/ or Python missing): the app will use its offline demo data.");
 }
 
+if (existsSync(at("sensor", "web", "serve.mjs"))) {
+  start("NeckSense", process.execPath, [at("sensor", "web", "serve.mjs")], undefined, { PORT: process.env.NECKSENSE_PORT || "5176" });
+}
+
 if (existsSync(at("app", "package.json"))) {
   const vite = at("app", "node_modules", "vite", "bin", "vite.js");
   if (!existsSync(vite)) {
@@ -87,7 +91,7 @@ if (!children.length) {
 }
 
 step("running (Ctrl+C stops everything)");
-console.log("App  http://localhost:5173\nAPI  http://localhost:8000/api/health");
+console.log("App  http://localhost:5173\nAPI  http://localhost:8000/api/health\nNeckSense  http://localhost:5173/necksense/");
 if (lan) {
   const ips = Object.values(networkInterfaces()).flat().filter((i) => i.family === "IPv4" && !i.internal);
   for (const i of ips) console.log(`Phone: set the API base URL to http://${i.address}:8000`);
