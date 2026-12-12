@@ -82,9 +82,9 @@
  "Joan · marato-als-lane2": {
   "who": "Joan (claude 2)",
   "lane": "marato-als-lane2",
-  "ticket": null,
-  "branch": "",
-  "text": "shipped #254",
-  "at": "2026-12-12T18:29:02.853Z"
+  "ticket": 294,
+  "branch": "joan/t294-paper-v8-compact-plain-student",
+  "text": "claimed #294",
+  "at": "2026-12-12T21:02:18.103Z"
  }
 }
