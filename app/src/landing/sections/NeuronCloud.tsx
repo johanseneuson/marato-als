@@ -51,100 +51,75 @@ function buildNeuron(): Cloud {
     return SOMA_R * (1 + 0.55 * pull) * (1 + 0.05 * Math.sin(dir.x * 9 + dir.y * 7));
   };
   const randDir = () => { const u = r() * 2 - 1, th = r() * Math.PI * 2, q = Math.sqrt(1 - u * u); return new THREE.Vector3(q * Math.cos(th), u, q * Math.sin(th)); };
-  for (let i = 0; i < 3000; i++) {
-    const dir = randDir(), rad = somaRadius(dir) * (1 + gauss() * 0.012);
-    push(soma.x + dir.x * rad * 1.08, soma.y + dir.y * rad, soma.z + dir.z * rad * 0.9, 0, 0.95, 0.9, 0.3);
+  for (let i = 0; i < 420; i++) {
+    const dir = randDir(), rad = somaRadius(dir) * (1 + gauss() * 0.008);
+    push(soma.x + dir.x * rad * 1.06, soma.y + dir.y * rad, soma.z + dir.z * rad * 0.85, 0, 1.35, 0.88, 0.3);
   }
-  for (let i = 0; i < 500; i++) { // cytoplasm, sparse and dim
-    const dir = randDir(), rad = somaRadius(dir) * Math.cbrt(r()) * 0.92;
-    push(soma.x + dir.x * rad, soma.y + dir.y * rad, soma.z + dir.z * rad * 0.9, 0, 0.7, 0.25, 0.3);
+  const nucleus = soma.clone().add(new THREE.Vector3(0.05, 0.04, 0.1));
+  for (let i = 0; i < 90; i++) {
+    const dir = randDir(), rad = 0.18 * (1 + gauss() * 0.01);
+    push(nucleus.x + dir.x * rad, nucleus.y + dir.y * rad * 0.94, nucleus.z + dir.z * rad, 0, 1.15, 0.95, 0.45);
   }
-  const nucleus = soma.clone().add(new THREE.Vector3(0.07, 0.06, 0.12));
-  for (let i = 0; i < 950; i++) { // nuclear envelope
-    const dir = randDir(), rad = 0.205 * (1 + gauss() * 0.01);
-    push(nucleus.x + dir.x * rad, nucleus.y + dir.y * rad * 0.94, nucleus.z + dir.z * rad, 0, 0.7, 0.85, 0.45);
-  }
-  for (let i = 0; i < 260; i++) { // chromatin, faint inside the nucleus
-    const dir = randDir(), rad = 0.18 * Math.cbrt(r());
-    push(nucleus.x + dir.x * rad, nucleus.y + dir.y * rad, nucleus.z + dir.z * rad, 0, 0.6, 0.4, 0.45);
-  }
-  const nucleolus = nucleus.clone().add(new THREE.Vector3(0.05, -0.03, 0.04));
-  for (let i = 0; i < 160; i++) push(nucleolus.x + gauss() * 0.03, nucleolus.y + gauss() * 0.032, nucleolus.z + gauss() * 0.032, 0, 1.25, 1, 0.55);
 
-  // A branch is a smooth tube that tapers, forks, and (distally) carries small spines.
+  // Minimalist clean branching lines (low detail, crisp geometry).
   const branch = (start: THREE.Vector3, dir: THREE.Vector3, len: number, radius: number, along0: number, alongSpan: number, depth: number) => {
-    const steps = Math.max(10, Math.round(len * 60));
+    const steps = Math.max(6, Math.round(len * 20));
     const p = start.clone(), d = dir.clone().normalize();
     for (let i = 0; i < steps; i++) {
-      d.add(new THREE.Vector3(gauss() * 0.045, gauss() * 0.045, gauss() * 0.03)).normalize();
+      d.add(new THREE.Vector3(gauss() * 0.032, gauss() * 0.032, gauss() * 0.02)).normalize();
       p.addScaledVector(d, len / steps);
-      const k = i / steps, rad = Math.max(0.006, radius * (1 - 0.78 * k));
+      const k = i / steps, rad = Math.max(0.006, radius * (1 - 0.72 * k));
       const along = along0 + alongSpan * k;
       const [n1, n2] = frame(d);
-      const n = 2 + Math.round(rad * 46);
-      for (let j = 0; j < n; j++) {
-        const a = r() * Math.PI * 2, rr = rad * (0.92 + r() * 0.16);
-        push(p.x + (n1.x * Math.cos(a) + n2.x * Math.sin(a)) * rr, p.y + (n1.y * Math.cos(a) + n2.y * Math.sin(a)) * rr,
-          p.z + (n1.z * Math.cos(a) + n2.z * Math.sin(a)) * rr, along, 0.55 + rad * 4, 0.7);
-      }
-      if (rad < 0.03 && r() < 0.22) { // dendritic spine: a short neck and a head
-        const a = r() * Math.PI * 2, out = n1.clone().multiplyScalar(Math.cos(a)).addScaledVector(n2, Math.sin(a));
-        const l = 0.035 + r() * 0.035;
-        for (let j = 1; j <= 3; j++) push(p.x + out.x * (rad + l * j / 3), p.y + out.y * (rad + l * j / 3), p.z + out.z * (rad + l * j / 3), along, 0.5, 0.6);
-        const h = p.clone().addScaledVector(out, rad + l + 0.008);
-        for (let j = 0; j < 4; j++) push(h.x + gauss() * 0.006, h.y + gauss() * 0.006, h.z + gauss() * 0.006, along, 0.75, 0.9);
-      }
-      if (depth > 0 && i > steps * 0.3 && r() < 0.04) {
-        const nd = d.clone().add(new THREE.Vector3(gauss(), gauss(), gauss() * 0.6).multiplyScalar(0.8));
-        branch(p, nd, len * (0.4 + r() * 0.3), rad * 0.85, along, alongSpan * 0.6, depth - 1);
+      const a = r() * Math.PI * 2, rr = rad * 0.8;
+      push(p.x + (n1.x * Math.cos(a) + n2.x * Math.sin(a)) * rr, p.y + (n1.y * Math.cos(a) + n2.y * Math.sin(a)) * rr,
+        p.z + (n1.z * Math.cos(a) + n2.z * Math.sin(a)) * rr, along, 1.05 + rad * 4, 0.78);
+      if (depth > 0 && i > steps * 0.4 && r() < 0.09) {
+        const nd = d.clone().add(new THREE.Vector3(gauss(), gauss(), gauss() * 0.5).multiplyScalar(0.75));
+        branch(p, nd, len * (0.45 + r() * 0.25), rad * 0.82, along, alongSpan * 0.6, depth - 1);
       }
     }
   };
 
   kind = 1;
-  for (const dir of dendriteDirs) {
-    branch(soma.clone().addScaledVector(dir, SOMA_R * 1.2), dir, (1.25 + r() * 0.8) * (dir.y > 0.6 ? 0.78 : 1), 0.05, 0.02, 0.3, 3);
+  for (const dir of dendriteDirs.slice(0, 5)) {
+    branch(soma.clone().addScaledVector(dir, SOMA_R * 1.18), dir, (1.15 + r() * 0.55) * (dir.y > 0.6 ? 0.78 : 1), 0.038, 0.02, 0.3, 1);
   }
 
-  // Axon: from the soma's base, a long S-curve down and to the right (clear of the headline), myelin segments with node gaps.
+  // Axon: clean S-curve with myelinated segments and crisp nodes of Ranvier.
   const curve = new THREE.CatmullRomCurve3([
-    soma.clone().addScaledVector(axonDir, SOMA_R * 1.3),
+    soma.clone().addScaledVector(axonDir, SOMA_R * 1.28),
     new THREE.Vector3(1.3, -1.3, 0.2), new THREE.Vector3(0.9, -2.1, -0.2), new THREE.Vector3(1.5, -2.9, 0.1),
     new THREE.Vector3(2.4, -3.3, 0), new THREE.Vector3(3.1, -3.7, 0.2),
   ]);
   kind = 2;
-  const axonPts = 6200;
+  const axonPts = 950;
   for (let i = 0; i < axonPts; i++) {
     const t = r();
-    const seg = (t * 26) % 1; // 26 internodes
-    if (t > 0.06 && seg > 0.93) continue; // node of Ranvier: a gap
+    const seg = (t * 22) % 1;
+    if (t > 0.06 && seg > 0.9) continue;
     const c = curve.getPoint(t), tan = curve.getTangent(t);
     const nrm = new THREE.Vector3(-tan.y, tan.x, 0).normalize(), bin = new THREE.Vector3().crossVectors(tan, nrm);
-    const sheath = t > 0.06 ? 0.075 * Math.sin(Math.PI * Math.min(1, seg / 0.93)) ** 0.4 : 0.05;
-    const a = r() * Math.PI * 2, rr = sheath * (0.85 + r() * 0.3);
+    const sheath = t > 0.06 ? 0.048 * Math.sin(Math.PI * Math.min(1, seg / 0.9)) ** 0.4 : 0.036;
+    const a = r() * Math.PI * 2, rr = sheath * (0.9 + r() * 0.2);
     push(c.x + nrm.x * Math.cos(a) * rr + bin.x * Math.sin(a) * rr, c.y + nrm.y * Math.cos(a) * rr + bin.y * Math.sin(a) * rr,
-      c.z + bin.z * Math.sin(a) * rr, 0.3 + 0.55 * t, 0.85, 0.85);
+      c.z + bin.z * Math.sin(a) * rr, 0.3 + 0.55 * t, 1.25, 0.88);
   }
 
-  // Terminal arbor: short branches, each ending in a bouton cluster (where the nerve meets the muscle).
+  // Terminal arbor: 4 clean branches ending in crisp bouton nodes.
   const end = curve.getPoint(1), endDir = curve.getTangent(1);
   kind = 3;
-  for (let b = 0; b < 11; b++) {
-    const dir = endDir.clone().add(new THREE.Vector3(gauss() * 0.9, gauss() * 0.9, gauss() * 0.7)).normalize();
-    const p = end.clone(), steps = 26 + Math.round(r() * 20);
+  for (let b = 0; b < 4; b++) {
+    const dir = endDir.clone().add(new THREE.Vector3(gauss() * 0.8, gauss() * 0.8, gauss() * 0.5)).normalize();
+    const p = end.clone(), steps = 14 + Math.round(r() * 10);
     for (let i = 0; i < steps; i++) {
-      dir.add(new THREE.Vector3(gauss() * 0.12, gauss() * 0.12, gauss() * 0.1)).normalize();
-      p.addScaledVector(dir, 0.028);
+      dir.add(new THREE.Vector3(gauss() * 0.08, gauss() * 0.08, gauss() * 0.06)).normalize();
+      p.addScaledVector(dir, 0.04);
       kind = 3;
-      for (let j = 0; j < 4; j++) push(p.x + gauss() * 0.012, p.y + gauss() * 0.012, p.z + gauss() * 0.012, 0.86 + 0.1 * (i / steps), 0.7, 0.8);
+      push(p.x, p.y, p.z, 0.86 + 0.1 * (i / steps), 1.1, 0.82);
     }
     kind = 4;
-    for (let j = 0; j < 150; j++) push(p.x + gauss() * 0.06, p.y + gauss() * 0.05, p.z + gauss() * 0.06, 1, 1.0, 1);
-  }
-
-  // Dust: faint out-of-focus points for depth. Never dims (along -1 marks them).
-  for (let i = 0; i < 2200; i++) {
-    P.push((r() - 0.5) * 16, (r() - 0.5) * 10, -2 - r() * 6); L.push(1); A.push(-1); S.push(0.6 + r() * 1.4); T.push(0); K.push(-1);
+    for (let j = 0; j < 18; j++) push(p.x + gauss() * 0.04, p.y + gauss() * 0.035, p.z + gauss() * 0.04, 1, 1.45, 1);
   }
 
   return { pos: new Float32Array(P), life: new Float32Array(L), along: new Float32Array(A), size: new Float32Array(S), tone: new Float32Array(T), kind: new Float32Array(K), count: P.length / 3 };
@@ -206,12 +181,14 @@ const frag = /* glsl */ `
   varying float vAlpha; varying float vTone; varying float vSig;
   void main() {
     float d = length(gl_PointCoord - 0.5);
-    float disc = smoothstep(0.5, 0.15, d);
-    // Ink on paper: faint graphite for thin structures, near-black where the tone is high; the impulse is ink.
-    vec3 lead = vec3(0.56, 0.56, 0.55);
-    vec3 ink = vec3(0.16, 0.16, 0.16);
-    vec3 col = mix(mix(lead, ink, clamp(vTone, 0.0, 1.0)), vec3(0.03), vSig);
-    gl_FragColor = vec4(col, disc * min(1.0, vAlpha * 0.5));
+    float disc = smoothstep(0.5, 0.18, d);
+    // Clean drafting-sheet palette: light slate/ink base with #d92d20 crimson firing impulse.
+    vec3 lead = vec3(0.66, 0.68, 0.71);
+    vec3 ink = vec3(0.18, 0.19, 0.21);
+    vec3 pulseRed = vec3(0.851, 0.176, 0.125);
+    vec3 base = mix(lead, ink, clamp(vTone, 0.0, 1.0));
+    vec3 col = mix(base, pulseRed, clamp(vSig * 1.25, 0.0, 1.0));
+    gl_FragColor = vec4(col, disc * min(1.0, vAlpha * 0.58 + vSig * 0.42));
   }
 `;
 
