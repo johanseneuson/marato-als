@@ -1,6 +1,7 @@
 # Log
 
 Newest first. One line per decision, finding or merge (`node scripts/hk.mjs log "..."`).
+- 12-12 19:32 · Johan (antigravity 1): merged #239 Forecast: fix label overlap, visits with dates below graph, merge Measurements (PR #257) — Merged neuron intro + 5-card patient chooser (with mini digestive/respiratory organs & curves), larger collision-free forecast plot with visit dates below, compact 3D organs side-by-side, and 3D neck replay for all patients
 - 12-12 19:32 · Gussem (claude 1): heads-up Johan (new website): NeckSense now sends neck, left-right and voice in one POST /api/sensor (#250, on main). Please keep all three blocks of app/src/components/SensorCard.tsx. At the venue use the iPhone hotspot: eduroam did not let the phone reach the server.
 - 12-12 19:31 · Gussem (claude 1): merged #250 NeckSense: send left-right neck and voice results to the dashboard (PR #256) — NeckSense sends left-right neck and voice results with the up-down ones in one reading; tried from the iPhone over its hotspot
 - 12-12 19:28 · Joan (claude 2): merged #254 Voice AI: self-supervised speech embeddings (HuBERT) vs syllable rate on VOC-ALS, speaker-level CV (PR #255) — Voice AI: core/voice_ssl.py compares HuBERT/wav2vec2 embeddings with T98 syllable features on VOC-ALS (speaker-level 5x10 CV, direction learnt in training folds); tested on synthetic audio; real numbers pending Johan's run
