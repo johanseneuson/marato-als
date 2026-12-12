@@ -12,9 +12,11 @@ VISITS = json.loads((FIXTURES / "patient_example.json").read_text())["visits"]
 
 
 @pytest.fixture(autouse=True)
-def no_key(monkeypatch):
+def no_key(monkeypatch, tmp_path):
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     monkeypatch.setattr(summaries, "load_env", lambda: None)
+    monkeypatch.setattr(summaries, "CACHE_DIR", tmp_path / "cache")
     summaries._cache.clear()
 
 
@@ -95,3 +97,57 @@ def test_api():
     assert s["source"] == "template" and s["summary_family"]
     assert c.post("/api/summary", json={"forecast": {}, "lang": "es"}).status_code == 422
     assert c.post("/api/summary", json={"forecast": FORECAST, "lang": "de"}).status_code == 422
+
+
+GOOD = json.dumps({"clinician": "Nutritional threshold: median 2 months; breathing first 18%. Research prototype.",
+                   "family": "Eating may get harder in the next few months."})
+
+
+def fake_gemini(monkeypatch, text=GOOD, exc=None):
+    import httpx
+
+    calls = []
+
+    def post(url, json=None, timeout=None, headers=None):
+        calls.append({"url": url, "json": json, "timeout": timeout, "headers": headers})
+        if exc:
+            raise exc
+        return httpx.Response(200, json={"candidates": [{"content": {"parts": [{"text": text}]}}]},
+                              request=httpx.Request("POST", url))
+
+    monkeypatch.setattr(httpx, "post", post)
+    return calls
+
+
+def test_gemini_first_cached_on_disk_and_only_facts_sent(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "g-test")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "a-test")  # Gemini wins when both are set
+    calls = fake_gemini(monkeypatch)
+    out = summaries.summarize(FORECAST, "ca")
+    assert out["source"] == "gemini" and out["lang"] == "ca"
+    c = calls[0]
+    assert summaries.GEMINI_DEFAULT_MODEL in c["url"] and c["headers"]["x-goog-api-key"] == "g-test"
+    assert c["timeout"] <= summaries.TIMEOUT_S <= 10
+    sent = json.dumps(c["json"], ensure_ascii=False)
+    assert "Catalan" in sent and "visits" not in sent and "patient_id" not in sent
+    assert all(f in sent for f in summaries.facts(FORECAST, "ca"))
+    summaries._cache.clear()  # new process: the disk cache still answers
+    assert summaries.summarize(FORECAST, "ca")["source"] == "gemini" and len(calls) == 1
+    monkeypatch.setenv("GEMINI_MODEL", "gemini-other")
+    summaries.summarize(FORECAST, "ca")
+    assert "gemini-other" in calls[1]["url"]
+
+
+def test_gemini_failures_fall_back(monkeypatch):
+    import httpx
+
+    monkeypatch.setenv("GEMINI_API_KEY", "g-test")
+    fake_gemini(monkeypatch, exc=httpx.ReadTimeout("slow"))
+    assert summaries.summarize(FORECAST, "en")["source"] == "template"
+    fake_gemini(monkeypatch, text=json.dumps({"clinician": "PEG in 3 weeks.", "family": "Soon."}))
+    assert summaries.summarize(FORECAST, "en")["source"] == "template"  # ungrounded number
+    fake_gemini(monkeypatch, text=json.dumps({"clinician": "Median 2 months.", "family": "In 2 months."}))
+    assert summaries.summarize(FORECAST, "en")["source"] == "template"  # numbers in the family note
+    fake_gemini(monkeypatch, text="not json")
+    assert summaries.summarize(FORECAST, "en")["source"] == "template"
+    assert summaries.summarize(FORECAST, "en", use_claude=False)["source"] == "template"
