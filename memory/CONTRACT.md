@@ -48,6 +48,8 @@ These are proxies (PRO-ACT has no direct dates). Cite the source of each thresho
 `curve` = probability of still being event-free at day t from `as_of_day`.
 `GET /api/patients` → `[{patient_id, synthetic, n_visits, onset}]` · `GET /api/patients/{id}` → `{ visits: [Visit] }`
 `POST /api/sensor` body: sensor dict → `{ ok: true }` (attaches to the current demo patient's latest visit).
+`GET /api/sensor` → `{ seq, patient_id, visit_day, sensor, received_at }`: the latest reading; `seq` goes up by one
+with every POST (0 = none yet). The dashboard polls it every 3 s while listening for a live neck test.
 
 ## Mocks
 `fixtures/forecast_example.json` and `fixtures/patient_example.json` follow this contract exactly; the app uses them

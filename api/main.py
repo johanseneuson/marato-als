@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 import json
+from datetime import datetime, timezone
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Query
@@ -74,6 +75,7 @@ def load_patients() -> dict[str, list[dict]]:
 def create_app(model=None, patients: dict[str, list[dict]] | None = None) -> FastAPI:
     patients = load_patients() if patients is None else patients
     current = {"patient_id": next(iter(patients), None)}  # the patient on screen, for sensor readings
+    latest = {"seq": 0, "patient_id": None, "received_at": None}  # last NeckSense reading, for the live dashboard
     app = FastAPI(title="ALS Compass API (research prototype)")
     app.add_middleware(CORSMiddleware, allow_methods=["*"], allow_headers=["*"],
                        allow_origin_regex=r"http://(localhost|127\.0\.0\.1)(:\d+)?")
@@ -136,7 +138,17 @@ def create_app(model=None, patients: dict[str, list[dict]] | None = None) -> Fas
     def sensor(body: SensorIn) -> dict:
         pid = current["patient_id"]
         visits_of(pid)[-1]["sensor"] = body.model_dump()
+        latest.update(seq=latest["seq"] + 1, patient_id=pid,
+                      received_at=datetime.now(timezone.utc).isoformat(timespec="seconds"))
         return {"ok": True}
+
+    @app.get("/api/sensor")
+    def sensor_latest() -> dict:
+        """What the dashboard polls during a live neck test: seq goes up by one with every POST /api/sensor."""
+        pid = current["patient_id"] if latest["patient_id"] is None else latest["patient_id"]
+        last = visits_of(pid)[-1] if pid is not None else {}
+        return {"seq": latest["seq"], "patient_id": pid, "visit_day": last.get("visit_day"),
+                "sensor": last.get("sensor"), "received_at": latest["received_at"]}
 
     return app
 

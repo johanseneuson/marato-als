@@ -31,6 +31,17 @@ def test_patients_and_sensor():
     assert c.post("/api/sensor", json={"name": "x"}).status_code == 422
 
 
+def test_sensor_poll_sees_new_readings():
+    c = client()
+    first = c.get("/api/sensor").json()
+    assert first["seq"] == 0 and first["patient_id"] == "S0001" and first["received_at"] is None
+    reading = {"neck_peak_vel_dps": 120.0, "neck_smoothness": -6.0, "neck_offplane_ratio": 0.2, "hold_s": 25.0}
+    c.post("/api/sensor", json=reading)
+    after = c.get("/api/sensor").json()
+    assert after["seq"] == 1 and after["sensor"] == reading and after["visit_day"] == VISITS[-1]["visit_day"]
+    assert after["received_at"] is not None
+
+
 def test_mock_forecast():
     out = client().post("/api/forecast", json={"visits": VISITS[:2]}).json()
     assert (out["model"], out["as_of_day"], out["synthetic_data"]) == ("mock", 90, True)
