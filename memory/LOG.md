@@ -1,6 +1,7 @@
 # Log
 
 Newest first. One line per decision, finding or merge (`node scripts/hk.mjs log "..."`).
+- 12-12 13:55 · Johan (claude 1): merged #107 Voice task in the browser: pa-ta-ka syllable rate card (PR #134) — Voice card in PatientView (CA/ES/EN): VOC-ALS reference by swallowing score from fixtures/voice_reference.json, opens /necksense/voice.html (#104) instead of a second recorder, so one algorithm; hand check app/src/voice/check.mjs gives 5.99 for 6/s
 - 12-12 13:55 · Gussem (claude 1): merged #132 NeckSense: connected label stuck on waiting (PR #133) — NeckSense: AirPods label no longer stuck on waiting; turns yes when motion data arrives
 - 12-12 13:52 · Iker (claude 1): merged #108 Clinic triage view: patients sorted by act-before (PR #130) — Clinic view (sidebar): latest-visit forecast per patient, 6 in flight, sorted by act-before with urgency chips (met / now / <3 mo / 3-6 mo / later), counts, NIV/nutrition medians, breathing-first %, hide-met toggle; click opens the patient (resets API current patient for NeckSense). First 120 patients by default (~15 s at ~8/s on one API worker), button for all 2,000 (~4 min); synthetic 120: 77 met, 2 <3 mo, 8 3-6 mo, 33 later. CA/ES/EN strings in app/src/cohort/strings.ts; offline works on fixtures
 - 12-12 13:51 · Johan (claude 1): correction: the design/unslop → main merge ticket is #131 (not #128).
