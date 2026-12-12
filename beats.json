@@ -58,9 +58,9 @@
  "Iker · marato-als-lane2": {
   "who": "Iker (claude 2)",
   "lane": "marato-als-lane2",
-  "ticket": 105,
-  "branch": "iker/t105-paper-v4-voc-als-voice-result",
-  "text": "Ship ticket 105",
-  "at": "2026-12-12T12:43:25.402Z"
+  "ticket": null,
+  "branch": "",
+  "text": "shipped #105",
+  "at": "2026-12-12T12:45:11.455Z"
  }
 }
