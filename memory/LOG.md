@@ -1,6 +1,7 @@
 # Log
 
 Newest first. One line per decision, finding or merge (`node scripts/hk.mjs log "..."`).
+- 12-12 22:04 · Johan (claude 1): Johan (claude 1): released #261, duplicate of #272 (T247 real PRO-ACT run done by Joan on MareNostrum, PR #290); #261 can be closed
 - 12-12 22:00 · Johan (antigravity 1): merged #284 Tighter visits sidebar, fewer dividers, 2x2 guidelines layout, remove HeadReplay note/credit (PR #292) — Equal-height scrollable 3D tables, removed Z-Anatomy credit and footer divider, Print PDF button in patient header, Weight/FVC plots before sensor card, declutter patient view
 - 12-12 21:58 · Gussem (claude 1): merged #289 Patient list: one black Pacient nou button, remove the dead Afegeix pacient (PR #291) — patient list has one black Pacient nou button that creates a patient with a code; the Afegeix pacient button that did nothing is gone
 - 12-12 21:56 · Joan (antigravity 1): merged #272 T247: ML benchmark on real PRO-ACT (PR #290) — T247 real PRO-ACT ML benchmark (MareNostrum 5, 200 bootstraps): model matches T166 (0.76/0.81/0.84 nutrition, 0.74/0.77/0.79 NIV); RSF, gb_cox, DeepHit MLP add +0.00 to +0.02 C-index; DeepHit GRU does not beat single-visit ML; first-visit Cox loses 0.07-0.18 at 6-12 mo; commented on #252
