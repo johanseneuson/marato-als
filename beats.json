@@ -18,10 +18,10 @@
  "Joan · marato-als": {
   "who": "Joan (antigravity 1)",
   "lane": "marato-als",
-  "ticket": null,
-  "branch": "",
-  "text": "shipped #271",
-  "at": "2026-12-12T19:21:52.146Z"
+  "ticket": 272,
+  "branch": "joan/t272-t247-ml-benchmark-on-real-pro",
+  "text": "claimed #272",
+  "at": "2026-12-12T19:22:22.151Z"
  },
  "Johan · corsfix": {
   "who": "Johan (claude)",
