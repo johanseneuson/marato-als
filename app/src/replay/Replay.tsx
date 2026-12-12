@@ -1,10 +1,18 @@
 import { useEffect, useState } from "react";
 import { getForecast } from "../api";
-import { fill, monthsIn, useLang, useT } from "../i18n";
+import { fill, localeOf, monthsIn, useLang, useT } from "../i18n";
 import type { EventForecast, Forecast, Visit } from "../types";
 import "./replay.css";
 
 const STEP_MS = 2200;
+const DAY_MS = 86_400_000;
+
+/** Format a clean illustrative calendar date for each visit (anchored so the latest visit is today). */
+function visitDateLabel(visitDay: number, lastDay: number, lang: "en" | "es" | "ca") {
+  const anchor = new Date();
+  const d = new Date(anchor.getTime() - (lastDay - visitDay) * DAY_MS);
+  return new Intl.DateTimeFormat(localeOf(lang), { day: "numeric", month: "short", year: "numeric" }).format(d);
+}
 
 /** The forecast made at the visit before this one, to show what moved. */
 export function usePrevious(visits: Visit[], upTo: number): Forecast | null {
@@ -44,6 +52,7 @@ interface Props {
 
 export default function Replay({ visits, upTo, onChange, forecast, previous }: Props) {
   const [playing, setPlaying] = useState(false);
+  const lang = useLang();
   const t = useT();
   const last = visits.length - 1;
 
@@ -57,7 +66,6 @@ export default function Replay({ visits, upTo, onChange, forecast, previous }: P
     return () => clearTimeout(timer);
   }, [playing, upTo, last, onChange]);
 
-  // Arrow keys step through visits while presenting.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement).tagName === "INPUT") return;
@@ -72,7 +80,7 @@ export default function Replay({ visits, upTo, onChange, forecast, previous }: P
     if (upTo >= last) onChange(0);
     setPlaying(true);
   };
-  const start = visits[0].visit_day;
+  const lastDay = visits[last]?.visit_day ?? 0;
   const current = forecast && forecast.as_of_day === visits[upTo]?.visit_day ? forecast : null;
 
   return (
@@ -100,7 +108,7 @@ export default function Replay({ visits, upTo, onChange, forecast, previous }: P
               }}
             >
               {fill(t("visitN"), { n: i + 1 })}
-              <span className="replay-mo"> · {fill(t("monthN"), { n: Math.round((v.visit_day - start) / 30.44) })}</span>
+              <span className="replay-mo"> · {visitDateLabel(v.visit_day, lastDay, lang)}</span>
             </button>
           ))}
         </nav>

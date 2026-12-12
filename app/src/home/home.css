@@ -1,0 +1,495 @@
+/* Opening animation, patients page and the patient header. Same tokens as the dashboard (styles.css). */
+
+/* ── Opening animation: the firing neuron fills the screen, the name sits on the left ── */
+.splash {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.splash .lp-cloud {
+  position: absolute !important;
+  inset: 0;
+  z-index: 0;
+  /* Leaving, this canvas shrinks into the brand mark of the top bar (.topbar .brand-mark in styles.css). */
+  view-transition-name: neuron;
+}
+
+.splash-top {
+  position: absolute;
+  top: 16px;
+  right: 24px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.splash-skip {
+  min-height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--r);
+  background: var(--canvas);
+  color: var(--ink-2);
+  font: inherit;
+  font-size: var(--fs-s);
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 160ms ease, transform 120ms var(--ease);
+}
+
+.splash-skip:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .splash-skip:hover {
+    color: var(--ink);
+  }
+}
+
+.splash-copy {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: max(24px, calc((100vw - var(--wrap)) / 2 + 24px));
+  width: min(560px, calc(100vw - 48px));
+  transform: translateY(-50%);
+}
+
+.splash-word {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0 0 24px;
+  font-family: var(--head);
+  font-size: 72px;
+  font-weight: 700;
+  font-stretch: 80%;
+  letter-spacing: -0.02em;
+  line-height: 0.95;
+}
+
+.splash-mark {
+  width: 56px;
+  height: 56px;
+  flex: none;
+}
+
+.splash-q {
+  margin: 0 0 8px;
+  font-size: var(--fs-l);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.splash-q {
+  max-width: 26ch;
+}
+
+.splash-line {
+  margin: 0 0 24px;
+  color: var(--ink-2);
+  max-width: 40ch;
+}
+
+.splash-go {
+  min-height: 40px;
+  padding: 0 18px;
+}
+
+/* One entrance on load: the lines rise into place, one after the other. */
+.splash-copy > * {
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 500ms var(--ease), transform 500ms var(--ease);
+}
+
+.splash.in .splash-copy > * {
+  opacity: 1;
+  transform: none;
+}
+
+.splash.in .splash-copy > :nth-child(2) { transition-delay: 120ms; }
+.splash.in .splash-copy > :nth-child(3) { transition-delay: 200ms; }
+.splash.in .splash-copy > :nth-child(4) { transition-delay: 280ms; }
+
+@media (max-width: 820px), (max-aspect-ratio: 1/1) {
+  .splash-copy {
+    top: auto;
+    bottom: 32px;
+    left: 20px;
+    width: calc(100vw - 40px);
+    transform: none;
+  }
+  .splash-word {
+    font-size: 48px;
+    margin-bottom: 16px;
+  }
+  .splash-mark {
+    width: 40px;
+    height: 40px;
+  }
+  .splash-top {
+    right: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .splash-copy > * {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* ── Patients page ── */
+.home-head h1 {
+  margin: 8px 0 8px;
+  font-size: var(--fs-xl);
+  font-stretch: 85%;
+  line-height: 1.05;
+}
+
+.home-lede {
+  max-width: 62ch;
+  margin: 0 0 20px;
+  color: var(--ink-2);
+}
+
+.home-find {
+  width: min(420px, 100%);
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r);
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+}
+
+.home-find:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}
+
+.home-sec {
+  margin-top: 40px;
+}
+
+.home-sec > h2,
+.home-sec-head h2 {
+  margin: 0 0 12px;
+}
+
+.home-sec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.home-sec-head h2 {
+  margin: 0;
+}
+
+.seg-n {
+  margin-left: 4px;
+  color: var(--ink-2);
+  font-weight: 400;
+}
+
+.home-wait {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 120px;
+  margin: 0;
+  color: var(--ink-2);
+  font-size: var(--fs-s);
+}
+
+.home-wait .loading-line {
+  margin: 0;
+  width: 120px;
+}
+
+/* Cards: a white thumbnail inside a grey tile, the name, why it was picked, three numbers. */
+.recent-row,
+.profile-grid,
+.all-grid {
+  display: grid;
+  gap: var(--gap);
+}
+
+.recent-row {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.profile-grid {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.all-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.recent,
+.pc,
+.row-card {
+  color: var(--ink);
+  text-decoration: none;
+  background: var(--canvas);
+  border-radius: var(--r);
+  transition: transform 200ms var(--ease), background-color 200ms ease;
+}
+
+.recent:active,
+.pc:active,
+.row-card:active {
+  transform: scale(0.99);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .recent:hover,
+  .pc:hover,
+  .row-card:hover {
+    transform: translateY(-2px);
+    background: var(--canvas-2);
+  }
+}
+
+.recent {
+  display: grid;
+  gap: 2px;
+  padding: 12px 14px;
+}
+
+.recent strong {
+  font-size: var(--fs-m);
+}
+
+.recent span,
+.row-card span {
+  font-size: var(--fs-s);
+  color: var(--ink-2);
+}
+
+.pc {
+  display: flex;
+  flex-direction: column;
+}
+
+.pc-thumb {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 56px;
+  height: 66px;
+  margin: 5px 5px 0;
+  border-radius: 3px;
+  background: var(--bg);
+  overflow: hidden;
+}
+
+.pc-curve {
+  min-width: 0;
+  height: 100%;
+}
+
+.pc-curve svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.pc-curve path {
+  fill: none;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.pc-organs {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-left: 1px solid var(--line);
+  padding: 3px;
+  background: var(--bg);
+}
+
+.pc-organs-svg {
+  display: block;
+  width: 48px;
+  height: 58px;
+}
+
+.pc-sys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin-top: 5px;
+  font-size: 11px;
+  color: var(--ink-2);
+}
+
+.pc-sys span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.pc-sys strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.pc-sys-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1px solid rgba(22, 22, 22, 0.2);
+  flex: none;
+}
+
+.pc-axis {
+  stroke: var(--line-strong);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.pc-body {
+  padding: 8px 10px 0;
+}
+
+.pc-body h3 {
+  margin: 0 0 1px;
+  font-size: 12.5px;
+  line-height: 1.25;
+}
+
+.pc-sub,
+.pc-why {
+  margin: 0;
+  font-size: 11px;
+  color: var(--ink-2);
+}
+
+.pc-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin: auto 0 0;
+  padding: 8px 10px 10px;
+}
+
+.pc-stats dt {
+  font-size: 10.5px;
+  color: var(--ink-2);
+}
+
+.pc-stats dd {
+  margin: 1px 0 0;
+  font-family: var(--head);
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.pc-stats small {
+  font-family: var(--sans);
+  font-size: var(--fs-s);
+  font-weight: 400;
+  color: var(--ink-2);
+}
+
+.row-card {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+}
+
+.row-card strong {
+  font-size: var(--fs-m);
+  font-weight: 600;
+}
+
+.home-more {
+  margin-top: 16px;
+}
+
+/* ── One patient: crumb, name, and the two views ── */
+.pp-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 8px 0 24px;
+}
+
+.pp-crumb {
+  display: flex;
+  gap: 6px;
+  font-size: var(--fs-s);
+  color: var(--ink-2);
+}
+
+.pp-crumb a {
+  color: var(--ink-2);
+  text-decoration: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pp-crumb a:hover {
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+.pp-head h1 {
+  margin: 6px 0 4px;
+  font-size: var(--fs-xl);
+  font-stretch: 85%;
+  line-height: 1.05;
+}
+
+.pp-sub {
+  margin: 0;
+  color: var(--ink-2);
+}
+
+.pp-tabs a {
+  padding: 6px 14px;
+  font-size: var(--fs-m);
+}
+
+@media (max-width: 900px) {
+  .profile-grid,
+  .recent-row,
+  .all-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .profile-grid {
+    grid-template-columns: 1fr;
+  }
+  .pp-tabs {
+    width: 100%;
+  }
+  .pp-tabs a {
+    flex: 1;
+    text-align: center;
+  }
+}

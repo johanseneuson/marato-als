@@ -1,115 +1,157 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { flushSync } from "react-dom";
 import { getPatients } from "./api";
 import CohortView from "./cohort/CohortView";
 import { useCohortT } from "./cohort/strings";
 import HeaderLang from "./components/HeaderLang";
 import ModelCard from "./components/ModelCard";
-import PatientView, { type PatientTab } from "./components/PatientView";
-import { useT } from "./i18n";
+import PatientView from "./components/PatientView";
+import "./home/home.css";
+import PatientsHome, { profileOf, rememberPatient } from "./home/PatientsHome";
+import Splash from "./home/Splash";
+import { useHomeT } from "./home/strings";
+import { fill, useT } from "./i18n";
 import type { PatientRow } from "./types";
 
-type TopTab = PatientTab | "cohort" | "model";
+// Hash routes:
+//   ""                 firing-neuron intro (Splash), transitions into #pacients
+//   #pacients          patients chooser (6 demo profiles + full cohort search)
+//   #p/S0001           unified clinician view: evolution graph + live 3D digestive/respiratory organs + thresholds
+//   #consulta, #model  clinic triage and real PRO-ACT model validation
+type Route =
+  | { view: "splash" }
+  | { view: "home" }
+  | { view: "cohort" }
+  | { view: "model" }
+  | { view: "patient"; id: string };
+
+function parse(hash: string): Route {
+  const h = decodeURIComponent(hash.replace(/^#/, ""));
+  if (!h) return { view: "splash" };
+  if (h === "consulta") return { view: "cohort" };
+  if (h === "model") return { view: "model" };
+  const m = h.match(/^p\/([^/]+)/);
+  if (m) return { view: "patient", id: m[1] };
+  return { view: "home" };
+}
+
+function useRoute() {
+  const [route, setRoute] = useState<Route>(() => parse(window.location.hash));
+  useEffect(() => {
+    const onHash = () => {
+      const next = parse(window.location.hash);
+      const go = () => {
+        flushSync(() => setRoute(next));
+        window.scrollTo(0, 0);
+      };
+      const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
+      const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (route.view === "splash" && doc.startViewTransition && !calm) doc.startViewTransition(go);
+      else go();
+    };
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, [route.view]);
+  return route;
+}
 
 export default function App() {
+  const route = useRoute();
+  const leaveSplash = useCallback(() => window.location.replace("#pacients"), []);
+  if (route.view === "splash") return <Splash onDone={leaveSplash} />;
+  return <Shell route={route} />;
+}
+
+function Shell({ route }: { route: Exclude<Route, { view: "splash" }> }) {
   const [patients, setPatients] = useState<PatientRow[]>([]);
-  const [selected, setSelected] = useState<string | null>(null);
-  const [query, setQuery] = useState("");
   const [offline, setOffline] = useState(false);
-  const [tab, setTab] = useState<TopTab>("forecast");
-  const menuRef = useRef<HTMLDetailsElement>(null);
   const t = useT();
   const tc = useCohortT();
+  const h = useHomeT();
   const onOffline = useCallback((value: boolean) => setOffline(value), []);
 
   useEffect(() => {
     getPatients().then(({ data, offline }) => {
       setPatients(data);
       setOffline(offline);
-      setSelected(data[0]?.patient_id ?? null);
     });
   }, []);
 
-  const matches = patients.filter((p) => p.patient_id.toLowerCase().includes(query.trim().toLowerCase()));
-
-  const pickPatient = (id: string) => {
-    setSelected(id);
-    if (tab === "cohort" || tab === "model") setTab("forecast");
-    if (menuRef.current) menuRef.current.open = false;
-  };
+  const inPatients = route.view === "home" || route.view === "patient";
 
   return (
     <div className="app-shell">
       <header className="topbar">
         <div className="topbar-single">
           <nav className="topbar-tabs" aria-label="Workspace views">
-            <button type="button" className={tab === "forecast" ? "on" : ""} onClick={() => setTab("forecast")}>
-              Forecast
-            </button>
-            <button type="button" className={tab === "measurements" ? "on" : ""} onClick={() => setTab("measurements")}>
-              Measurements
-            </button>
-            <button type="button" className={tab === "sensors" ? "on" : ""} onClick={() => setTab("sensors")}>
-              Sensors &amp; 3D
-            </button>
-            <button type="button" className={tab === "cohort" ? "on" : ""} onClick={() => setTab("cohort")}>
-              {tc("nav")} <span className="tab-count">{patients.length}</span>
-            </button>
-            <button type="button" className={tab === "model" ? "on" : ""} onClick={() => setTab("model")}>
+            <a href="#pacients" className={inPatients ? "on" : ""} aria-current={inPatients ? "page" : undefined}>
+              {h("patients")}
+            </a>
+            <a href="#consulta" className={route.view === "cohort" ? "on" : ""} aria-current={route.view === "cohort" ? "page" : undefined}>
+              {tc("nav")} <span className="tab-count">{patients.length || ""}</span>
+            </a>
+            <a href="#model" className={route.view === "model" ? "on" : ""} aria-current={route.view === "model" ? "page" : undefined}>
               {t("modelValidation")}
-            </button>
+            </a>
           </nav>
 
           <div className="topbar-right">
-            <details className="pmenu" ref={menuRef}>
-              <summary aria-label={t("patients")}>
-                <span>{selected ?? "—"}</span>
-                <span className="pmenu-caret">▾</span>
-              </summary>
-              <div className="pmenu-list pmenu-right">
-                <div className="pmenu-search">
-                  <input
-                    type="search"
-                    placeholder={t("findPatient")}
-                    aria-label={t("findPatient")}
-                    value={query}
-                    onChange={(e) => setQuery(e.target.value)}
-                  />
-                </div>
-                <ul className="pmenu-items">
-                  {matches.slice(0, 60).map((p) => (
-                    <li key={p.patient_id}>
-                      <button
-                        type="button"
-                        className={p.patient_id === selected ? "on" : ""}
-                        onClick={() => pickPatient(p.patient_id)}
-                      >
-                        <span>{p.patient_id}</span>
-                        <small>
-                          {p.onset} · {p.n_visits} {t("visits")}
-                        </small>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </details>
-            {offline && <span className="offline-pill">Offline</span>}
+            {offline && (
+              <span className="offline-pill" title={t("offline")}>
+                Offline
+              </span>
+            )}
             <HeaderLang />
           </div>
         </div>
       </header>
 
       <main className="workspace">
-        {tab === "cohort" ? (
-          <CohortView patients={patients} onOpen={pickPatient} />
-        ) : tab === "model" ? (
+        {route.view === "home" ? (
+          <PatientsHome patients={patients} />
+        ) : route.view === "cohort" ? (
+          <CohortView
+            patients={patients}
+            onOpen={(id) => {
+              window.location.hash = `p/${id}`;
+            }}
+          />
+        ) : route.view === "model" ? (
           <ModelCard />
-        ) : selected ? (
-          <PatientView key={selected} id={selected} tab={tab} onOffline={onOffline} />
         ) : (
-          <p className="muted">{t("loading")}</p>
+          <PatientPage
+            key={route.id}
+            id={route.id}
+            row={patients.find((p) => p.patient_id === route.id)}
+            onOffline={onOffline}
+          />
         )}
       </main>
     </div>
+  );
+}
+
+function PatientPage({ id, row, onOffline }: { id: string; row?: PatientRow; onOffline: (v: boolean) => void }) {
+  const h = useHomeT();
+  useEffect(() => rememberPatient(id), [id]);
+  const profile = profileOf(id);
+  const onset = row?.onset === "bulbar" ? h("onset_bulbar") : row?.onset === "spinal" ? h("onset_spinal") : null;
+  return (
+    <>
+      <div className="pp-head">
+        <div>
+          <nav className="pp-crumb" aria-label="breadcrumb">
+            <a href="#pacients">{h("patients")}</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">{id}</span>
+          </nav>
+          <h1>{profile ? h(profile) : id}</h1>
+          <p className="pp-sub">
+            {[profile ? id : null, onset, row ? fill(h("visitsN"), { n: row.n_visits }) : null].filter(Boolean).join(" · ")}
+          </p>
+        </div>
+      </div>
+      <PatientView id={id} onOffline={onOffline} />
+    </>
   );
 }
