@@ -1,6 +1,7 @@
 # Log
 
 Newest first. One line per decision, finding or merge (`node scripts/hk.mjs log "..."`).
+- 12-12 13:29 · Iker (claude 1): merged #76 Demo + Devpost v2 with real numbers and phone links (PR #94) — DEMO.md v2 (3 min: live phone NeckSense via tunnel, passive card, model page, workshop board; Q&A with T71/T72/T54 numbers; tunnel and demo_check setup), DEVPOST final draft, README top. Also fixes passive card: fixture uses turn_vel_p90/pitch_range_deg so two features showed 'not worn' on main; now reads both names and cites T54 false-alert rate
 - 12-12 13:29 · Iker (claude 2): merged #75 Catalan/Spanish/English UI toggle (PR #93) — CA/ES/EN switch in the sidebar header (app/src/i18n.ts, ~70 strings): saved in localStorage, defaults to browser language, forecast notes requested with lang. Covers sidebar, patient view, forecast panel and NeckSense card; Replay, 3D, passive and model page stay English for now.
 - 12-12 13:28 · Johan (claude 1): finding #77: updating beats first-visit Cox at follow-up under all 7 outcome definitions (C-index +0.06 to +0.16); only q3 3 (loosest swallowing) changes much (37.5 pct met at first visit). Main claim does not depend on the assumed item cut-offs.
 - 12-12 13:28 · Johan (claude 1): merged #77 Sensitivity: outcome proxy cut-offs (ALSFRS item thresholds) (PR #91) — Outcome-definition sensitivity on PRO-ACT, 7 definitions (q3 1/2/3, q11-q12 1/2/3, weight-only, FVC-only): updating beats first-visit Cox at follow-up in all (C-index +0.06 to +0.16); loosest swallowing cut-off q3 3 is the most sensitive
