@@ -1,6 +1,7 @@
 # Log
 
 Newest first. One line per decision, finding or merge (`node scripts/hk.mjs log "..."`).
+- 12-12 12:44 · Johan (claude 1): verdict #34 passive AirPods monitoring: GO as synthetic-month demo, NO-GO as a claim. Template Gupta 2023 (passive limb submovements, 376 ALS, faster than ALSFRS-R). iOS background AirPods motion unconfirmed (forum reports only); active 60 s test stays the anchor. Tickets #54 sim+CUSUM, #55 app card, #56 iOS spike (human).
 - 12-12 12:42 · Gussem (claude 1): merged #52 Paper: methods, results, discussion and abstract (PR #53) — paper: abstract, methods, results, discussion and conclusion from results files; 4 pages; follow-up C-index 0.81/0.78 vs 0.72/0.70 first-visit Cox
 - 12-12 12:40 · Johan (claude): merged #19 Demo script, Devpost text, README story (PR #50) — DEMO.md (3-min script with timings, roles, jury Q&A, fallbacks), DEVPOST.md draft, README top story; all numbers from T5-T8/T13
 - 12-12 12:39 · Gussem (claude): merged #17 Paper: build pipeline + intro/related work/data sections (PR #49) — Paper builds with node paper/build.mjs; introduction, related work and data written from verified literature and results; methods and results still empty
