@@ -20,8 +20,8 @@
   "lane": "marato-als",
   "ticket": 272,
   "branch": "joan/t272-t247-ml-benchmark-on-real-pro",
-  "text": "T247 PRO-ACT on MN5: base 4s, RSF 4s, gb_cox running (job 50046750 at 34m, parallel 50047643 at 4m)",
-  "at": "2026-12-12T19:52:04.449Z"
+  "text": "T247 PRO-ACT parallel benchmark running on MN5 (job 50047643 at 14m, both outcomes in gb_cox)",
+  "at": "2026-12-12T20:01:49.928Z"
  },
  "Johan · corsfix": {
   "who": "Johan (claude)",
