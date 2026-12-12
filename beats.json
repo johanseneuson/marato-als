@@ -30,5 +30,13 @@
   "branch": "",
   "text": "shipped #47",
   "at": "2026-12-12T11:37:24.212Z"
+ },
+ "Iker · marato-als": {
+  "who": "Iker (claude 1)",
+  "lane": "marato-als",
+  "ticket": null,
+  "branch": "main",
+  "text": "mcp__ccd_turn__update_plan",
+  "at": "2026-12-12T11:47:51.756Z"
  }
 }
