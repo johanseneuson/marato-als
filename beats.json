@@ -58,10 +58,10 @@
  "Iker · marato-als-lane2": {
   "who": "Iker (claude 2)",
   "lane": "marato-als-lane2",
-  "ticket": null,
-  "branch": "",
-  "text": "Wait for the VOC-ALS download to finish",
-  "at": "2026-12-12T18:14:19.952Z"
+  "ticket": 217,
+  "branch": "iker/t217-devpostmd-final-sync-with-comp",
+  "text": "claimed #217",
+  "at": "2026-12-12T18:19:21.034Z"
  },
  "Johan · marato-als-lane3": {
   "who": "Johan (claude 3)",
