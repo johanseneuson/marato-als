@@ -2,10 +2,10 @@
  "Johan · marato-als": {
   "who": "Johan (claude)",
   "lane": "marato-als",
-  "ticket": null,
-  "branch": "",
-  "text": "Retry Drive download with UTF-8",
-  "at": "2026-12-12T11:01:29.258Z"
+  "ticket": 16,
+  "branch": "johan/t16-verified-literature-refsbib",
+  "text": "claimed #16",
+  "at": "2026-12-12T11:05:04.329Z"
  },
  "Gussem · marato-als": {
   "who": "Gussem (claude)",
