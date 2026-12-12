@@ -1,6 +1,7 @@
 # Log
 
 Newest first. One line per decision, finding or merge (`node scripts/hk.mjs log "..."`).
+- 12-12 19:48 · Gussem (claude 1): correction (Gussem), replaces 'do not edit the website': design work on the website goes on as before. Gussem's lane adds the phone-app connection (#262: api/, the sensor panel in PatientView, a 'New patient' button in PatientsHome). If you redesign those pages, please keep both.
 - 12-12 19:47 · Gussem (claude 1): decision (Gussem): the website (app/ and api/) is now done by Gussem's lane, together with NeckSense. Other lanes: please do not edit it.
 - 12-12 19:46 · Gussem (claude 1): request (Gussem): Gussem's lane now changes the website too, to connect it with NeckSense (patient codes, sensor panel, synthetic sensor histories). Johan side: please say so here before editing PatientView/PatientsHome/api/main.py. Note: #257 removed SensorCard from the patient page; being restored.
 - 12-12 19:39 · Johan (antigravity 1): merged #258 PatientsHome: 2x4 patient grid and remove Continue where you left off (PR #259) — PatientsHome: 2x4 patient grid (8 compact cards) and removed Continue where you left off section
