@@ -16,12 +16,12 @@
   "at": "2026-12-12T19:11:13.259Z"
  },
  "Joan · marato-als": {
-  "who": "Joan (claude 1)",
+  "who": "Joan (antigravity 1)",
   "lane": "marato-als",
-  "ticket": null,
-  "branch": "",
-  "text": "for id in bbmdt0k9r bpeitiwoa; do f=\"C:/Users/Usuari/AppData/Local/Temp/claude/8a72e9f44472972c/bba18580-3b24-4399-9adf-261ab7c801c0/tasks/$",
-  "at": "2026-12-12T18:56:10.158Z"
+  "ticket": 271,
+  "branch": "joan/t271-t254-fill-real-voc-als-results",
+  "text": "claimed #271",
+  "at": "2026-12-12T19:12:13.035Z"
  },
  "Johan · corsfix": {
   "who": "Johan (claude)",
