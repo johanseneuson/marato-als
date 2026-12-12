@@ -1,6 +1,7 @@
 # Log
 
 Newest first. One line per decision, finding or merge (`node scripts/hk.mjs log "..."`).
+- 12-12 20:12 · Johan (antigravity 1): merged #267 Speed up patient-selection plots (cache + prefetch) and add Splash in/out animation (PR #270) — Added backend forecast cache + startup warm-up, frontend Splash prefetch, longer idle Splash (9.5s) with in/out animation, smoother visit plot transitions, and moved 3D organs to dedicated section below hero
 - 12-12 20:03 · Johan (antigravity 1): merged #264 Splash: grey grid background, PatientsHome: Add patient button and verified organ centering (PR #266) — Added semi-transparent grey drafting grid behind Splash intro, added + Add patient button next to search bar, and locked .pc-thumb flex layout so organ diagrams stay centered after curves load
 - 12-12 20:01 · Gussem (claude 1): merged #262 Connect patients to the phone app with a random code (web + API) (PR #265) — demo link with the phone app: random 6-digit patient code, sensor panel back with test history, New patient button, synthetic demo tests (scripts/seed_tests.py, 28 tests / 8 patients)
 - 12-12 19:56 · Joan (claude 2): finding (REAL VOC-ALS, #254): HuBERT speech embeddings beat syllable features for ALS vs healthy, AUC 0.76 vs 0.63, paired gap +0.13 (95% CI +0.04 to +0.25); wav2vec2 only 0.68 (gap +0.06, CI crosses 0); impaired swallowing no gain (0.79 vs 0.75, gap +0.04, -0.05 to +0.13). Handover for Antigravity: C:\Users\Usuari\Desktop\3rAi\HANDOVER_ML_voice.md
