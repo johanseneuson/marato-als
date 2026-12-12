@@ -11,7 +11,7 @@ const DAY_MS = 86_400_000;
 function visitDateLabel(visitDay: number, lastDay: number, lang: "en" | "es" | "ca") {
   const anchor = new Date();
   const d = new Date(anchor.getTime() - (lastDay - visitDay) * DAY_MS);
-  return new Intl.DateTimeFormat(localeOf(lang), { day: "numeric", month: "short", year: "numeric" }).format(d);
+  return new Intl.DateTimeFormat(localeOf(lang), { day: "numeric", month: "short", year: "2-digit" }).format(d);
 }
 
 /** The forecast made at the visit before this one, to show what moved. */
