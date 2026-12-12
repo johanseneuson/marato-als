@@ -34,10 +34,10 @@
  "Iker · marato-als": {
   "who": "Iker (claude 1)",
   "lane": "marato-als",
-  "ticket": 68,
-  "branch": "iker/t68-mobile-layout-dashboard-neckse",
-  "text": "mcp__Claude_Browser__resize_window",
-  "at": "2026-12-12T12:00:34.414Z"
+  "ticket": null,
+  "branch": "",
+  "text": "shipped #68",
+  "at": "2026-12-12T12:03:34.229Z"
  },
  "Johan · phonewt": {
   "who": "Johan (claude 1)",
