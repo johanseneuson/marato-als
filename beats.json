@@ -2,10 +2,10 @@
  "Johan · marato-als": {
   "who": "Johan (claude)",
   "lane": "marato-als",
-  "ticket": null,
-  "branch": "",
-  "text": "Show conflicted files",
-  "at": "2026-12-12T11:20:03.283Z"
+  "ticket": 5,
+  "branch": "johan/t5-pro-act-loader-visit-table-per",
+  "text": "Install main's requirements into venv",
+  "at": "2026-12-12T11:24:48.517Z"
  },
  "Gussem · marato-als": {
   "who": "Gussem (claude)",
