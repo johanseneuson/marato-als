@@ -1,0 +1,35 @@
+/* Patient screen: the forecast is the one main thing; everything else is quieter (memory/DESIGN.md). */
+.forecast-hero { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: var(--s5) var(--s6) var(--s4); margin-bottom: var(--s5); }
+.forecast-title { font-size: var(--fs-14); font-weight: 500; color: var(--ink-2); margin: 0 0 var(--s3); }
+.forecast-grid { display: grid; grid-template-columns: minmax(220px, 1fr) minmax(0, 2.6fr); gap: var(--s6); align-items: start; }
+.forecast-facts { display: grid; gap: var(--s4); }
+.fact { display: flex; flex-direction: column; gap: 2px; }
+.fact-label { font-size: var(--fs-12); color: var(--ink-2); }
+.fact strong { font-size: var(--fs-28); font-weight: 600; letter-spacing: -0.01em; line-height: 1.1; }
+.fact-act strong { font-size: var(--fs-40); }
+.fact-note { font-size: var(--fs-12); color: var(--ink-2); }
+.fact-act { padding-bottom: var(--s4); border-bottom: 1px solid var(--line); }
+.first-fact { padding-top: var(--s3); border-top: 1px solid var(--line); font-size: var(--fs-12); }
+.first-fact .first-labels { display: flex; justify-content: space-between; gap: var(--s2); margin-bottom: 6px; color: var(--ink-2); }
+.first-fact strong { font-size: var(--fs-14); color: var(--ink); }
+.forecast-chart { margin: 0; }
+.forecast-chart figcaption { display: flex; justify-content: space-between; gap: var(--s2); min-height: 18px; }
+.forecast-chart svg .line-label { font-size: 12px; font-weight: 600; }
+.forecast-chart svg .act-label { font-size: 11px; }
+[title] { cursor: help; }
+.support { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s6); margin: 0 0 var(--s6);
+  padding: var(--s4) 0 0; border-top: 1px solid var(--line); }
+.support-col h3 { font-size: var(--fs-14); font-weight: 600; margin: 0 0 var(--s2); }
+.support-col p { font-size: var(--fs-14); }
+.support .drivers li { font-size: var(--fs-14); padding: 6px 0; }
+.family-note p { font-family: var(--serif); font-size: var(--fs-16); line-height: 1.5; }
+.measurements h2 { font-size: var(--fs-14); color: var(--ink-2); font-weight: 500; }
+@media (max-width: 900px) {
+  .forecast-hero { padding: var(--s4); }
+  .forecast-grid { grid-template-columns: 1fr; gap: var(--s4); }
+  .forecast-facts { grid-template-columns: 1fr 1fr; }
+  .fact-act, .first-fact { grid-column: 1 / -1; }
+  .fact-act strong { font-size: var(--fs-28); }
+  .support { grid-template-columns: 1fr; gap: var(--s4); }
+}

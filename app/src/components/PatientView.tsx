@@ -4,7 +4,7 @@ import { monthsIn, useLang, useT } from "../i18n";
 import Replay, { usePrevious } from "../replay/Replay";
 import { useTween } from "../replay/useTween";
 import type { Forecast, Sensor, Visit } from "../types";
-import ForecastPanel from "./ForecastPanel";
+import ForecastPanel, { sourceOf } from "./ForecastPanel";
 import LineChart from "./LineChart";
 import PassiveCard from "../passive/PassiveCard";
 import SensorCard from "./SensorCard";
@@ -15,6 +15,8 @@ const sum = (v: Visit, items: string[]) =>
   items.some((q) => v.alsfrs[q] === null) ? null : items.reduce((total, q) => total + (v.alsfrs[q] as number), 0);
 const BULBAR = ["q1_speech", "q2_salivation", "q3_swallowing"];
 const RESPIRATORY = ["q10_dyspnea", "q11_orthopnea", "q12_resp_insufficiency"];
+// "SYNTHETIC DATA" → "Synthetic data": sentence case everywhere (DESIGN.md).
+const sentence = (s: string) => s.charAt(0) + s.slice(1).toLowerCase();
 const weightChange = (v: Visit) =>
   v.weight_kg === null || !v.weight_baseline_kg
     ? null
@@ -90,24 +92,24 @@ export default function PatientView({ id, onOffline }: { id: string; onOffline: 
               last.days_since_onset && `${monthsIn(lang, last.days_since_onset)} ${t("sinceOnset")}`].filter(Boolean).join(" · ")}
           </p>
         </div>
-        {(last.synthetic || forecast?.synthetic_data) && <span className="badge">{t("synthetic")}</span>}
+        {(last.synthetic || forecast?.synthetic_data) && <span className="synthetic-tag">{sentence(t("synthetic"))}</span>}
       </header>
 
       <Replay visits={visits} upTo={upTo} onChange={setUpTo} forecast={forecast} previous={previous} />
 
       {error && <p className="error">{t("forecastUnavailable")}: {error}</p>}
       {forecast && (
-        <div className="columns">
+        <>
           <ForecastPanel forecast={moving ?? forecast} previous={previous} />
-          <aside>
-            <section className="card">
-              <h2>{t("whatChanged")}</h2>
+          <div className="support">
+            <section className="support-col">
+              <h3>{t("whatChanged")}</h3>
               {forecast.drivers.length ? (
                 <ul className="drivers" key={forecast.as_of_day}>
                   {forecast.drivers.map((d) => (
                     <li key={d.feature}>
                       <span>{d.text}</span>
-                      <strong className={d.effect_days < 0 ? "sooner" : "later"}>
+                      <strong className={d.effect_days < 0 ? "sooner" : "later"} title={sourceOf(forecast, "drivers[].effect_days")}>
                         {d.effect_days < 0 ? "▼ " : "▲ "}
                         {Math.abs(d.effect_days)} {t("days")} {d.effect_days < 0 ? t("sooner") : t("later")}
                       </strong>
@@ -119,16 +121,16 @@ export default function PatientView({ id, onOffline }: { id: string; onOffline: 
               )}
               <p className="muted small">{t("associations")}</p>
             </section>
-            <section className="card">
-              <h2>{t("forNeurologist")}</h2>
-              <p>{forecast.summary_clinician}</p>
+            <section className="support-col">
+              <h3>{t("forNeurologist")}</h3>
+              <p title={sourceOf(forecast, "summary_clinician")}>{forecast.summary_clinician}</p>
             </section>
-            <section className="card family">
-              <h2>{t("forFamily")}</h2>
-              <p>{forecast.summary_family}</p>
+            <section className="support-col family-note">
+              <h3>{t("forFamily")}</h3>
+              <p title={sourceOf(forecast, "summary_family")}>{forecast.summary_family}</p>
             </section>
-          </aside>
-        </div>
+          </div>
+        </>
       )}
 
       <SensorCard patientId={last.patient_id} sensor={visits[visits.length - 1].sensor} onReading={onReading} />
@@ -139,7 +141,7 @@ export default function PatientView({ id, onOffline }: { id: string; onOffline: 
 
       <PassiveCard patientId={last.patient_id} />
 
-      <section className="card">
+      <section className="card measurements">
         <h2>{t("measurementsUpTo")} {upTo + 1}</h2>
         <div className="timelines">
           <LineChart title="ALSFRS-R total (0 to 48)" xMax={xMax} yDomain={[0, 48]}
