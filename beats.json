@@ -82,9 +82,9 @@
  "Joan · marato-als-lane2": {
   "who": "Joan (claude 2)",
   "lane": "marato-als-lane2",
-  "ticket": 254,
-  "branch": "joan/t254-voice-ai-self-supervised-speec",
-  "text": "claimed #254",
-  "at": "2026-12-12T18:20:51.161Z"
+  "ticket": null,
+  "branch": "",
+  "text": "shipped #254",
+  "at": "2026-12-12T18:29:02.853Z"
  }
 }
