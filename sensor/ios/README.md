@@ -36,7 +36,9 @@ No XcodeGen? Make a new Xcode project (iOS App, SwiftUI, name NeckSense), delete
 3. Nod (or turn) for 15 s, hold your head upright in silence for 20 s, then repeat /pa/, /ta/ and /ka/ for 6 s each, as
    fast and steadily as you can (the browser voice test's rounds). The syllable rate is computed on the phone with the
    same algorithm as `core/vocals.py` and shown next to the VOC-ALS figures; it is not sent to the API, and the audio is
-   deleted at once. Each window starts only after its instruction has finished. **Voice** mutes and **Repeat** says the instruction again. The phrases are placeholders
+   never written to a file. It is
+   recorded with the AirPods microphone (the phone's if there are none).
+   Each window starts only after its instruction has finished. **Voice** mutes and **Repeat** says the instruction again. The phrases are placeholders
    in `VoiceGuide.swift`, not a validated speech test.
 4. Check the features, then press **Send to ALS Compass**. Use **Export raw samples (CSV)** for the paper's feasibility data.
 

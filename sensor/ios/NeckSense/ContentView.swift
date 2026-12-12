@@ -18,6 +18,7 @@ struct ContentView: View {
     @State private var voiceStatus = ""
     @State private var mic = MicRecorder()
     private let syllableSeconds = 6.0
+    @State private var micLevel = 0.0
 
     private var running: Bool { step != .idle && step != .finished }
 
@@ -27,7 +28,10 @@ struct ContentView: View {
                 Section("Test") {
                     ExerciseAnimation(movement: movement).frame(maxWidth: .infinity)
                     if !voice.text.isEmpty { Text(voice.text).font(.title3.weight(.semibold)) }
-                    if step == .speaking { Text("Speak now").font(.headline).foregroundStyle(.red).frame(maxWidth: .infinity) }
+                    if step == .speaking {
+                        Text("Speak now").font(.headline).foregroundStyle(.red).frame(maxWidth: .infinity)
+                        ProgressView(value: min(micLevel * 3, 1)) { Text("Microphone level").font(.caption) }
+                    }
                     if step == .moving || step == .holding || step == .speaking {
                         Text("\(remaining) s").font(.system(size: 44, weight: .bold).monospacedDigit())
                             .frame(maxWidth: .infinity)
@@ -52,6 +56,7 @@ struct ContentView: View {
                         Button("Stop", role: .destructive) { stop() }
                     } else {
                         Button("Start test (sit still, look ahead)") { start() }
+                        Button("Voice test only (pa-ta-ka)") { startVoiceOnly() }
                     }
                 }
 
@@ -76,7 +81,7 @@ struct ContentView: View {
                                 LabeledContent(r.group, value: String(format: "%.1f (%.1f–%.1f)", r.median, r.q25, r.q75))
                                     .font(.footnote)
                             }
-                            Text("Real VOC-ALS recordings, median (middle half). Italian, one phone, apparently paced, so faster is expected here. Indicative only, not a diagnosis; not used by the forecast.")
+                            Text("Real VOC-ALS recordings, median (middle half). Italian, one phone (not AirPods), apparently paced, so faster is expected here. Indicative only, not a diagnosis; not used by the forecast.")
                                 .font(.footnote).foregroundStyle(.secondary)
                         }
                         if !voiceStatus.isEmpty { Text(voiceStatus).font(.footnote) }
@@ -145,13 +150,30 @@ struct ContentView: View {
         test = Task { @MainActor in await run() }
     }
 
+    private func startVoiceOnly() {
+        rounds = []
+        voiceStatus = ""
+        sendStatus = ""
+        step = .voiceIntro
+        UIApplication.shared.isIdleTimerDisabled = true
+        test = Task { @MainActor in
+            guard await MicRecorder.allowed() else {
+                voiceStatus = "Microphone not allowed: Settings → NeckSense → Microphone."
+                return end(.idle)
+            }
+            guard await syllableTest() else { return }
+            end(.finished)
+            await voice.say(voice.phrases.done)
+        }
+    }
+
     private func stop() {
         test?.cancel()
-        _ = mic.finish()  // drops any half recording
+        mic.disconnect()  // drops any half recording
         voice.stop()
         rec.stop()
         end(.idle)
-        sendStatus = "Test stopped: no result."
+        sendStatus = features == nil ? "Test stopped: no result." : ""
     }
 
     private func end(_ to: Step) {
@@ -214,6 +236,12 @@ struct ContentView: View {
     /// /pa/, /ta/, /ka/, 6 s each, the same rounds as the browser voice test. False if it was stopped.
     @MainActor private func syllableTest() async -> Bool {
         step = .voiceIntro
+        do { try mic.connect() } catch {
+            log("microphone error: \(error)")
+            voiceStatus = "Could not use the microphone: \(error.localizedDescription)"
+            return true
+        }
+        defer { if !Task.isCancelled { mic.disconnect() } }
         await voice.say(voice.phrases.voiceIntro)
         for s in ["pa", "ta", "ka"] {
             guard !Task.isCancelled else { return false }
@@ -226,17 +254,19 @@ struct ContentView: View {
                 return true
             }
             step = .speaking
-            for left in stride(from: Int(syllableSeconds), to: 0, by: -1) {
-                remaining = left
-                guard await pause(1) else { return false }
+            for tenth in 0..<Int(syllableSeconds * 10) {
+                remaining = Int(syllableSeconds) - tenth / 10
+                micLevel = mic.level
+                guard await pause(0.1) else { return false }
             }
             guard let audio = mic.finish() else { voiceStatus = "No audio recorded."; return true }
             let loudest = audio.samples.reduce(0) { max($0, abs($1)) }
             // The browser test has no such check: near silence would otherwise be read as syllables.
-            let result = loudest < 0.02 ? Syllables.Result(syllables: 0, rate: nil, irregularity: nil)
+            let result = loudest < 0.01 ? Syllables.Result(syllables: 0, rate: nil, irregularity: nil)
                 : Syllables.features(audio.samples, sampleRate: audio.sampleRate)
             rounds.append((s, result))
-            log(String(format: "syllables /%@/: %d heard, rate %.2f, loudest %.2f", s, result.syllables, result.rate ?? -1, loudest))
+            if loudest == 0 { voiceStatus = "The microphone sent only silence. Check that Voice Memos records sound, then restart the iPhone." }
+            log(String(format: "syllables /%@/: %d heard, rate %.2f, loudest %.5f", s, result.syllables, result.rate ?? -1, loudest))
         }
         return true
     }

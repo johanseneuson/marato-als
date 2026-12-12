@@ -15,7 +15,7 @@ struct Phrases {
         nod: "Ara baixa i puja el cap, tan lluny i tan de pressa com puguis sense fer-te mal.",
         turn: "Ara gira el cap a l'esquerra i a la dreta, tan lluny i tan de pressa com puguis sense fer-te mal.",
         hold: "Mantén el cap recte i mira endavant, sense parlar.",
-        voiceIntro: "Molt bé. Ara farem la veu. Posa el telèfon a un pam de la boca.",
+        voiceIntro: "Molt bé. Ara farem la veu. No et treguis els auriculars.",
         repeatAfterMe: "Repeteix després de mi:",
         asFast: "Tan de pressa i regular com puguis.",
         done: "Molt bé. Ja hem acabat.")
@@ -26,7 +26,7 @@ struct Phrases {
         nod: "Ahora baja y sube la cabeza, tan lejos y tan rápido como puedas sin hacerte daño.",
         turn: "Ahora gira la cabeza a la izquierda y a la derecha, tan lejos y tan rápido como puedas sin hacerte daño.",
         hold: "Mantén la cabeza recta y mira al frente, sin hablar.",
-        voiceIntro: "Muy bien. Ahora la voz. Pon el teléfono a un palmo de la boca.",
+        voiceIntro: "Muy bien. Ahora la voz. No te quites los auriculares.",
         repeatAfterMe: "Repite después de mí:",
         asFast: "Tan rápido y regular como puedas.",
         done: "Muy bien. Hemos terminado.")
@@ -87,8 +87,12 @@ final class VoiceGuide: NSObject, ObservableObject, AVSpeechSynthesizerDelegate 
     }
 
     private func utterance(_ sentence: String) -> AVSpeechUtterance {
-        try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio, options: [.duckOthers])
-        try? AVAudioSession.sharedInstance().setActive(true)
+        let session = AVAudioSession.sharedInstance()
+        // During the voice test the session is already recording: leave it, or the microphone would change.
+        if session.category != .playAndRecord {
+            try? session.setCategory(.playback, mode: .spokenAudio, options: [.duckOthers])
+        }
+        try? session.setActive(true)
         let u = AVSpeechUtterance(string: sentence)
         u.voice = AVSpeechSynthesisVoice(language: phrases.language)
         u.rate = AVSpeechUtteranceDefaultSpeechRate * 0.9
