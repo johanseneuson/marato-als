@@ -1,13 +1,105 @@
-.replay { margin: 12px 0 8px; }
-.replay-controls, .replay nav { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.replay button { font: inherit; font-size: 13px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 7px 14px; cursor: pointer; }
-.replay button:disabled { opacity: .45; cursor: default; }
-.replay small { display: block; color: var(--muted); }
-.replay nav .past { border-color: #b7cbea; }
-.replay nav .on { background: var(--accent); border-color: var(--accent); color: #fff; }
-.replay nav .on small { color: #d7e4f7; }
-.replay .replay-play { background: var(--ink); border-color: var(--ink); color: #fff; min-width: 100px; }
-.replay-moved { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; min-height: 22px; margin: 10px 0 8px; color: var(--ink-2); }
-.replay-moved s { color: var(--muted); }
-.drivers li { animation: flash 1.4s ease-out; }
-@keyframes flash { from { background: #fff1c2; } to { background: transparent; } }
+.replay {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.replay-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.replay-play {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.replay-play:hover:not(:disabled) {
+  border-color: var(--ink);
+  background: var(--canvas);
+}
+
+.replay-play:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.replay-seg {
+  display: inline-flex;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.replay-seg button {
+  border: 0;
+  background: transparent;
+  padding: 5px 11px;
+  font-size: 12.5px;
+  color: var(--dim);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.replay-seg button + button {
+  border-left: 1px solid var(--line);
+}
+
+.replay-seg button:hover {
+  color: var(--ink);
+  background: var(--canvas);
+}
+
+.replay-seg button.on {
+  background: var(--ink);
+  color: #ffffff;
+  font-weight: 500;
+}
+
+.replay-mo {
+  opacity: 0.65;
+  font-size: 11.5px;
+}
+
+.replay-moved {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  font-size: 12.5px;
+  color: var(--dim);
+}
+
+.replay-moved s {
+  color: var(--dim);
+  opacity: 0.7;
+}
+
+.drivers li {
+  animation: flash 1.2s ease-out;
+}
+
+@keyframes flash {
+  from {
+    background: var(--synth-bg);
+  }
+  to {
+    background: transparent;
+  }
+}
