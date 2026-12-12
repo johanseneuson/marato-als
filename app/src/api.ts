@@ -1,0 +1,56 @@
+import forecastExample from "../../fixtures/forecast_example.json";
+import patientExample from "../../fixtures/patient_example.json";
+import cohort from "../../fixtures/synth_small.json";
+import type { Forecast, PatientRow, Visit } from "./types";
+
+const FORCE_MOCK = import.meta.env.VITE_MOCK === "1";
+
+const mockPatients = new Map<string, Visit[]>(
+  [...cohort.patients, patientExample].map((p) => [p.patient_id, p.visits as Visit[]]),
+);
+// The example patient is the demo patient: list it first and drop the cohort entry with the same id.
+const mockIds = [patientExample.patient_id, ...[...mockPatients.keys()].filter((id) => id !== patientExample.patient_id)];
+
+export interface Result<T> {
+  data: T;
+  offline: boolean; // true when the data came from the bundled fixtures, not the API
+}
+
+async function call<T>(path: string, mock: () => T, body?: unknown): Promise<Result<T>> {
+  if (!FORCE_MOCK) {
+    try {
+      const res = await fetch(path, body === undefined ? undefined : {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      if (res.ok) return { data: (await res.json()) as T, offline: false };
+      // A 4xx is a real problem with the request: show it instead of hiding it behind mock data.
+      if (res.status >= 400 && res.status < 500) throw new RangeError(`${res.status} ${await res.text()}`);
+    } catch (error) {
+      if (error instanceof RangeError) throw error;
+    }
+  }
+  return { data: mock(), offline: true };
+}
+
+export const getPatients = () =>
+  call<PatientRow[]>("/api/patients", () =>
+    mockIds.map((id) => {
+      const visits = mockPatients.get(id)!;
+      return { patient_id: id, synthetic: visits[0].synthetic, n_visits: visits.length, onset: visits[0].onset };
+    }),
+  );
+
+export const getVisits = (id: string) =>
+  call<{ visits: Visit[] }>(`/api/patients/${encodeURIComponent(id)}`, () => ({ visits: mockPatients.get(id) ?? [] }));
+
+export const getForecast = (visits: Visit[]) =>
+  call<Forecast>(
+    "/api/forecast",
+    () => {
+      const last = visits[visits.length - 1];
+      return { ...(forecastExample as unknown as Forecast), patient_id: last.patient_id, as_of_day: last.visit_day, model: "mock" };
+    },
+    { visits },
+  );

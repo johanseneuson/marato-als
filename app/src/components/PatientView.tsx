@@ -1,0 +1,166 @@
+import { useEffect, useState } from "react";
+import { getForecast, getVisits } from "../api";
+import { months } from "../format";
+import type { Forecast, Visit } from "../types";
+import ForecastPanel from "./ForecastPanel";
+import LineChart from "./LineChart";
+
+const sum = (v: Visit, items: string[]) =>
+  items.some((q) => v.alsfrs[q] === null) ? null : items.reduce((total, q) => total + (v.alsfrs[q] as number), 0);
+const BULBAR = ["q1_speech", "q2_salivation", "q3_swallowing"];
+const RESPIRATORY = ["q10_dyspnea", "q11_orthopnea", "q12_resp_insufficiency"];
+const weightChange = (v: Visit) =>
+  v.weight_kg === null || !v.weight_baseline_kg
+    ? null
+    : Math.round((1000 * (v.weight_kg - v.weight_baseline_kg)) / v.weight_baseline_kg) / 10;
+
+export default function PatientView({ id, onOffline }: { id: string; onOffline: (offline: boolean) => void }) {
+  const [visits, setVisits] = useState<Visit[]>([]);
+  const [upTo, setUpTo] = useState(0); // index of the visit the forecast is made from
+  const [forecast, setForecast] = useState<Forecast | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let live = true;
+    setVisits([]);
+    setForecast(null);
+    setError(null);
+    getVisits(id)
+      .then(({ data, offline }) => {
+        if (!live) return;
+        onOffline(offline);
+        setVisits(data.visits);
+        setUpTo(data.visits.length - 1);
+      })
+      .catch((e: Error) => live && setError(e.message));
+    return () => void (live = false);
+  }, [id, onOffline]);
+
+  useEffect(() => {
+    let live = true;
+    const known = visits.slice(0, upTo + 1);
+    if (!known.length) return;
+    getForecast(known)
+      .then(({ data, offline }) => {
+        if (!live) return;
+        onOffline(offline);
+        setForecast(data);
+        setError(null);
+      })
+      .catch((e: Error) => {
+        if (!live) return;
+        setForecast(null);
+        setError(e.message);
+      });
+    return () => void (live = false);
+  }, [visits, upTo, onOffline]);
+
+  if (!visits.length) return <p className="muted">{error ?? "Loading…"}</p>;
+
+  const shown = visits.slice(0, upTo + 1);
+  const last = shown[shown.length - 1];
+  const start = visits[0].visit_day;
+  const xMax = visits[visits.length - 1].visit_day - start;
+  const line = (value: (v: Visit) => number | null) => shown.map((v) => ({ x: v.visit_day - start, y: value(v) }));
+  const lowestWeight = Math.min(-15, ...visits.map((v) => weightChange(v) ?? 0));
+
+  return (
+    <div className="patient">
+      <header className="patient-head">
+        <div>
+          <h1>Patient {last.patient_id}</h1>
+          <p className="muted">
+            {[last.age && `${last.age} years`, last.sex, last.onset && `${last.onset} onset`,
+              last.days_since_onset && `${months(last.days_since_onset)} since onset`].filter(Boolean).join(" · ")}
+          </p>
+        </div>
+        {(last.synthetic || forecast?.synthetic_data) && <span className="badge">SYNTHETIC DATA</span>}
+      </header>
+
+      <nav className="visits" aria-label="Visit the forecast is made from">
+        {visits.map((v, i) => (
+          <button key={v.visit_day} className={i === upTo ? "on" : i < upTo ? "past" : ""} onClick={() => setUpTo(i)}>
+            Visit {i + 1}
+            <small>month {Math.round((v.visit_day - start) / 30.44)}</small>
+          </button>
+        ))}
+      </nav>
+
+      {error && <p className="error">Forecast unavailable: {error}</p>}
+      {forecast && (
+        <div className="columns">
+          <ForecastPanel forecast={forecast} />
+          <aside>
+            <section className="card">
+              <h2>What changed since the last visit</h2>
+              {forecast.drivers.length ? (
+                <ul className="drivers">
+                  {forecast.drivers.map((d) => (
+                    <li key={d.feature}>
+                      <span>{d.text}</span>
+                      <strong className={d.effect_days < 0 ? "sooner" : "later"}>
+                        {d.effect_days < 0 ? "▼ " : "▲ "}
+                        {Math.abs(d.effect_days)} days {d.effect_days < 0 ? "sooner" : "later"}
+                      </strong>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="muted">{upTo === 0 ? "First visit: nothing to compare with yet." : "No change that moves the forecast."}</p>
+              )}
+              <p className="muted small">Model associations, not causes.</p>
+            </section>
+            <section className="card">
+              <h2>For the neurologist</h2>
+              <p>{forecast.summary_clinician}</p>
+            </section>
+            <section className="card family">
+              <h2>For the patient and family</h2>
+              <p>{forecast.summary_family}</p>
+            </section>
+          </aside>
+        </div>
+      )}
+
+      <section className="card">
+        <h2>Measurements up to visit {upTo + 1}</h2>
+        <div className="timelines">
+          <LineChart title="ALSFRS-R total (0 to 48)" xMax={xMax} yDomain={[0, 48]}
+            series={[{ name: "Total", color: "var(--series-nutrition)", points: line((v) => v.alsfrs_total) }]} />
+          <LineChart title="Subscores (0 to 12)" xMax={xMax} yDomain={[0, 12]}
+            series={[
+              { name: "Bulbar", color: "var(--series-nutrition)", points: line((v) => sum(v, BULBAR)) },
+              { name: "Respiratory", color: "var(--series-niv)", points: line((v) => sum(v, RESPIRATORY)) },
+            ]} />
+          <LineChart title="Weight change from baseline" unit="%" xMax={xMax} yDomain={[lowestWeight, 5]}
+            threshold={{ y: -10, label: "−10% threshold" }}
+            series={[{ name: "Weight", color: "var(--series-nutrition)", points: line(weightChange) }]} />
+          <LineChart title="FVC, % of predicted" unit="%" xMax={xMax} yDomain={[0, 120]}
+            threshold={{ y: 50, label: "50% NIV threshold" }}
+            series={[{ name: "FVC", color: "var(--series-niv)", points: line((v) => v.fvc_pct_pred) }]} />
+        </div>
+        <details>
+          <summary>Table view</summary>
+          <table>
+            <thead>
+              <tr><th>Visit</th><th>Day</th><th>ALSFRS-R</th><th>Bulbar</th><th>Respiratory</th><th>Weight (kg)</th><th>FVC %</th></tr>
+            </thead>
+            <tbody>
+              {shown.map((v, i) => (
+                <tr key={v.visit_day}>
+                  <td>{i + 1}</td><td>{v.visit_day}</td><td>{v.alsfrs_total ?? "–"}</td><td>{sum(v, BULBAR) ?? "–"}</td>
+                  <td>{sum(v, RESPIRATORY) ?? "–"}</td><td>{v.weight_kg ?? "–"}</td><td>{v.fvc_pct_pred ?? "–"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </details>
+      </section>
+
+      <p className="muted small">
+        Research prototype, not a medical device. The events are proxies (weight loss or swallowing score; FVC or
+        respiratory scores), not recorded gastrostomy or NIV dates.{forecast && ` Model: ${forecast.model}.`}
+      </p>
+    </div>
+  );
+}
