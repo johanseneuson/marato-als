@@ -80,6 +80,10 @@ const FREEZE = new Date("2026-12-13T12:00:00+01:00"), DEMO = new Date("2026-12-1
 const fmt = (ms) => { if (ms <= 0) return "00:00:00"; const s = ms/1000|0; return [s/3600|0, (s%3600)/60|0, s%60].map((x) => String(x).padStart(2, "0")).join(":"); };
 setInterval(() => { $("c-freeze").textContent = fmt(FREEZE - Date.now()); $("c-demo").textContent = fmt(DEMO - Date.now()); }, 1000);
 let drafts = {};
+const qt = new URLSearchParams(location.search).get("t"); if (qt) localStorage.setItem("board_token", qt);
+const TOKEN = localStorage.getItem("board_token") || "";
+const H = TOKEN ? { "x-board-token": TOKEN } : {};
+let canAnswer = true;
 
 function render({ state: s, err }) {
   if (!s) { $("kanban").replaceChildren(el("div", { class: err ? "err" : "empty" }, err || "loading from GitHub…")); return; }
@@ -120,12 +124,12 @@ function render({ state: s, err }) {
   $("questions").replaceChildren(...(qs.length ? qs.map((q) => {
     const ta = el("textarea", { placeholder: "Your answer (goes to the agent automatically)" });
     ta.value = drafts[q.number] || ""; ta.oninput = () => (drafts[q.number] = ta.value);
-    const send = async (close) => { if (!ta.value.trim()) return; await fetch("/api/answer", { method: "POST", body: JSON.stringify({ number: q.number, text: ta.value, close }) }); delete drafts[q.number]; ta.value = ""; load(); };
+    const send = async (close) => { if (!ta.value.trim()) return; await fetch("/api/answer", { method: "POST", headers: H, body: JSON.stringify({ number: q.number, text: ta.value, close }) }); delete drafts[q.number]; ta.value = ""; load(); };
     const opts = [...q.body.matchAll(/^- \[ \] (.+)$/gm)].map((m) => m[1]);
     return el("div", { class: "card q" + (q.answered ? " answered" : "") },
       el("a", { href: url(q.number), target: "_blank" }, el("span", { class: "num" }, `#${q.number}`), q.title),
       el("div", { class: "meta" }, ...(q.ticket ? [el("span", {}, `ticket #${q.ticket}`)] : []), el("span", {}, "→ @" + (q.assignees.join(", @") || "?")), el("span", {}, ago(q.updatedAt) + " ago")),
-      ...(q.answered ? [el("div", { class: "meta" }, "answered: " + q.answer)] : [
+      ...(q.answered ? [el("div", { class: "meta" }, "answered: " + q.answer)] : !canAnswer ? [el("div", { class: "meta" }, "read-only link: answer on GitHub")] : [
         ...(opts.length ? [el("div", {}, ...opts.map((o) => el("button", { onclick: () => { ta.value = o; drafts[q.number] = o; } }, o)))] : []),
         ta, el("button", { class: "primary", onclick: () => send(true) }, "Answer & close"), el("button", { onclick: () => send(false) }, "Answer")]));
   }) : [el("div", { class: "empty" }, "Nothing waiting on you. Agents are autonomous.")]));
@@ -138,7 +142,7 @@ function render({ state: s, err }) {
   $("log").replaceChildren(...(s.log.length ? s.log.slice(0, 18).map((l) => el("div", {}, l)) : [el("div", { class: "empty" }, "empty")]));
   $("commits").replaceChildren(...s.commits.slice(0, 10).map((c) => el("div", {}, el("span", { class: "num" }, c.h), c.s, el("span", { class: "t" }, `  ${c.a} · ${ago(c.d)}`))));
 }
-async function load() { try { render(await (await fetch("/api/state")).json()); } catch (e) {} }
+async function load() { try { const j = await (await fetch("/api/state", { headers: H })).json(); canAnswer = j.canAnswer !== false; render(j); } catch (e) {} }
 load(); setInterval(load, 10000);
 </script>
 </body>
