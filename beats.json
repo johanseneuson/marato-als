@@ -58,9 +58,9 @@
  "Iker · marato-als-lane2": {
   "who": "Iker (claude 2)",
   "lane": "marato-als-lane2",
-  "ticket": null,
-  "branch": "",
-  "text": "shipped #144",
-  "at": "2026-12-12T13:07:34.435Z"
+  "ticket": 114,
+  "branch": "iker/t114-keyboard-and-screen-reader-pas",
+  "text": "claimed #114",
+  "at": "2026-12-12T13:08:06.192Z"
  }
 }
