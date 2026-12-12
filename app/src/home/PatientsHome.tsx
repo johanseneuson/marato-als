@@ -49,28 +49,28 @@ function OrganMini({ visits }: { visits: Visit[] }) {
 
   return (
     <div className="pc-organs" aria-hidden="true">
-      <svg viewBox="0 0 110 120" className="pc-organs-svg">
-        {/* Subtle upper-torso silhouette */}
+      <svg viewBox="0 0 100 100" className="pc-organs-svg">
+        {/* Subtle centered upper-torso frame */}
         <path
-          d="M36 10 C36 4, 74 4, 74 10 L72 24 C86 28, 98 38, 100 54 L96 116 L14 116 L10 54 C12 38, 24 28, 38 24 Z"
+          d="M34 6 C34 2, 66 2, 66 6 L64 16 C78 20, 88 29, 90 44 L86 94 L14 94 L10 44 C12 29, 22 20, 36 16 Z"
           fill="#f6f6f5"
           stroke="#e5e5e5"
           strokeWidth="1.2"
         />
-        {/* Respiratory system: trachea + bronchi + left & right lungs */}
+        {/* Respiratory system: trachea + bronchi + left & right lungs (centered) */}
         <g fill={respFill} stroke="#161616" strokeOpacity="0.22" strokeWidth="1">
-          <rect x="52" y="18" width="6" height="22" rx="2" />
-          <path d="M52 38 L42 46 L44 49 L54 41 L66 49 L68 46 L58 38 Z" />
+          <rect x="47" y="12" width="6" height="19" rx="2" />
+          <path d="M47 29 L38 36 L40 39 L49 32 L60 39 L62 36 L53 29 Z" />
           {/* Right lung (viewer's left) */}
-          <path d="M47 36 C36 37, 25 48, 24 66 C23 79, 28 86, 38 86 C45 86, 48 81, 49 74 L49 40 Z" />
+          <path d="M43 27 C33 28, 22 38, 21 53 C20 64, 25 70, 34 70 C41 70, 44 66, 45 60 L45 31 Z" />
           {/* Left lung (viewer's right) */}
-          <path d="M63 36 C74 37, 85 48, 86 66 C87 79, 82 86, 72 86 C65 86, 62 81, 61 74 L61 40 Z" />
+          <path d="M57 27 C67 28, 78 38, 79 53 C80 64, 75 70, 66 70 C59 70, 56 66, 55 60 L55 31 Z" />
         </g>
-        {/* Digestive system: pharynx -> oesophagus -> stomach */}
+        {/* Digestive system: pharynx -> oesophagus -> stomach (centered) */}
         <g fill={digFill} stroke="#161616" strokeOpacity="0.28" strokeWidth="1">
-          <path d="M53.5 11 L56.5 11 L56.5 85 C56.5 89, 59 90, 62 90 L62 93 C56 93, 53.5 90, 53.5 85 Z" />
+          <path d="M48.5 7 L51.5 7 L51.5 70 C51.5 73, 54 74, 57 74 L57 77 C51 77, 48.5 74, 48.5 70 Z" />
           {/* J-shaped stomach */}
-          <path d="M60 88 C68 85, 79 88, 81 97 C83 106, 74 113, 62 112 C52 111, 47 105, 50 98 C52 93, 56 90, 60 88 Z" />
+          <path d="M55 72 C62 69, 73 72, 75 80 C77 88, 68 93, 57 92 C47 91, 43 86, 46 80 C48 76, 51 73, 55 72 Z" />
         </g>
       </svg>
     </div>
