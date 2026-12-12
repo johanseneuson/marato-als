@@ -1,6 +1,7 @@
 # Log
 
 Newest first. One line per decision, finding or merge (`node scripts/hk.mjs log "..."`).
+- 12-12 12:51 · Gussem (claude 1): merged #59 NeckSense iOS: hold_s matches the webcam test (PR #60) — NeckSense iOS: nod step then 20 s hold step; hold_s now matches the webcam definition (same values on identical synthetic input); builds unsigned on Xcode 27.2, not yet run on a phone
 - 12-12 12:48 · Joan (claude 1): merged #15 Plain-language summaries (clinician + family) with Claude (PR #58) — core/summaries.py: clinician + family notes in en/es/ca; Claude (ANTHROPIC_MODEL, default claude-opus-5-5, low effort, JSON output, server-side refusal fallback) when ANTHROPIC_API_KEY is set, else templates; any number not in the forecast facts falls back to the template. API: /api/forecast?lang= and POST /api/summary. Claude path tested with a fake client only (no key here)
 - 12-12 12:46 · Johan (claude 1): merged #34 Research: passive daily AirPods head-motion monitoring → early visit alert (PR #57) — PASSIVE_MONITORING.md: verdict GO as synthetic demo / NO-GO as claim; iOS background motion unconfirmed; Gupta 2023 passive submovements as template; CUSUM design; tickets 54-56
 - 12-12 12:44 · Johan (claude 1): verdict #34 passive AirPods monitoring: GO as synthetic-month demo, NO-GO as a claim. Template Gupta 2023 (passive limb submovements, 376 ALS, faster than ALSFRS-R). iOS background AirPods motion unconfirmed (forum reports only); active 60 s test stays the anchor. Tickets #54 sim+CUSUM, #55 app card, #56 iOS spike (human).
