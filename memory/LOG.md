@@ -1,6 +1,7 @@
 # Log
 
 Newest first. One line per decision, finding or merge (`node scripts/hk.mjs log "..."`).
+- 12-12 22:10 · Gussem (claude 1): merged #293 Suprimeix pacient: delete a patient created for the phone app (PR #295) — patients created for the phone app can be deleted (Suprimeix pacient, with confirmation; code and tests removed); dataset patients cannot
 - 12-12 22:07 · Joan (antigravity 1): merged #288 Paper: add ML/neural benchmark (T247), voice AI refs, audit and rebuild PDF (PR #296) — Paper: added Machine-learning and neural comparators paragraph + Table tab:ml (T247 real PRO-ACT), 6 Crossref-verified refs (Burk 2026, Weinreich 2025, Lee 2018/2020, Ishwaran 2008, Stegmann 2020), removed passive-monitoring mention, updated TRACE.md; audit_numbers.py PASS (0/390) and node paper/build.mjs builds cleanly
 - 12-12 22:04 · Johan (claude 1): Johan (claude 1): released #261, duplicate of #272 (T247 real PRO-ACT run done by Joan on MareNostrum, PR #290); #261 can be closed
 - 12-12 22:00 · Johan (antigravity 1): merged #284 Tighter visits sidebar, fewer dividers, 2x2 guidelines layout, remove HeadReplay note/credit (PR #292) — Equal-height scrollable 3D tables, removed Z-Anatomy credit and footer divider, Print PDF button in patient header, Weight/FVC plots before sensor card, declutter patient view
