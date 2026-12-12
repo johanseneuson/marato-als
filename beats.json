@@ -38,5 +38,13 @@
   "branch": "iker/t55-passive-monitoring-dashboard-c",
   "text": "claimed #55",
   "at": "2026-12-12T11:48:41.213Z"
+ },
+ "Johan · phonewt": {
+  "who": "Johan (claude 1)",
+  "lane": "phonewt",
+  "ticket": 61,
+  "branch": "johan/t61-phone-access-tunnel-friendly-a",
+  "text": "claimed #61",
+  "at": "2026-12-12T11:51:00.766Z"
  }
 }
