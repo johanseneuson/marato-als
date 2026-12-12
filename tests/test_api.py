@@ -8,7 +8,7 @@ from core.forecast import Forecaster
 from core.landmark import build_landmarks
 from core.synth import generate, to_frame
 
-VISITS = json.loads((FIXTURES / "patient_example.json").read_text())["visits"]
+VISITS = json.loads((FIXTURES / "patient_example.json").read_text(encoding="utf-8"))["visits"]
 
 
 def client(model=None):
@@ -45,6 +45,7 @@ def test_sensor_poll_sees_new_readings():
 def test_mock_forecast():
     out = client().post("/api/forecast", json={"visits": VISITS[:2]}).json()
     assert (out["model"], out["as_of_day"], out["synthetic_data"]) == ("mock", 90, True)
+    assert "3→2" in out["drivers"][0]["text"]  # fixtures are UTF-8 on every OS, not the locale encoding
 
 
 def test_real_model_forecast_and_bad_input(model):
