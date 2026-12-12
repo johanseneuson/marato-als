@@ -179,7 +179,6 @@ export default function PatientsHome({ patients }: { patients: PatientRow[] }) {
     <div className="home">
       <header className="home-head">
         <h1>{h("patients")}</h1>
-        <p className="home-lede">{h("lede")}</p>
         <div className="home-controls">
           <div className="home-find-wrap">
             <svg className="home-find-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
@@ -239,7 +238,6 @@ export default function PatientsHome({ patients }: { patients: PatientRow[] }) {
               })}
             </div>
           )}
-          <p className="foot">{h("noHealthy")}</p>
         </section>
       )}
 
