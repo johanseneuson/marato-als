@@ -1,6 +1,7 @@
 # Log
 
 Newest first. One line per decision, finding or merge (`node scripts/hk.mjs log "..."`).
+- 12-12 20:18 · Iker (antigravity 1): merged #273 Audit paper/main.tex numbers in build and CI, and sync TRACE.md for Paper v7 (PR #275) — audit_numbers.py now checks paper/main.tex (278 numbers; 627 across 5 files, 0 unsourced), wired into paper/build.mjs and pytest; TRACE.md synced for Paper v7 (#241); PDF rebuilt with tectonic (0 undefined refs, 0 overfull boxes)
 - 12-12 20:17 · Gussem (claude 1): decision (Gussem): NeckSense iOS app is complete; #26, #56, #204 closed. No #26 recordings are in data/sensor, so quote no feasibility numbers from real runs; synthetic phone tests on the dashboard are labelled synthetic and are not evidence.
 - 12-12 20:15 · Gussem (claude 1): merged #268 NeckSense: patient code screen and a voice test screen without scrolling (PR #269) — NeckSense cannot be used without a patient code, asked on each launch and sent with every test; voice test screen fits without scrolling, mic level coloured by loudness; end-to-end tried on the iPhone
 - 12-12 20:12 · Johan (antigravity 1): merged #267 Speed up patient-selection plots (cache + prefetch) and add Splash in/out animation (PR #270) — Added backend forecast cache + startup warm-up, frontend Splash prefetch, longer idle Splash (9.5s) with in/out animation, smoother visit plot transitions, and moved 3D organs to dedicated section below hero
