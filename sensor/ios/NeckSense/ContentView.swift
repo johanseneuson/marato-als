@@ -56,7 +56,7 @@ struct ContentView: View {
                         Button("Stop", role: .destructive) { stop() }
                     } else {
                         Button("Start test (sit still, look ahead)") { start() }
-                        Button("Voice test only (pa-ta-ka)") { startVoiceOnly() }
+                        Button("Voice test (pa-ta-ka, experimental)") { startVoiceOnly() }
                     }
                 }
 
@@ -183,7 +183,6 @@ struct ContentView: View {
 
     /// The guided test. Each measurement window starts only after its spoken instruction has finished.
     @MainActor private func run() async {
-        let micAllowed = await MicRecorder.allowed()  // asked first, so the prompt never interrupts a step
         rec.start(seconds: 600)
         while rec.state == .waitingForAirPods { if await pause(0.1) == false { return } }
         guard rec.state == .recording else { return end(.idle) }
@@ -224,11 +223,6 @@ struct ContentView: View {
             sendStatus = "Recording too short: finish both steps."
         }
 
-        if micAllowed {
-            guard await syllableTest() else { return }
-        } else {
-            voiceStatus = "Microphone not allowed: Settings → NeckSense → Microphone."
-        }
         end(.finished)
         await voice.say(voice.phrases.done)
     }
