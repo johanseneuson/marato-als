@@ -115,3 +115,10 @@ Not counted as claims: section and table layout numbers (`Section~3`, `\multicol
 | 45%; 351 of 1,476; 90 days | order observed (667/1,476); test patients with recorded death; death window (*design*) | T71, T168 |
 | 33.6% and 33.3%; 7.5% and 50% | matched false-warning rates and thresholds (updated vs once-only) | T113 |
 | 0.63 (0.54–0.72) | VOC-ALS syllable rate AUC for ALS vs healthy controls | T98 |
+
+## T254 real VOC-ALS speech embeddings (#271 / #279)
+| number(s) | claim | source |
+|---|---|---|
+| 10 repeats; 153 (102 ALS, 51 controls); 16 PCA components | speaker-level 5-fold CV × 10 setup on VOC-ALS | T254 |
+| 0.63 to 0.76 (+0.13, +0.04 to +0.25); 0.68 (+0.06, -0.04 to +0.17) | ALS vs healthy AUC: HuBERT base vs syllables; wav2vec 2.0 base vs syllables | T254 (REAL) |
+| 45 of 102; 0.79 vs 0.75 (+0.04, -0.05 to +0.13); 0.78 vs 0.75 (+0.03, -0.05 to +0.12) | impaired swallowing within ALS: HuBERT and wav2vec 2.0 vs syllables (no clear gain) | T254 (REAL) |

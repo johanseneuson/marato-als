@@ -283,9 +283,15 @@ warned 57.6\% of patients before their first proxy, against 29.5\% for a single 
 In VOC-ALS (real data), our syllable rate from /pa/, /ta/, /ka/ repetitions separated people with ALS from controls with
 an AUC of 0.63 (0.54--0.72), correlated with the swallowing item (Spearman $\rho=0.51$, 0.34--0.65) and separated
 impaired swallowing (item 3 or lower, 43 of 100) with an AUC of 0.77 (0.67--0.86) (Figure~\ref{fig:voice}). This was the
-best of several candidate measures, not corrected for multiple comparisons. The prototype also includes a 60-second
-head-movement test (earphone motion sensors or webcam) and a passive-monitoring detector; both were checked only on
-simulated data, have not been tested on people and are not model inputs.
+best of several candidate measures, not corrected for multiple comparisons. With speaker-level 5-fold cross-validation
+repeated 10 times on the same 153 recordings (102 ALS, 51 controls), frozen HuBERT base embeddings (layer 6, PCA to 16
+components, logistic regression) raised ALS-versus-control AUC over syllable features from 0.63 to 0.76 (paired
+difference $+0.13$, 95\% CI $+0.04$ to $+0.25$), whereas wav2vec 2.0 base reached 0.68 ($+0.06$, $-0.04$ to $+0.17$).
+For impaired swallowing within ALS (45 of 102), neither model clearly beat syllable features alone (HuBERT 0.79 against
+0.75, $+0.04$, $-0.05$ to $+0.13$; wav2vec 2.0 0.78 against 0.75, $+0.03$, $-0.05$ to $+0.12$). Voice is exploratory and
+is not an input to the forecast model. The prototype also includes a guided 60-second head-movement and voice test
+(iPhone with AirPods or webcam) and a simulated passive-monitoring detector (untested future work); neither has been
+validated on patients or enters the forecast.
 
 \begin{figure*}[t]
 \centering
