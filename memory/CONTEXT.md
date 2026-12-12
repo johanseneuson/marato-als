@@ -43,3 +43,14 @@ Any method allowed; reproducing a published model then improving it is a suggest
 ## Rules to remember [confirmed, T&C]
 - Pre-existing ideas and open-source code allowed; only work done during the event is judged.
 - Hacking stops at the deadline; only small fixes afterwards.
+- Max 4 people per team; we are 4. Devpost upload by Sun 12:00 (#anuncis).
+
+## What IDIBELL and the jury will check [confirmed, read 2026-12-12]
+- Caravaca long deck (Slack link, slide 29) "six questions before you hand in": time zero · who is missing (left truncation,
+  trial selection) · censoring + competing risks · predicting a need or a decision · split by patient, no future info ·
+  calibration and use outside PRO-ACT. Slide 26 traps: time zero, visit-level split, future info, event-defining items as
+  predictors. Slide 27: discrimination + calibration per horizon + net benefit; landmarking; report with TRIPOD+AI.
+- Organiser-suggested labels (decks): gastrostomy = q3 <= 1 (5a->5b confirms); NIV = q12 <= 3 (BiPAP). Old ALSFRS has no q12.
+- Lluís Belanche (Slack, 12 Dec 12:44) is a mentor AND on the DemoFair jury: resampling by patient, no future info,
+  leakage from event-defining scale items, calibration, missing data. Dr. Caravaca = clinical/survival contact.
+- Tickets for the gaps: #194 leakage, #195 organiser labels, #196 censoring, #197 paper six questions + TRIPOD, #198 jury prep.
