@@ -6,14 +6,18 @@ say when they ask. Every number has its source file in `paper/results/`.
 ## 30-second pitch
 "In ALS, the feeding tube is safest before breathing fails, but clinics have no tool that says which need comes first,
 and when. ALS Compass reads an ordinary clinic visit (ALSFRS-R, weight, FVC) and forecasts both, with a range, the
-chance that breathing comes first, and an act-before date. It updates at every visit. On 9,751 trial patients, updating
-beats predicting once, and it improves as visits accumulate. A phone camera adds a 60-second neck test, and in real
+chance that breathing comes first, and an act-before date. Tested on 9,751 trial patients: most accuracy comes from
+where the patient is today; we add both risks, their order and a guideline-anchored window, refreshed every visit. A phone camera adds a 60-second neck test, and in real
 recordings a 20-second 'pa-ta-ka' tracked swallowing. Research prototype, not a medical device."
 
 ## Numbers (say them this way)
 | say | number | source |
 |---|---|---|
 | patients in PRO-ACT | 9,751 | T5 |
+| current visit alone (Cox, no history) vs our model, at 0 / 6 / 12 months | same ranking: C-index gap -0.01 to 0.00 | T166 |
+| Lizio-style model vs ours, same 6-month task | AUC 0.80 vs 0.82 at first visit, 0.80 vs 0.86 at 6 months | T167 |
+| which-first with death as a competing risk | same AUC 0.80; calibration error 0.055 vs 0.087 for the current estimate | T168 |
+| real tube marker: proxy at or before the first visit with a tube | 94% (median 98 days earlier); C-index 0.79 from visit 1 | T169 |
 | updating vs once, follow-up visits, C-index | 0.81 vs 0.71 (tube), 0.78 vs 0.70 (breathing) | T8 |
 | at the first visit | equal (0.76 / 0.73 both) | T8 |
 | gets better with visits, C-index visit 1 → 3+ | 0.76 → 0.82 (tube), 0.73 → 0.79 (breathing) | T72 |
@@ -28,8 +32,8 @@ recordings a 20-second 'pa-ta-ka' tracked swallowing. Research prototype, not a 
 | passive alerts (simulated) | 0.6 false alerts / person-year at h = 8; 2%/week decline caught in a median 46 days | T54 |
 
 ## Hard questions
-1. **"How do you know it works?"** Held-out PRO-ACT patients the model never saw. Updating beats a once-only model at
-   follow-up (0.81 vs 0.71) and ties it at the first visit, so the gain is the updating itself (T8).
+1. **"How do you know it works?"** Held-out PRO-ACT patients the model never saw. Forecasting from the latest visit beats a once-only
+   model at follow-up (0.81 vs 0.71) and ties it at the first visit (T8). The history adds nothing we can measure (T166).
 2. **"PRO-ACT has no tube dates. What are you predicting?"** Proxies: weight loss ≥ 10% or swallowing score ≤ 2; FVC
    < 50% or orthopnea / respiratory insufficiency ≤ 3. Weight and FVC thresholds come from the literature; item cut-offs
    are ours, and the main result holds under all 7 definitions we tried (T6, T77).
@@ -47,8 +51,8 @@ recordings a 20-second 'pa-ta-ka' tracked swallowing. Research prototype, not a 
    computation on synthetic motion only (T13). Feasibility runs on ourselves are pending (#80).
 8. **"And the voice?"** Real data, but cross-sectional, one centre, Italian, one phone, not corrected for multiple
    comparisons. A signal worth testing, not a predictor; it does not feed the model (T98).
-9. **"How is this different from Lizio 2026?"** They predict tube placement within 6 months, once, from one visit
-   (263 patients). We forecast both outcomes as curves, update each visit and give which-comes-first.
+9. **"How is this different from Lizio 2026?"** They predict tube placement within 6 months from one visit
+   (263 patients). We forecast both outcomes as curves and give which-comes-first.
 10. **"Couldn't a doctor just extend the line?"** We tested exactly that: each patient's own decline extended in a
     straight line to the threshold. The model ranks patients better, C-index 0.80 vs 0.72 (tube) and 0.77 vs 0.69
     (breathing), +0.08 (95% CI 0.07–0.10) for both, and gives a probability, which a line can't (T140).
@@ -58,7 +62,21 @@ recordings a 20-second 'pa-ta-ka' tracked swallowing. Research prototype, not a 
 12. **"Privacy?"** The demo uses only synthetic patients, always labelled. PRO-ACT stays on one laptop, never in git.
     Audio and video in the phone tests never leave the browser except four summary numbers for the neck test.
 
+13. **"What does the current visit alone give you?"** Nearly everything. A Cox model that sees only today's visit ranks
+    patients as well as ours at 0, 6 and 12 months (C-index gap -0.01 to 0.00, T166). Ours beats a no-fit threshold rule
+    by 0.05 to 0.14. What we add is both risks, their order and a window, refreshed every visit.
+14. **"Did you reproduce Lizio?"** The specification, not their coefficients: age, bulbar subscore and FVC, refitted on
+    PRO-ACT for our proxy. AUC 0.80 against our 0.82 at the first visit and 0.86 at 6 months (T167). Their 0.91 is for
+    real gastrostomy in clinic patients, so it is not comparable.
+15. **"Does which-first ignore death?"** The app's estimate does, and assumes the two needs are independent. We tested
+    competing risks with death: same ranking, better calibrated (0.055 vs 0.087). The app has not switched yet; death
+    records cover only part of PRO-ACT (T168).
+16. **"How do your proxies compare with real tubes?"** PRO-ACT marks a questionnaire version "with gastrostomy". Among
+    1,431 patients first seen with it during follow-up, the proxy fired at or before that visit in 94%, a median of 98
+    days earlier. It is not specific: only 28% of those reaching the proxy had a tube recorded (T169).
+
 ## Never claim
+- That using the patient's history or trajectory makes the forecast more accurate (T166 says it does not).
 - That it is a diagnostic or medical device, or that it is validated for clinical use.
 - That it predicts real gastrostomy or NIV dates (it predicts proxies).
 - Any number from the synthetic cohort as evidence (synthetic C-index 0.87 is a pipeline check, T7).

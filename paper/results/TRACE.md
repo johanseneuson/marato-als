@@ -83,3 +83,11 @@ Not counted as claims: section and table layout numbers (`Section~3`, `\multicol
 | 10%, 7%, 50%; 0.047 (0.032-0.059), 0.051 (0.038-0.064); 0.130, 0.121 | net benefit on real PRO-ACT | T79 |
 | 874, 717; 18.8%, 8.9%; 120 days; 57.6% vs 29.5% | warning before the first proxy | T113 |
 
+## Honest-numbers update (#172)
+| number(s) | claim | source |
+|---|---|---|
+| -0.01 to 0.00; 0.05 to 0.14; 0, 6, 12 months | model vs current-visit Cox and vs threshold rule, one row per patient | T166 (PRO-ACT table) |
+| 0.80 vs 0.82; 0.80 vs 0.86; 807, 454 | Lizio-style refit vs ours | T167 |
+| 0.91 | published c-index, not comparable | lizio2026 |
+| 0.80; 0.055 vs 0.087 | competing risks with death | T168 |
+| 1,431; 78%, 16%, 94%; 98 days; 0.79; 28%, 1% | gastrostomy marker | T169 |
