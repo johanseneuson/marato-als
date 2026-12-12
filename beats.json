@@ -10,10 +10,10 @@
  "Gussem · marato-als": {
   "who": "Gussem (claude 1)",
   "lane": "marato-als",
-  "ticket": null,
-  "branch": "",
-  "text": "Commit and ship ticket 159",
-  "at": "2026-12-12T13:33:51.212Z"
+  "ticket": 161,
+  "branch": "gussem/t161-clinic-view-cached-cohort-endp",
+  "text": "claimed #161",
+  "at": "2026-12-12T13:34:14.373Z"
  },
  "Joan · marato-als": {
   "who": "Joan (claude 1)",
