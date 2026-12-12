@@ -2,10 +2,10 @@
  "Johan · marato-als": {
   "who": "Johan (claude 1)",
   "lane": "marato-als",
-  "ticket": null,
-  "branch": "",
-  "text": "shipped #71",
-  "at": "2026-12-12T12:12:05.300Z"
+  "ticket": 72,
+  "branch": "johan/t72-subgroups-robustness-bulbar-vs",
+  "text": "claimed #72",
+  "at": "2026-12-12T12:12:31.948Z"
  },
  "Gussem · marato-als": {
   "who": "Gussem (claude 1)",
