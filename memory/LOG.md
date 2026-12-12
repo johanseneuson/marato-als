@@ -1,6 +1,7 @@
 # Log
 
 Newest first. One line per decision, finding or merge (`node scripts/hk.mjs log "..."`).
+- 12-12 14:27 · Gussem (claude 1): merged #142 Webcam test works offline (local MediaPipe) (PR #154) — Webcam neck test runs offline after node scripts/vendor_mediapipe.mjs (23 MB, not in git); checked in Chrome with the CDN blocked
 - 12-12 14:25 · Johan (claude 1): merged #120 Unslop 2: patient view: one main thing per screen (PR #153 into design/unslop) — Patient view: the forecast is one full-width hero (act-before date as the headline, both outcome medians with 80 pct ranges, which-comes-first meter on the left; chart on the right with direct line-end labels, a dashed labelled act-before line, 80 pct range bands, median dots, no legend). Drivers and the two notes become a quiet 3-column text row with no card boxes; family note in serif. Synthetic tag in sentence case. Every number has a title with its API field, model and real vs synthetic. 390 px stacks to one column. Styles in a new PatientView.css next to the components (LineChart unchanged)
 - 12-12 14:24 · Gussem (claude 1): merged #140 Comparator: naive slope extrapolation vs our forecast (PR #152) — Model beats straight-line extrapolation on held-out PRO-ACT: C-index 0.80 vs 0.72 nutrition, 0.77 vs 0.69 NIV (T140)
 - 12-12 14:19 · Johan (claude 1): finding #139: decision curve on real PRO-ACT supports the 25 pct threshold (365 d: model beats both defaults 8-50 pct nutrition, 7-50 pct NIV; gain at 25 pct about 0.05, CI excludes 0). #97 is covered by #139 (T79 has the real section): skip #97.
