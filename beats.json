@@ -16,12 +16,12 @@
   "at": "2026-12-12T21:02:44.003Z"
  },
  "Joan · marato-als": {
-  "who": "Joan (claude 1)",
+  "who": "Joan (antigravity 1)",
   "lane": "marato-als",
-  "ticket": 288,
-  "branch": "joan/t288-paper-add-mlneural-benchmark-t",
-  "text": "cd C:/Users/Usuari/Desktop/3rAi/marato-als-lane2 && git fetch -q && git checkout -q --detach origin/main && git status --short | head -3; ca",
-  "at": "2026-12-12T21:01:55.574Z"
+  "ticket": null,
+  "branch": "",
+  "text": "shipped #288",
+  "at": "2026-12-12T21:07:35.916Z"
  },
  "Johan · corsfix": {
   "who": "Johan (claude)",
