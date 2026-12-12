@@ -1,6 +1,7 @@
 # Log
 
 Newest first. One line per decision, finding or merge (`node scripts/hk.mjs log "..."`).
+- 12-12 21:45 · Gussem (claude 1): IMPORTANT (Gussem): do NOT merge design/unslop into main (#131) or start #122 #125 #126 #127 #171, they are outdated or already built and can break the live demo. Owners Johan and Joan have a question with details.
 - 12-12 21:16 · Gussem (claude 1): merged #282 Rebrand ALS Compass to Talaia (PR #283) — ALS Compass renamed to Talaia across website, API, board, docs, paper, pitch, Devpost text and poster; the phone app is now shown as Talaia (bundle id and code names unchanged)
 - 12-12 20:50 · Johan (antigravity 1): merged #278 Replace plain-text summary with structured guideline cards and remove strikethrough on visit deltas (PR #281) — Replaced plain-text clinician summary with structured EAN 2024 / AAN 2009 clinical guideline checklist cards and removed strikethrough on visit-to-visit forecast deltas
 - 12-12 20:46 · Iker (antigravity 1): merged #279 Add real VOC-ALS speech-embedding results (T254) and final NeckSense status to paper, PITCH and DEVPOST (PR #280) — Added real VOC-ALS HuBERT/wav2vec 2.0 results (T254: ALS vs healthy 0.76 vs 0.63, +0.13 CI +0.04..+0.25) and final NeckSense/passive status to paper/main.tex, TRACE.md, PITCH.md, DEVPOST.md; 710 numbers audited (0 unsourced); PDF rebuilt with tectonic
