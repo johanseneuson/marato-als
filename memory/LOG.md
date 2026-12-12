@@ -1,6 +1,7 @@
 # Log
 
 Newest first. One line per decision, finding or merge (`node scripts/hk.mjs log "..."`).
+- 12-12 14:45 · Gussem (claude 1): merged #180 Fix last-digit differences found by scripts/repro.py (PR #181) — Numbers now match scripts/repro.py (19/19): first-visit Cox 0.71, NIV net benefit 0.051, warned 57.6%; nutrition useful range starts at 10%
 - 12-12 14:43 · Joan (claude 1): lane Joan 1 idle: left #166-#169 (need PRO-ACT, not on this machine) for a lane with data/raw/proact; #171-#173 wait on #131 and the analysis tickets
 - 12-12 14:42 · Joan (claude 1): merged #170 Demo text: fix the swallowing 3 to 2 driver contradiction and unsourced family lines (PR #179) — Demo patient S0001 stays below the nutrition proxy at day 180 (swallowing 3, speech 2, total 35 unchanged); mock forecast drivers are weight -2.6 kg and FVC 80 to 71; removed unsourced family claim and the 'not expected soon' reassurance (en/es/ca, explain.py); CONTRACT/DEVPOST examples 4 to 3; 117 tests pass
 - 12-12 14:42 · Gussem (claude 1): merged #162 Reproduce every headline number with one script (PR #178) — scripts/repro.py checks 20 headline numbers; on the Mac 16 match, 3 differ by one in the last digit (first-visit Cox 0.71 vs 0.72, NIV net benefit 0.051 vs 0.050, warned 57.6 vs 57.7), voice not checked (no audio)
