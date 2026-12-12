@@ -20,7 +20,8 @@ At follow-up visits the updated forecast had a C-index of 0.81 and 0.78, against
 predicts once at the first visit; at the first visit itself the two were equivalent. The advantage held under all 7 outcome
 definitions we tried. The gain therefore comes from
 updating, and discrimination rose as visits accumulated. The probability that NIV criteria come first separated the
-observed order with an AUC of 0.80. In real smartphone recordings (VOC-ALS), a
+observed order with an AUC of 0.80. The model also ranked patients better than extending each patient's own decline
+in a straight line (C-index 0.80 against 0.72 for nutrition, 0.77 against 0.69 for NIV). In real smartphone recordings (VOC-ALS), a
 syllable-repetition rate separated impaired swallowing with an AUC of 0.77, an exploratory bulbar signal. Validation is internal only, the outcomes are proxies, and the dashboard built on the model is a research
 prototype, not a medical device.
 
@@ -121,7 +122,15 @@ these are model associations, not causal effects.
 inverse-probability-of-censoring weighting, against a reference without covariates. Two comparators predict once, at the
 first visit: a progression-rate rule, $(48-\text{ALSFRS-R})/\text{months since onset}$, cut at 0.5 and 1.0 points per
 month (our cut-offs), and a Cox model on first-visit features. At later visits their forecasts are carried forward,
-conditioned on the patient still being event-free.
+conditioned on the patient still being event-free. A third comparator needs no training and mimics a judgement by eye:
+each patient's own decline in ALSFRS-R items and FVC, from a normal value at symptom onset, is extended in a straight
+line to the proxy threshold (weight, which has no value at onset, uses the recorded history).
+
+\textbf{Clinical usefulness.} For the threshold, we computed the net benefit of acting when the predicted risk by 180 or
+365 days reaches 25\%, against acting for everyone or for no one, on held-out visits (Kaplan--Meier estimate for censored
+rows, 200 patient bootstraps). For timing, in held-out patients meeting neither proxy at their first visit, a visit
+\emph{warns} when the ``act before'' day falls before the next recorded visit; lead time runs from the first warning to
+the first proxy.
 
 \subsection{Head-motion features (NeckSense)}
 An exploratory test records head orientation relative to a calibrated upright pose, either from earphone motion
@@ -199,6 +208,17 @@ where 37.5\% of patients already met the nutrition proxy at their first visit an
 0.65). Stricter definitions gave fewer events and equal or higher C-index; the NIV proxy defined by FVC alone reached
 0.87 against 0.74. Absolute values therefore depend on the cut-offs by a few points, but the main comparison does not.
 
+\textbf{Against straight-line extrapolation.} Extending each patient's decline reached a C-index of 0.72 for nutrition
+and 0.69 for NIV, against 0.80 and 0.77 for the model (gain 0.08 for both; 95\% CI 0.07--0.10), and an AUC at 180 days
+of 0.77 and 0.72 against 0.85 and 0.83. A variant using the slope from the first visit did worse (0.69 and 0.64).
+
+\textbf{Act-before threshold and warning time.} At 365 days the model's net benefit exceeded both default strategies for
+thresholds from 8\% (nutrition) and 7\% (NIV) up to 50\%; at 25\% the gain over the better default was 0.047 (95\% CI
+0.032--0.059) and 0.050 (0.037--0.063). At 180 days it was 0.130 and 0.121. The visit-to-visit warning is a stricter
+use of the same threshold: it flagged 18.8\% of the 874 patients who reached a proxy before they did (8.9\% false
+warnings among 717 who never did), a median of 120 days ahead. At about one false warning in three, updating warned
+57.7\% of patients before their first proxy, against 29.5\% for the once-only Cox model.
+
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/subgroups_proact.png}
@@ -254,8 +274,10 @@ cross-sectional, from one centre, Italian speakers and one phone model; it is un
 repetition task appears to have been paced rather than performed at maximum speed, and it says nothing about change
 over time or the timing of gastrostomy. Validation is
 internal, on trial participants who differ from clinic populations~\cite{zach2015}. External and prospective
-validation are needed before any clinical use. The 25\% ``act before'' threshold is a design choice; a decision-curve
-analysis to test it is implemented but has so far been run only on synthetic data, so we make no claim about it.
+validation are needed before any clinical use. The 25\% ``act before'' threshold is a design choice. The decision curve
+supports it for a fixed horizon, but as a warning before the next visit it is conservative and misses most events; the
+level to act on is for clinicians to set. The straight-line comparator is our own formalisation and does not capture a
+clinician's judgement.
 
 \section{Conclusion}
 Updating a two-outcome forecast at every visit improved discrimination at follow-up over forecasting once, on held-out

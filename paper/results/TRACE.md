@@ -74,3 +74,12 @@ v3 plus 25 new, all from T98 or the verified VOC-ALS descriptor) and all account
 | 25% | act-before threshold; decision curve run only on SYNTHETIC data, so no claim made | T7 (*design*), T79 |
 
 Not counted as claims: section and table layout numbers (`Section~3`, `\multicolumn{3}`), the `R^2` exponent.
+
+## Paper v5 (#157)
+| number(s) | claim | source |
+|---|---|---|
+| 0.80 vs 0.72, 0.77 vs 0.69; gain 0.08 (0.07-0.10); AUC180 0.77 / 0.72; 0.69 / 0.64 | model vs straight-line extrapolation | T140 |
+| 200 bootstraps; 25%; 180 / 365 days | decision-curve settings | T79 (*design*) |
+| 8%, 7%, 50%; 0.047 (0.032-0.059), 0.050 (0.037-0.063); 0.130, 0.121 | net benefit on real PRO-ACT | T79 |
+| 874, 717; 18.8%, 8.9%; 120 days; 57.7% vs 29.5% | warning before the first proxy | T113 |
+
