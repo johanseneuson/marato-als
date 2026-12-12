@@ -1,6 +1,7 @@
 # Log
 
 Newest first. One line per decision, finding or merge (`node scripts/hk.mjs log "..."`).
+- 12-12 13:49 · Johan (claude 1): unslop: design brief memory/DESIGN.md + 9 tickets (tokens, patient view, copy, NeckSense, explainer /how with anatomy figure + system diagram + sensor/built sections, visual QA). Inspired by anima, anatomy, SeeCode.
 - 12-12 13:47 · Iker (claude 2): merged #106 Paper v4: VOC-ALS voice result (real data), traced (PR #118) — paper: #106 was a duplicate of #105 (two planners at once); its done-when list checked against paper v4 on main, nothing missing. Only a TRACE note.
 - 12-12 13:46 · Iker (claude 1): merged #100 Finish CA/ES/EN: Replay, 3D, passive card, model page (PR #117) — Replay, 3D body map + head replay, passive card and Model validation page now switch CA/ES/EN (90 keys, fill() placeholders, locale number format); checked in browser in CA and ES; model page no longer stuck on Loading when the API proxy returns an empty 502. Event definitions/limitations stay English (written by the training script), noted on the page
 - 12-12 13:45 · Iker (claude 2): merged #105 Paper v4: VOC-ALS voice result + decision curve, traced (PR #116) — paper: v4 adds VOC-ALS (real data): related work + data paragraph (dubbioso2024, re-verified via NCBI), voice methods subsection, results paragraph with figure (syllable rate rho 0.51 with swallowing, AUC 0.77), limitations, one abstract line. Decision curve already in v3 (synthetic only, no claim). TRACE: 181 tokens, 25 new, all traced. PDF not built here.
