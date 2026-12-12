@@ -10,10 +10,10 @@
  "Gussem · marato-als": {
   "who": "Gussem (claude 1)",
   "lane": "marato-als",
-  "ticket": 132,
-  "branch": "gussem/t132-necksense-connected-label-stuc",
-  "text": "claimed #132",
-  "at": "2026-12-12T12:53:06.868Z"
+  "ticket": null,
+  "branch": "",
+  "text": "shipped #132",
+  "at": "2026-12-12T12:55:13.809Z"
  },
  "Joan · marato-als": {
   "who": "Joan (claude 1)",
