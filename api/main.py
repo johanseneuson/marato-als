@@ -12,10 +12,14 @@ from pathlib import Path
 
 import re
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 from fastapi.responses import FileResponse
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel, ConfigDict
+from typing import Annotated
+
+from pydantic import BaseModel, ConfigDict, Field
 
 from core import summaries
 from core.forecast import load_model
@@ -28,32 +32,44 @@ MODELS = ROOT / "data" / "models"
 FIGURES = ROOT / "paper" / "figures"
 
 
+# Plausible ranges: anything outside is a typo or a broken client, answered with 422 instead of a silent forecast.
+# NaN and infinity are refused everywhere (they would also break JSON on the way out).
+MAX_VISITS = 200
+Item = Annotated[int, Field(ge=0, le=4)]
+Day = Annotated[int, Field(ge=0, le=36_500)]
+
+
+def num(lo: float, hi: float):
+    return Annotated[float, Field(ge=lo, le=hi)]
+
+
 class SensorIn(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    neck_peak_vel_dps: float | None = None
-    neck_smoothness: float | None = None
-    neck_offplane_ratio: float | None = None
-    hold_s: float | None = None
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+    neck_peak_vel_dps: num(0, 2000) | None = None
+    neck_smoothness: num(-100, 100) | None = None
+    neck_offplane_ratio: num(0, 10) | None = None
+    hold_s: num(0, 600) | None = None
 
 
 class VisitIn(BaseModel):
-    patient_id: str
+    model_config = ConfigDict(allow_inf_nan=False)
+    patient_id: Annotated[str, Field(min_length=1, max_length=64)]
     synthetic: bool
-    visit_day: int
-    alsfrs: dict[str, int | None]
-    alsfrs_total: int | None = None
-    weight_kg: float | None = None
-    weight_baseline_kg: float | None = None
-    fvc_pct_pred: float | None = None
+    visit_day: Day
+    alsfrs: dict[str, Item | None]
+    alsfrs_total: Annotated[int, Field(ge=0, le=48)] | None = None
+    weight_kg: num(10, 400) | None = None
+    weight_baseline_kg: num(10, 400) | None = None
+    fvc_pct_pred: num(0, 250) | None = None
     onset: str | None = None
-    age: int | None = None
+    age: Annotated[int, Field(ge=0, le=120)] | None = None
     sex: str | None = None
-    days_since_onset: int | None = None
+    days_since_onset: Day | None = None
     sensor: SensorIn | None = None
 
 
 class ForecastIn(BaseModel):
-    visits: list[VisitIn]
+    visits: Annotated[list[VisitIn], Field(max_length=MAX_VISITS)]
 
 
 class SummaryIn(BaseModel):
@@ -82,6 +98,12 @@ def create_app(model=None, patients: dict[str, list[dict]] | None = None) -> Fas
     current = {"patient_id": next(iter(patients), None)}  # the patient on screen, for sensor readings
     latest = {"seq": 0, "patient_id": None, "received_at": None}  # last NeckSense reading, for the live dashboard
     app = FastAPI(title="ALS Compass API (research prototype)")
+
+    @app.exception_handler(RequestValidationError)
+    async def bad_request(_: Request, exc: RequestValidationError) -> JSONResponse:
+        # FastAPI echoes the rejected input; NaN/inf there would make the error itself fail as a 500.
+        detail = [{"loc": list(e.get("loc", ())), "msg": str(e.get("msg", "invalid"))} for e in exc.errors()]
+        return JSONResponse({"detail": detail}, status_code=422)
     app.add_middleware(CORSMiddleware, allow_methods=["*"], allow_headers=["*"],
                        allow_origin_regex=r"http://(localhost|127\.0\.0\.1)(:\d+)?")
 
@@ -128,7 +150,10 @@ def create_app(model=None, patients: dict[str, list[dict]] | None = None) -> Fas
                            "model": "mock"}
         if visits[-1]["days_since_onset"] is None or visits[-1]["age"] is None:
             raise HTTPException(422, "age and days_since_onset are required")
-        return model.predict(visits)
+        try:
+            return model.predict(visits)
+        except (ValueError, KeyError, TypeError, ZeroDivisionError, OverflowError) as e:
+            raise HTTPException(422, f"cannot forecast from these visits: {e}") from e
 
     @app.post("/api/summary")
     def summary(body: SummaryIn) -> dict:
@@ -136,8 +161,8 @@ def create_app(model=None, patients: dict[str, list[dict]] | None = None) -> Fas
             raise HTTPException(422, f"lang must be one of {summaries.LANGS}")
         try:
             return summaries.summarize(body.forecast, body.lang)
-        except (KeyError, TypeError) as e:
-            raise HTTPException(422, f"not a forecast: missing {e}") from e
+        except (KeyError, TypeError, AttributeError, ValueError, IndexError) as e:
+            raise HTTPException(422, f"not a forecast: {type(e).__name__} {e}") from e
 
     @app.get("/api/model")
     def model_card() -> dict:
