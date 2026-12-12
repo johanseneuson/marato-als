@@ -2,6 +2,7 @@ import { OrbitControls } from "@react-three/drei";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { useRef, useState } from "react";
 import type { Group } from "three";
+import { fill, useT } from "../i18n";
 import type { Sensor, Visit } from "../types";
 import { hasSensor } from "./domains";
 
@@ -59,6 +60,7 @@ function Head({ sensor, ghost, opacity, playing }: { sensor: Sensor; ghost: bool
 
 export default function HeadReplay({ shown, start }: { shown: Visit[]; start: number }) {
   const [playing, setPlaying] = useState(true);
+  const t = useT();
   const tests = shown.filter((v) => hasSensor(v.sensor));
   const latest = tests[tests.length - 1];
   const ghosts = tests.slice(0, -1);
@@ -82,18 +84,18 @@ export default function HeadReplay({ shown, start }: { shown: Visit[]; start: nu
             <OrbitControls enableZoom={false} enablePan={false} />
           </Canvas>
         ) : (
-          <p className="muted three-empty">No neck test up to this visit. Run the NeckSense test to add one.</p>
+          <p className="muted three-empty">{t("noNeckYet")}</p>
         )}
       </div>
       {latest && (
         <>
           <table className="three-tests">
-            <thead><tr><th></th><th>Test</th><th>Peak speed</th><th>Smoothness</th><th>Off-plane</th></tr></thead>
+            <thead><tr><th></th><th>{t("thTest")}</th><th>{t("thPeak")}</th><th>{t("thSmooth")}</th><th>{t("thOffPlane")}</th></tr></thead>
             <tbody>
               {tests.map((v) => (
                 <tr key={v.visit_day} className={v === latest ? "now" : ""}>
                   <td><i className={v === latest ? "swatch-now" : "swatch-ghost"} /></td>
-                  <td>month {month(v)}{v === latest ? " (solid)" : " (ghost)"}</td>
+                  <td>{fill(t("monthN"), { n: month(v) })} {v === latest ? t("solid") : t("ghost")}</td>
                   <td>{Math.round(v.sensor!.neck_peak_vel_dps!)} °/s</td>
                   <td>{v.sensor!.neck_smoothness?.toFixed(1) ?? "–"}</td>
                   <td>{v.sensor!.neck_offplane_ratio?.toFixed(2) ?? "–"}</td>
@@ -102,9 +104,8 @@ export default function HeadReplay({ shown, start }: { shown: Visit[]; start: nu
             </tbody>
           </table>
           <p className="small muted">
-            <button className="link" onClick={() => setPlaying(!playing)}>{playing ? "Pause" : "Play"}</button>{" "}
-            Illustrative replay built from the test's summary features (speed, smoothness, off-plane ratio), not the raw
-            recording; nod range fixed at 35° [assumed].
+            <button className="link" onClick={() => setPlaying(!playing)}>{playing ? t("pauseWord") : t("play")}</button>{" "}
+            {t("replayNote")}
           </p>
         </>
       )}

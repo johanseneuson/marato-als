@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { getForecast } from "../api";
-import { months } from "../format";
+import { fill, monthsIn, useLang, useT } from "../i18n";
 import type { EventForecast, Forecast, Visit } from "../types";
 import "./replay.css";
 
@@ -23,7 +23,9 @@ export function usePrevious(visits: Visit[], upTo: number): Forecast | null {
 }
 
 function Moved({ label, before, after }: { label: string; before: EventForecast; after: EventForecast }) {
-  const show = (f: EventForecast) => (f.p90_days === 0 ? "met" : months(f.median_days));
+  const lang = useLang();
+  const t = useT();
+  const show = (f: EventForecast) => (f.p90_days === 0 ? t("met") : monthsIn(lang, f.median_days));
   const tone = after.median_days < before.median_days ? "sooner" : after.median_days > before.median_days ? "later" : "";
   return (
     <span className="moved">
@@ -42,6 +44,7 @@ interface Props {
 
 export default function Replay({ visits, upTo, onChange, forecast, previous }: Props) {
   const [playing, setPlaying] = useState(false);
+  const t = useT();
   const last = visits.length - 1;
 
   useEffect(() => {
@@ -76,29 +79,29 @@ export default function Replay({ visits, upTo, onChange, forecast, previous }: P
     <div className="replay">
       <div className="replay-controls">
         <button className="replay-play" onClick={playing ? () => setPlaying(false) : play} disabled={last === 0}>
-          {playing ? "❚❚ Pause" : "▶ Replay"}
+          {playing ? t("pause") : t("replay")}
         </button>
-        <nav aria-label="Visit the forecast is made from">
+        <nav aria-label={t("visitNavAria")}>
           {visits.map((v, i) => (
             <button key={v.visit_day} className={i === upTo ? "on" : i < upTo ? "past" : ""}
               onClick={() => { setPlaying(false); onChange(i); }}>
-              Visit {i + 1}
-              <small>month {Math.round((v.visit_day - start) / 30.44)}</small>
+              {fill(t("visitN"), { n: i + 1 })}
+              <small>{fill(t("monthN"), { n: Math.round((v.visit_day - start) / 30.44) })}</small>
             </button>
           ))}
         </nav>
-        <button onClick={() => onChange(upTo + 1)} disabled={upTo >= last}>Add next visit →</button>
+        <button onClick={() => onChange(upTo + 1)} disabled={upTo >= last}>{t("addNextVisit")}</button>
       </div>
       <p className="replay-moved" aria-live="polite">
         {current && previous ? (
           <>
-            Since visit {upTo}:
-            <Moved label="Nutrition" before={previous.nutrition} after={current.nutrition} />
-            <Moved label="Breathing" before={previous.niv} after={current.niv} />
-            <span className="muted">dashed lines show the previous forecast</span>
+            {fill(t("sinceVisit"), { n: upTo })}
+            <Moved label={t("nutritionShort")} before={previous.nutrition} after={current.nutrition} />
+            <Moved label={t("breathingShort")} before={previous.niv} after={current.niv} />
+            <span className="muted">{t("dashedPrevious")}</span>
           </>
         ) : (
-          upTo === 0 && "First visit: add the next one to see the forecast move."
+          upTo === 0 && t("firstVisitReplay")
         )}
       </p>
     </div>

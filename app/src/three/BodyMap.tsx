@@ -2,6 +2,7 @@ import { OrbitControls } from "@react-three/drei";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { useMemo, useRef, useState } from "react";
 import type { Color, Mesh, MeshStandardMaterial } from "three";
+import { fill, type Key, useT } from "../i18n";
 import type { Visit } from "../types";
 import { DOMAINS, type Domain, domainScore, hasSensor, lossColor, lost } from "./domains";
 
@@ -50,7 +51,7 @@ function Part({ shape, color, worse, hovered, onHover }: {
 
 export interface RegionState { loss: number | null; worse: boolean; text: string }
 
-export function regionStates(shown: Visit[]): Record<Region, RegionState> {
+export function regionStates(shown: Visit[], t: (key: Key) => string = (k) => k): Record<Region, RegionState> {
   const now = shown[shown.length - 1];
   const before = shown.length > 1 ? shown[shown.length - 2] : null;
   const out = {} as Record<Region, RegionState>;
@@ -58,25 +59,26 @@ export function regionStates(shown: Visit[]): Record<Region, RegionState> {
     const score = domainScore(now, d);
     const prev = before ? domainScore(before, d) : null;
     out[d] = { loss: lost(score), worse: score !== null && prev !== null && score < prev,
-      text: score === null ? "not scored" : `${score} / 12${prev !== null && score !== prev ? ` (was ${prev})` : ""}` };
+      text: score === null ? t("notScored") : `${score} / 12${prev !== null && score !== prev ? ` (${fill(t("wasN"), { n: prev })})` : ""}` };
   }
   // Neck: no ALSFRS-R item; coloured by peak speed of the latest neck test against the patient's first one.
   const tests = shown.filter((v) => hasSensor(v.sensor));
   const first = tests[0]?.sensor?.neck_peak_vel_dps ?? null;
   const latest = hasSensor(now.sensor) ? now.sensor.neck_peak_vel_dps : null;
   out.neck = latest === null || first === null
-    ? { loss: null, worse: false, text: "no neck test at this visit" }
+    ? { loss: null, worse: false, text: t("noNeckAtVisit") }
     : { loss: Math.max(0, 1 - latest / first) * 2, worse: tests.length > 1 && latest < first,
-        text: `${Math.round(latest)} °/s peak${tests.length > 1 ? ` (first test ${Math.round(first)})` : " (first test)"}` };
+        text: `${fill(t("neckPeak"), { v: Math.round(latest) })} (${tests.length > 1 ? fill(t("firstTestN"), { v: Math.round(first) }) : t("firstTest")})` };
   return out;
 }
 
-const LABELS: Record<Region, string> = { ...Object.fromEntries(Object.entries(DOMAINS).map(([k, v]) => [k, v.label])),
-  neck: "Neck (NeckSense test)" } as Record<Region, string>;
+const LABELS: Record<Region, Key> = { bulbar: "domBulbar", fine: "domFine", gross: "domGross", respiratory: "domResp",
+  neck: "domNeck" };
 
 export default function BodyMap({ shown }: { shown: Visit[] }) {
   const [hover, setHover] = useState<Region | null>(null);
-  const states = useMemo(() => regionStates(shown), [shown]);
+  const t = useT();
+  const states = useMemo(() => regionStates(shown, t), [shown, t]);
   const colors = useMemo(() => Object.fromEntries(
     Object.entries(states).map(([r, s]) => [r, lossColor(s.loss)])) as Record<Region, Color>, [states]);
   const neutral = useMemo(() => lossColor(0), []);
@@ -102,14 +104,14 @@ export default function BodyMap({ shown }: { shown: Visit[] }) {
         {(Object.keys(LABELS) as Region[]).map((r) => (
           <li key={r} className={r === hover ? "on" : ""} onMouseEnter={() => setHover(r)} onMouseLeave={() => setHover(null)}>
             <i style={{ background: `#${colors[r].getHexString()}` }} />
-            <span>{LABELS[r]}</span>
+            <span>{t(LABELS[r])}</span>
             <strong className={states[r].worse ? "sooner" : ""}>{states[r].text}</strong>
           </li>
         ))}
       </ul>
       <div className="three-scale small muted">
-        <span>full function</span><i className="ramp" /><span>lost</span>
-        <span className="pulse-note">pulsing = worse than the previous visit</span>
+        <span>{t("fullFunction")}</span><i className="ramp" /><span>{t("lostFunction")}</span>
+        <span className="pulse-note">{t("pulsingNote")}</span>
       </div>
     </div>
   );
