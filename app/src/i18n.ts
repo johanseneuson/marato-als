@@ -511,8 +511,7 @@ const STORE = "als_lang";
 const initial = (): Lang => {
   const saved = typeof localStorage === "undefined" ? null : localStorage.getItem(STORE);
   if (saved === "en" || saved === "es" || saved === "ca") return saved;
-  const nav = typeof navigator === "undefined" ? "" : navigator.language.slice(0, 2);
-  return nav === "ca" || nav === "es" ? nav : "en";
+  return "ca";
 };
 
 let current: Lang = initial();

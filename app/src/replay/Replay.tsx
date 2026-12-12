@@ -78,32 +78,39 @@ export default function Replay({ visits, upTo, onChange, forecast, previous }: P
   return (
     <div className="replay">
       <div className="replay-controls">
-        <button className="replay-play" onClick={playing ? () => setPlaying(false) : play} disabled={last === 0}>
-          {playing ? t("pause") : t("replay")}
+        <button
+          type="button"
+          className="replay-play"
+          onClick={playing ? () => setPlaying(false) : play}
+          disabled={last === 0}
+          aria-label={playing ? t("pause") : t("replay")}
+          title={playing ? t("pause") : t("replay")}
+        >
+          {playing ? "❚❚" : "▶"}
         </button>
-        <nav aria-label={t("visitNavAria")}>
+        <nav className="replay-seg" aria-label={t("visitNavAria")}>
           {visits.map((v, i) => (
-            <button key={v.visit_day} className={i === upTo ? "on" : i < upTo ? "past" : ""}
-              onClick={() => { setPlaying(false); onChange(i); }}>
+            <button
+              key={v.visit_day}
+              type="button"
+              className={i === upTo ? "on" : i < upTo ? "past" : ""}
+              onClick={() => {
+                setPlaying(false);
+                onChange(i);
+              }}
+            >
               {fill(t("visitN"), { n: i + 1 })}
-              <small>{fill(t("monthN"), { n: Math.round((v.visit_day - start) / 30.44) })}</small>
+              <span className="replay-mo"> · {fill(t("monthN"), { n: Math.round((v.visit_day - start) / 30.44) })}</span>
             </button>
           ))}
         </nav>
-        <button onClick={() => onChange(upTo + 1)} disabled={upTo >= last}>{t("addNextVisit")}</button>
       </div>
-      <p className="replay-moved" aria-live="polite">
-        {current && previous ? (
-          <>
-            {fill(t("sinceVisit"), { n: upTo })}
-            <Moved label={t("nutritionShort")} before={previous.nutrition} after={current.nutrition} />
-            <Moved label={t("breathingShort")} before={previous.niv} after={current.niv} />
-            <span className="muted">{t("dashedPrevious")}</span>
-          </>
-        ) : (
-          upTo === 0 && t("firstVisitReplay")
-        )}
-      </p>
+      {current && previous && (
+        <div className="replay-moved" aria-live="polite">
+          <Moved label={t("nutritionShort")} before={previous.nutrition} after={current.nutrition} />
+          <Moved label={t("breathingShort")} before={previous.niv} after={current.niv} />
+        </div>
+      )}
     </div>
   );
 }

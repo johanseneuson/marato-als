@@ -1,87 +1,156 @@
-import { OrbitControls } from "@react-three/drei";
+import { ContactShadows, Environment, OrbitControls, useGLTF } from "@react-three/drei";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { useRef, useState } from "react";
-import type { Group } from "three";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import * as THREE from "three";
 import { fill, useT } from "../i18n";
 import type { Sensor, Visit } from "../types";
 import { hasSensor } from "./domains";
 
-// The sensor sends 4 summary features, not the recording, so the replay is illustrative: a nod whose speed,
-// jerkiness and off-plane wobble come from those features. AMPLITUDE is an assumption, not measured.
-const AMPLITUDE = (35 * Math.PI) / 180;
+const AMPLITUDE = (18 * Math.PI) / 180;
 const DEG = Math.PI / 180;
+const SLOW_MOTION = 0.35;
 
 export function motion(s: Sensor, t: number) {
-  const peak = (s.neck_peak_vel_dps ?? 0) * DEG; // rad/s
-  const w = peak / AMPLITUDE; // a sine nod of this amplitude reaches the peak speed
-  const jerk = Math.min(1, Math.max(0, (-(s.neck_smoothness ?? -5) - 5) / 4)); // LDLJ -5 smooth … -9 jerky
-  const tremor = jerk * 4 * DEG * (Math.sin(t * 33) + 0.6 * Math.sin(t * 51 + 1.3));
-  const off = (s.neck_offplane_ratio ?? 0) * AMPLITUDE;
+  const peak = Math.min(200, Math.max(30, s.neck_peak_vel_dps ?? 100)) * DEG;
+  const w = (peak / (35 * DEG)) * SLOW_MOTION;
+  const jerk = Math.min(1, Math.max(0, (-(s.neck_smoothness ?? -5) - 5) / 5));
+  const hesitation = jerk * 1.8 * DEG * Math.sin(w * t * 3 + 0.6);
+  const off = Math.min(0.45, s.neck_offplane_ratio ?? 0) * AMPLITUDE * 0.6;
+  const s1 = Math.sin(w * t);
+  const eased = s1 - 0.08 * s1 * s1 * s1;
   return {
-    pitch: AMPLITUDE * Math.sin(w * t) + tremor,
-    yaw: off * Math.sin(0.5 * w * t + 1),
-    roll: 0.5 * off * Math.sin(0.7 * w * t + 2),
+    pitch: AMPLITUDE * eased + hesitation,
+    yaw: off * Math.sin(0.5 * w * t + 0.8),
+    roll: 0.3 * off * Math.sin(0.65 * w * t + 1.5),
   };
 }
 
-function Head({ sensor, ghost, opacity, playing }: { sensor: Sensor; ghost: boolean; opacity: number; playing: boolean }) {
-  const pivot = useRef<Group>(null);
+/**
+ * Crisp Blender-built head bust with AirPods Pro + a clean sagittal dotted crown arc
+ * sweeping over the top of the head whose blue pulse follows the live pitch angle.
+ */
+function HeadWithCrownTrail({ sensor, playing }: { sensor: Sensor; playing: boolean }) {
+  const { scene } = useGLTF("/models/head_airpods.glb");
+  const headBone = useRef<THREE.Object3D | null>(null);
+  const restRot = useRef(new THREE.Euler());
   const time = useRef(0);
+
+  useEffect(() => {
+    scene.traverse((obj) => {
+      if ((obj as THREE.Mesh).isMesh) {
+        const mat = (obj as THREE.Mesh).material;
+        if (Array.isArray(mat)) mat.forEach((m) => (m.side = THREE.DoubleSide));
+        else if (mat) mat.side = THREE.DoubleSide;
+      }
+    });
+    const bone = scene.getObjectByName("Head") ?? null;
+    headBone.current = bone;
+    if (bone) restRot.current.copy(bone.rotation);
+  }, [scene]);
+
+  // 25 fine dots concentric with the cervical neck joint (y = -0.72 + 0.56 = -0.16), radius 1.08
+  // (head crown is at r = 0.89 from neck pivot -> constant 0.19 clearance at every pitch angle)
+  const ARC_N = 25;
+  const ARC_BACK = (-28 * Math.PI) / 180;
+  const ARC_FRONT = (34 * Math.PI) / 180;
+  const ARC_R = 1.08;
+  const arcCenterY = -0.16;
+  const arcAngles = useMemo(
+    () => Array.from({ length: ARC_N }, (_, i) => ARC_BACK + (i / (ARC_N - 1)) * (ARC_FRONT - ARC_BACK)),
+    [ARC_BACK, ARC_FRONT],
+  );
+
+  const dotRefs = useRef<(THREE.Mesh | null)[]>([]);
+  const colorIdle = useMemo(() => new THREE.Color("#cbd5e1"), []);
+  const colorActive = useMemo(() => new THREE.Color("#1d4ed8"), []);
+  const tmpColor = useMemo(() => new THREE.Color(), []);
+  const curPitch = useRef(0);
+
   useFrame((_, dt) => {
-    if (!pivot.current) return;
-    if (playing) time.current += dt;
+    if (!headBone.current) return;
+    if (playing) time.current += Math.min(dt, 0.05);
+
     const m = motion(sensor, time.current);
-    pivot.current.rotation.set(m.pitch, m.yaw, m.roll);
+    curPitch.current = THREE.MathUtils.lerp(curPitch.current, m.pitch, 0.14);
+    headBone.current.rotation.x = THREE.MathUtils.lerp(headBone.current.rotation.x, restRot.current.x + m.pitch, 0.14);
+    headBone.current.rotation.y = THREE.MathUtils.lerp(headBone.current.rotation.y, restRot.current.y + m.yaw, 0.14);
+    headBone.current.rotation.z = THREE.MathUtils.lerp(headBone.current.rotation.z, restRot.current.z + m.roll, 0.14);
+
+    // Map current neck pitch (-AMPLITUDE..+AMPLITUDE) across the crown arc
+    const toArc = (p: number) => {
+      const u = (p + AMPLITUDE) / (2 * AMPLITUDE);
+      return ARC_BACK * 0.85 + u * (ARC_FRONT * 0.88 - ARC_BACK * 0.85);
+    };
+    const activeAngle = toArc(curPitch.current);
+    const past = motion(sensor, Math.max(0, time.current - 0.32));
+    const tailAngle = toArc(past.pitch);
+    const lo = Math.min(activeAngle, tailAngle);
+    const hi = Math.max(activeAngle, tailAngle);
+
+    for (let i = 0; i < ARC_N; i++) {
+      const dot = dotRefs.current[i];
+      if (!dot) continue;
+      const a = arcAngles[i];
+      const distHead = Math.abs(a - activeAngle);
+      const inWake = a >= lo - 0.05 && a <= hi + 0.05;
+      const headGlow = Math.exp(-(distHead * distHead) / 0.018);
+      const wakeGlow = inWake ? 0.55 * Math.exp(-distHead / 0.35) : 0;
+      const intensity = Math.min(1, Math.max(headGlow, wakeGlow));
+
+      dot.scale.setScalar(0.65 + 0.85 * intensity);
+      const mat = dot.material as THREE.MeshBasicMaterial;
+      tmpColor.copy(colorIdle).lerp(colorActive, intensity);
+      mat.color.copy(tmpColor);
+      mat.opacity = 0.28 + 0.72 * intensity;
+    }
   });
-  const material = ghost
-    ? <meshStandardMaterial color="#6f93c4" transparent opacity={opacity} depthWrite={false} roughness={0.4} />
-    : <meshStandardMaterial color="#e6d3c3" roughness={0.6} />;
+
   return (
-    <group ref={pivot}>
-      {/* pivot at the base of the skull */}
-      <mesh position={[0, 0.62, 0]} scale={[0.9, 1.08, 1]}><sphereGeometry args={[0.6, 40, 30]} />{material}</mesh>
-      <mesh position={[0, 0.5, 0.6]} rotation={[Math.PI / 2, 0, 0]}><coneGeometry args={[0.09, 0.22, 16]} />{material}</mesh>
-      {[-1, 1].map((side) => (
-        <group key={side}>
-          <mesh position={[side * 0.2, 0.74, 0.5]}><sphereGeometry args={[0.055, 12, 10]} />
-            {ghost ? material : <meshStandardMaterial color="#2b2b2b" roughness={0.3} />}</mesh>
-          <mesh position={[side * 0.55, 0.6, 0]} scale={[0.4, 1, 0.7]}><sphereGeometry args={[0.15, 16, 12]} />{material}</mesh>
-          {!ghost && (
-            <mesh position={[side * 0.6, 0.48, 0.05]}>
-              <capsuleGeometry args={[0.045, 0.14, 6, 12]} />
-              <meshStandardMaterial color="#fbfbfb" roughness={0.25} />
-            </mesh>
-          )}
-        </group>
+    <group>
+      <group position={[0, -0.72, 0]}>
+        <primitive object={scene} />
+      </group>
+      {/* Sagittal dotted arc concentric with the cervical neck joint */}
+      {arcAngles.map((a, i) => (
+        <mesh
+          key={i}
+          ref={(el) => {
+            dotRefs.current[i] = el;
+          }}
+          position={[0, arcCenterY + Math.cos(a) * ARC_R, Math.sin(a) * ARC_R]}
+        >
+          <sphereGeometry args={[0.013, 12, 12]} />
+          <meshBasicMaterial color="#cbd5e1" transparent opacity={0.4} depthWrite={false} />
+        </mesh>
       ))}
     </group>
   );
 }
+
+useGLTF.preload("/models/head_airpods.glb");
 
 export default function HeadReplay({ shown, start }: { shown: Visit[]; start: number }) {
   const [playing, setPlaying] = useState(true);
   const t = useT();
   const tests = shown.filter((v) => hasSensor(v.sensor));
   const latest = tests[tests.length - 1];
-  const ghosts = tests.slice(0, -1);
   const month = (v: Visit) => Math.round((v.visit_day - start) / 30.44);
 
   return (
     <div className="three-panel">
       <div className="three-canvas" aria-label="Head motion replay from NeckSense features">
         {latest ? (
-          <Canvas camera={{ position: [2.6, 0.9, 3.0], fov: 35 }} dpr={[1, 2]}>
-            <ambientLight intensity={0.8} />
-            <directionalLight position={[3, 4, 5]} intensity={1.5} />
-            <group position={[0, -0.6, 0]}>
-              <mesh position={[0, -0.25, 0]}><cylinderGeometry args={[0.24, 0.3, 0.5, 24]} />
-                <meshStandardMaterial color="#d8c4b3" roughness={0.7} /></mesh>
-              {ghosts.map((v, i) => (
-                <Head key={v.visit_day} sensor={v.sensor!} ghost playing={playing} opacity={0.12 + (0.16 * (i + 1)) / ghosts.length} />
-              ))}
-              <Head sensor={latest.sensor!} ghost={false} opacity={1} playing={playing} />
-            </group>
-            <OrbitControls enableZoom={false} enablePan={false} />
+          <Canvas camera={{ position: [1.85, 0.35, 2.45], fov: 35 }} dpr={[1, 2]}>
+            <color attach="background" args={["#f6f6f5"]} />
+            <ambientLight intensity={0.55} />
+            <directionalLight position={[3, 5, 4]} intensity={1.15} />
+            <directionalLight position={[-3, 2, -3]} intensity={0.45} color="#dbe8f8" />
+            <Suspense fallback={null}>
+              <Environment preset="studio" environmentIntensity={0.38} />
+              <HeadWithCrownTrail sensor={latest.sensor!} playing={playing} />
+              <ContactShadows position={[0, -0.74, 0]} opacity={0.22} scale={2.6} blur={2.4} far={2.2} />
+            </Suspense>
+            <OrbitControls target={[0, 0.08, 0]} enableZoom={false} enablePan={false} />
           </Canvas>
         ) : (
           <p className="muted three-empty">{t("noNeckYet")}</p>
@@ -90,12 +159,24 @@ export default function HeadReplay({ shown, start }: { shown: Visit[]; start: nu
       {latest && (
         <>
           <table className="three-tests">
-            <thead><tr><th></th><th>{t("thTest")}</th><th>{t("thPeak")}</th><th>{t("thSmooth")}</th><th>{t("thOffPlane")}</th></tr></thead>
+            <thead>
+              <tr>
+                <th />
+                <th>{t("thTest")}</th>
+                <th>{t("thPeak")}</th>
+                <th>{t("thSmooth")}</th>
+                <th>{t("thOffPlane")}</th>
+              </tr>
+            </thead>
             <tbody>
               {tests.map((v) => (
                 <tr key={v.visit_day} className={v === latest ? "now" : ""}>
-                  <td><i className={v === latest ? "swatch-now" : "swatch-ghost"} /></td>
-                  <td>{fill(t("monthN"), { n: month(v) })} {v === latest ? t("solid") : t("ghost")}</td>
+                  <td>
+                    <i className={v === latest ? "swatch-now" : "swatch-ghost"} />
+                  </td>
+                  <td>
+                    {fill(t("monthN"), { n: month(v) })} {v === latest ? t("solid") : t("ghost")}
+                  </td>
                   <td>{Math.round(v.sensor!.neck_peak_vel_dps!)} °/s</td>
                   <td>{v.sensor!.neck_smoothness?.toFixed(1) ?? "–"}</td>
                   <td>{v.sensor!.neck_offplane_ratio?.toFixed(2) ?? "–"}</td>
@@ -104,7 +185,9 @@ export default function HeadReplay({ shown, start }: { shown: Visit[]; start: nu
             </tbody>
           </table>
           <p className="small muted">
-            <button className="link" onClick={() => setPlaying(!playing)}>{playing ? t("pauseWord") : t("play")}</button>{" "}
+            <button className="link" onClick={() => setPlaying(!playing)}>
+              {playing ? t("pauseWord") : t("play")}
+            </button>{" "}
             {t("replayNote")}
           </p>
         </>
