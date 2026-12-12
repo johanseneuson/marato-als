@@ -10,10 +10,10 @@
  "Gussem · marato-als": {
   "who": "Gussem (claude 1)",
   "lane": "marato-als",
-  "ticket": null,
-  "branch": "",
-  "text": "Install XcodeGen with Homebrew",
-  "at": "2026-12-12T11:48:08.623Z"
+  "ticket": 59,
+  "branch": "gussem/t59-necksense-ios-hold-s-matches-t",
+  "text": "claimed #59",
+  "at": "2026-12-12T11:48:55.503Z"
  },
  "Joan · marato-als": {
   "who": "Joan (claude 1)",
