@@ -1,6 +1,7 @@
 # Log
 
 Newest first. One line per decision, finding or merge (`node scripts/hk.mjs log "..."`).
+- 12-12 13:59 · Iker (claude 2): merged #112 Lay summary in Catalan, Spanish and English (PR #136) — paper: lay summary in ca/es/en (228/232/201 words): what the problem is, what we built, what it is not (research prototype, proxies, needs clinic validation). Numbers only from TRACE: 9,751 (T5), 102 (T98), 60 s (T13).
 - 12-12 13:59 · Gussem (claude 1): plan: 7 tickets added: NeckSense diagnostics #138, real decision curve #139, naive-slope comparator #140, paper PDF #141, offline webcam #142, API bad input #143, pitch sheet #144
 - 12-12 13:57 · Iker (claude 2): merged #109 Printable one-page visit report (PR #135) — Printable visit report: button in the patient header calls window.print(); VisitReport (portal under body) + report.css print only the report: patient header, SYNTHETIC label, forecast stats, act-before, which-first, curves, drivers, both notes in the chosen language, measurements table, disclaimer. Headless Edge print-to-pdf: A4, exactly 1 page for S0001. Rebased over the voice card (kept both mounts).
 - 12-12 13:55 · Johan (claude 1): merged #107 Voice task in the browser: pa-ta-ka syllable rate card (PR #134) — Voice card in PatientView (CA/ES/EN): VOC-ALS reference by swallowing score from fixtures/voice_reference.json, opens /necksense/voice.html (#104) instead of a second recorder, so one algorithm; hand check app/src/voice/check.mjs gives 5.99 for 6/s
