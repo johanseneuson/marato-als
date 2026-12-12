@@ -12,7 +12,15 @@
 % Rules: every number comes from paper/results/T<n>.md; every citation is verified (DOI/URL opened) before it enters refs.bib.
 
 \begin{abstract}
-% TODO(paper ticket): 150 words, written last.
+In amyotrophic lateral sclerosis (ALS), the timing of gastrostomy depends on both nutritional and respiratory decline.
+We forecast two proxy outcomes, a nutritional threshold and criteria for non-invasive ventilation (NIV), and update the
+forecast at every visit. Landmark Weibull models were developed on PRO-ACT clinical-trial records (9{,}751 patients)
+and evaluated on held-out patients. The time-dependent AUC at 180 days was 0.85 for nutrition and 0.83 for NIV.
+At follow-up visits the updated forecast had a C-index of 0.81 and 0.78, against 0.72 and 0.70 for a Cox model that
+predicts once at the first visit; at the first visit itself the two were equivalent. The gain therefore comes from
+updating. Validation is internal only, the outcomes are proxies, and the dashboard built on the model is a research
+prototype, not a medical device.
+
 \end{abstract}
 
 \section{Introduction}
@@ -69,15 +77,90 @@ demonstration. It is not evidence about patients, and no result in this paper re
 
 \section{Methods}
 \subsection{Outcome definitions}
+The two proxies are defined in Section~3. A patient not meeting a proxy is censored at the last visit where it could be
+assessed, and a missing measurement never counts as an event.
+
 \subsection{Dynamic two-outcome forecasting}
+Each visit at which a patient is still free of an outcome is a \emph{landmark}. Features use only that visit and earlier
+ones: age, sex, onset site, time since onset, ALSFRS-R domain subscores, progression rate, weight and its loss from
+baseline, FVC, and the slopes of ALSFRS-R total, swallowing score, weight and FVC. One Weibull accelerated-failure-time
+model per outcome gives an event-free curve from each landmark. The probability that the NIV proxy comes first combines
+the two curves assuming the times are independent given the features. The dashboard's ``act before'' day is the first
+day with at least a 25\% predicted chance that either proxy has been met; that threshold is our choice, not a clinical
+rule. Explanations set one group of measurements back to its previous-visit value and report how the forecast moves;
+these are model associations, not causal effects.
+
+\textbf{Evaluation.} Patients were split 80/20. We report Harrell's C-index, cumulative/dynamic AUC and Brier score with
+inverse-probability-of-censoring weighting, against a reference without covariates. Two comparators predict once, at the
+first visit: a progression-rate rule, $(48-\text{ALSFRS-R})/\text{months since onset}$, cut at 0.5 and 1.0 points per
+month (our cut-offs), and a Cox model on first-visit features. At later visits their forecasts are carried forward,
+conditioned on the patient still being event-free.
+
 \subsection{Head-motion features (NeckSense)}
+An exploratory test records head orientation with earphone motion sensors or a webcam and derives peak angular
+velocity, a log dimensionless jerk smoothness index, off-plane movement ratio and hold time, following the kind of
+measures studied by Pancani et al.~\cite{pancani2017}. These features are not inputs to the forecasting model.
 
 \section{Results}
-% Tables/figures from paper/results/.
+Table~\ref{tab:main} compares the forecasts on held-out patients (1{,}679 for nutrition, 1{,}618 for NIV). The
+updated model's AUC was 0.85 and 0.83 at 180 days (nutrition, NIV) and 0.83 for both at 365 days; its Brier score at
+365 days was 0.166 and 0.171, against 0.249 and 0.250 without covariates.
+
+\begin{table}[h]
+\centering\small
+\caption{C-index on held-out PRO-ACT patients.}\label{tab:main}
+\begin{tabular}{lcc}
+\toprule
+& Nutrition & NIV \\
+\midrule
+\multicolumn{3}{l}{\emph{First visit}}\\
+Progression-rate rule & 0.57 & 0.57 \\
+First-visit Cox & 0.76 & 0.73 \\
+Updated model & 0.76 & 0.73 \\
+\midrule
+\multicolumn{3}{l}{\emph{Follow-up visits}}\\
+Progression-rate rule & 0.56 & 0.56 \\
+First-visit Cox & 0.72 & 0.70 \\
+Updated model & \textbf{0.81} & \textbf{0.78} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Among 771 held-out patients where one proxy was observed first at or after the first visit, the predicted probability
+that NIV comes first had an AUC of 0.77 (observed 55.4\%, mean predicted 52.3\%). Figure~\ref{fig:cal} shows calibration
+and Figure~\ref{fig:base} the comparison over time.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/calibration_proact.png}
+\caption{Predicted against observed (Kaplan--Meier) risk in held-out PRO-ACT patients.}\label{fig:cal}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/baseline_vs_dynamic_proact.png}
+\caption{AUC at 365 days for forecasts made once and forecasts updated at every visit.}\label{fig:base}
+\end{figure*}
+
+\textbf{Sensor test.} On synthetic head motion, the four features moved in the expected direction for simulated slow,
+stiff movement. This checks the computation only; the test has not been evaluated on people.
 
 \section{Discussion and limitations}
+The advantage over a single first-visit model appears only after the first visit, which supports revising the forecast
+as measurements accumulate rather than a claim of a better baseline model.
+
+The results have clear limits. Outcomes are proxies, not recorded gastrostomy or NIV dates, and part of the item cut-offs
+are assumed. Events are only seen at visits. Comparisons of which comes first ignore censoring, and the model assumes
+conditional independence of the two times. An earlier version that weighted patients equally overstated risk by up to
+10 percentage points; we noticed this on the test split and confirmed the change on a validation split of the training
+patients, so calibration may be slightly optimistic. FVC percent predicted is partly model-estimated. Validation is
+internal, on trial participants who differ from clinic populations~\cite{zach2015}. External and prospective
+validation are needed before any clinical use.
 
 \section{Conclusion}
+Updating a two-outcome forecast at every visit improved discrimination at follow-up over forecasting once, on held-out
+trial data. The next steps are external validation with recorded procedure dates and a feasibility study of the
+head-movement test.
 
 \bibliographystyle{plainnat}
 \bibliography{refs}
