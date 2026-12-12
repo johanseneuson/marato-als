@@ -110,7 +110,6 @@ export default function PatientView({ id, onOffline }: Props) {
       {forecast && (
         <div className="pv-bottom">
           <section>
-            <span className="pv-k">{t("whatChanged")}</span>
             {forecast.drivers.length ? (
               <ul className="drivers" key={forecast.as_of_day}>
                 {forecast.drivers.map((d) => (
@@ -128,7 +127,6 @@ export default function PatientView({ id, onOffline }: Props) {
             )}
           </section>
           <section>
-            <span className="pv-k">{t("forNeurologist")}</span>
             <p className="pv-note-body">{forecast.summary_clinician}</p>
           </section>
         </div>
@@ -162,52 +160,52 @@ export default function PatientView({ id, onOffline }: Props) {
       <section className="pv-metrics">
         <div className="timelines">
           <LineChart
-            title="Weight change from baseline"
+            title={t("weightChangeTitle")}
             unit="%"
             xMax={xMax}
             yDomain={[lowestWeight, 5]}
-            threshold={{ y: -10, label: "−10% threshold" }}
-            series={[{ name: "Weight", color: "var(--nutrition)", points: line(weightChange) }]}
+            threshold={{ y: -10, label: t("weightThreshLabel") }}
+            series={[{ name: t("weightShort"), color: "var(--nutrition)", points: line(weightChange) }]}
           />
           <LineChart
-            title="FVC, % of predicted"
+            title={t("fvcTitle")}
             unit="%"
             xMax={xMax}
             yDomain={[0, 120]}
-            threshold={{ y: 50, label: "50% NIV threshold" }}
-            series={[{ name: "FVC", color: "var(--niv)", points: line((v) => v.fvc_pct_pred) }]}
+            threshold={{ y: 50, label: t("fvcThreshLabel") }}
+            series={[{ name: "CVF", color: "var(--niv)", points: line((v) => v.fvc_pct_pred) }]}
           />
         </div>
 
         <details>
-          <summary>{t("tableView")} &amp; ALSFRS-R</summary>
+          <summary>{t("tableView")} · ALSFRS-R</summary>
           <div className="timelines" style={{ marginTop: 12 }}>
             <LineChart
-              title="ALSFRS-R total (0 to 48)"
+              title={t("alsfrsTotalTitle")}
               xMax={xMax}
               yDomain={[0, 48]}
               series={[{ name: "Total", color: "var(--nutrition)", points: line((v) => v.alsfrs_total) }]}
             />
             <LineChart
-              title="Subscores (0 to 12)"
+              title={t("subscoresTitle")}
               xMax={xMax}
               yDomain={[0, 12]}
               series={[
-                { name: "Bulbar", color: "var(--nutrition)", points: line((v) => sum(v, BULBAR)) },
-                { name: "Respiratory", color: "var(--niv)", points: line((v) => sum(v, RESPIRATORY)) },
+                { name: t("bulbarShort"), color: "var(--nutrition)", points: line((v) => sum(v, BULBAR)) },
+                { name: t("respiratoryShort"), color: "var(--niv)", points: line((v) => sum(v, RESPIRATORY)) },
               ]}
             />
           </div>
           <table>
             <thead>
               <tr>
-                <th>Visit</th>
-                <th>Day</th>
+                <th>{t("thVisit")}</th>
+                <th>{t("thDay")}</th>
                 <th>ALSFRS-R</th>
-                <th>Bulbar</th>
-                <th>Respiratory</th>
-                <th>Weight (kg)</th>
-                <th>FVC %</th>
+                <th>{t("bulbarShort")}</th>
+                <th>{t("respiratoryShort")}</th>
+                <th>{t("thWeightKg")}</th>
+                <th>{t("thFvcPct")}</th>
               </tr>
             </thead>
             <tbody>
@@ -228,7 +226,7 @@ export default function PatientView({ id, onOffline }: Props) {
       </section>
 
       <p className="pv-foot">
-        {(last.synthetic || forecast?.synthetic_data) && "Synthetic demo patient · "}
+        {(last.synthetic || forecast?.synthetic_data) && `${t("synthDemoPatient")} · `}
         {t("disclaimer")}
         {forecast && ` · ${t("model")}: ${forecast.model}.`}
         {forecast && (

@@ -3,7 +3,7 @@ import { MONTH, NIV, NUTRITION } from "../format";
 import { monthsIn, useLang, useT, type Key } from "../i18n";
 import type { EventForecast, Forecast } from "../types";
 
-const W = 780, H = 340, L = 38, R = 108, T = 18, PLOT = 274;
+const W = 760, H = 256, L = 38, R = 108, T = 10, PLOT = 208;
 
 const met = (f: EventForecast) => f.p90_days === 0;
 const SHORT: Record<string, Key> = { [NUTRITION.name]: "nutritionShort", [NIV.name]: "breathingShort" };

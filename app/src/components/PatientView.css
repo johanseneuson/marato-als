@@ -12,17 +12,21 @@
   margin-bottom: 4px;
 }
 
-/* Full-width clinician forecast hero (tight vertical rhythm, zero wasted whitespace) */
+/* Forecast hero (left) + stacked visits column (right) */
 .pv-hero {
-  padding: 4px 0 8px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 205px;
+  gap: 20px;
+  align-items: start;
+  padding: 0 0 12px;
 }
 
 .fc-stage {
   display: grid;
-  grid-template-columns: 230px minmax(0, 1fr);
-  gap: 28px;
+  grid-template-columns: 205px minmax(0, 1fr);
+  gap: 20px;
   align-items: start;
-  padding: 0 0 6px;
+  padding: 0;
 }
 
 .fc-facts {
@@ -102,8 +106,8 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 8px;
-  min-height: 18px;
+  margin-bottom: 2px;
+  min-height: 14px;
 }
 
 .fc-chart-wrap svg .line-label {
@@ -234,11 +238,12 @@
 }
 
 @media (max-width: 900px) {
+  .pv-hero,
   .fc-stage,
   .pv-bottom,
   .pv-sensors-top,
   .pv-anatomy-grid {
     grid-template-columns: 1fr;
-    gap: 24px;
+    gap: 20px;
   }
 }

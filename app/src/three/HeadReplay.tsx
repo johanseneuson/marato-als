@@ -200,7 +200,7 @@ export default function HeadReplay({ shown, start }: { shown: Visit[]; start: nu
           {playing ? t("pauseWord") : t("play")}
         </button>{" "}
         {t("replayNote")}
-        {isSynthetic ? " (synthetic demo)" : ""}
+        {isSynthetic ? ` ${t("synthDemoParen")}` : ""}
       </p>
     </div>
   );

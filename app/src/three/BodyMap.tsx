@@ -230,7 +230,7 @@ export default function BodyMap({ shown }: { shown: Visit[] }) {
         <span className="pulse-note">{t("pulsingNote")}</span>
       </div>
       <p className="small muted" style={{ margin: 0 }}>
-        Anatomy meshes: Z-Anatomy / BodyParts3D (CC BY-SA 4.0).
+        {t("anatomyCredit")}
       </p>
     </div>
   );
