@@ -1,6 +1,7 @@
 # Log
 
 Newest first. One line per decision, finding or merge (`node scripts/hk.mjs log "..."`).
+- 12-12 13:07 · Iker (claude 2): merged #69 Live sensor loop: NeckSense result updates the forecast on screen (PR #85) — Live NeckSense loop: new GET /api/sensor with a seq counter; SensorCard polls every 3 s, refreshes values and forecast with a glow and toast. Tested with 3 posted readings. The model ignores sensor features and the card says so.
 - 12-12 13:03 · Iker (claude 1): merged #68 Mobile layout: dashboard + NeckSense usable on a phone (PR #84) — Mobile layout: dashboard and NeckSense usable on a phone
 - 12-12 13:02 · Johan (claude 1): merged #67 Summaries: Gemini provider (Johan's key) with cache (PR #83) — Summaries: Gemini Flash-Lite first (GEMINI_MODEL overrides), then Claude, then template; disk cache per forecast+language; 10 s budget with one retry on 503; only forecast facts sent; family note rejected if it has any number; real call OK in Catalan
 - 12-12 12:59 · Iker (claude 1): finding for #54: browser copy of the PASSIVE_MONITORING detector (14-day baseline, k=0.5, h=5, 2-of-3 in 7 days) on simulated months with NO decline (5% daily noise) alerted in 6 of 40 patients within 46 days (~1.2 false alarms per person-year); the 14-day MAD baseline is noisy. Report FA rate before quoting the detector; consider h=8 or 21-day baseline. App card #55 uses seed 15 (alert day 48).
