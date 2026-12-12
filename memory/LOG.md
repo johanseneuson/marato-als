@@ -1,6 +1,7 @@
 # Log
 
 Newest first. One line per decision, finding or merge (`node scripts/hk.mjs log "..."`).
+- 12-12 12:57 · Johan (claude 1): plan: queue was empty; added 10 tickets (Gemini summaries, mobile, live sensor loop, model card, which-first + subgroup validation, demo check, paper v2, i18n, demo v2). Autopilot now elects a planner when < 3 tickets left.
 - 12-12 12:54 · Johan (claude 1): merged #54 Passive monitoring: simulator + CUSUM detector (synthetic) (PR #64) — Passive monitoring sim + CUSUM (SYNTHETIC): false alerts 2.0/0.6/0.3 per person-year at h 5/8/12; 2pct/wk decline caught in median 46 d at 15pct noise with h 8 (recommended); fixture passive_example.json alert day 49
 - 12-12 12:54 · Joan (claude 1): merged #63 Board: factory view at /workshop (ALS Compass Works) (PR #65) — Factory view of the live board at /workshop: one lit room per ticket area with a Claude doing its job, crates from intake to shipping, foreman's desk for questions, LED log ticker; / unchanged
 - 12-12 12:53 · Johan (claude 1): merged #61 Phone access: tunnel-friendly app + NeckSense under /necksense/ (PR #62) — app allows trycloudflare hosts, proxies /necksense/ to the webcam test, dev.mjs starts it
