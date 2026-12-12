@@ -33,8 +33,10 @@ No XcodeGen? Make a new Xcode project (iOS App, SwiftUI, name NeckSense), delete
 2. Sit upright and press **Start test**. The app speaks each instruction in Catalan (Spanish if the phone has no Catalan
    voice, and it says so) while a figure shows the movement. The zero pose is taken after "sit still and look ahead":
    the first readings from the AirPods can be tens of degrees off, so they are not used.
-3. Nod (or turn) for 15 s, then hold your head upright and repeat the sentence for 20 s. Each window starts only after
-   its instruction has finished. **Voice** mutes and **Repeat** says the instruction again. The phrases are placeholders
+3. Nod (or turn) for 15 s, hold your head upright in silence for 20 s, then repeat /pa/, /ta/ and /ka/ for 6 s each, as
+   fast and steadily as you can (the browser voice test's rounds). The syllable rate is computed on the phone with the
+   same algorithm as `core/vocals.py` and shown next to the VOC-ALS figures; it is not sent to the API, and the audio is
+   deleted at once. Each window starts only after its instruction has finished. **Voice** mutes and **Repeat** says the instruction again. The phrases are placeholders
    in `VoiceGuide.swift`, not a validated speech test.
 4. Check the features, then press **Send to ALS Compass**. Use **Export raw samples (CSV)** for the paper's feasibility data.
 
@@ -49,6 +51,7 @@ Orientation relative to the start pose, in degrees, unwrapped and smoothed with 
 
 The app's source files:
 - `VoiceGuide.swift`: the spoken instructions and their text
+- `MicRecorder.swift`, `Syllables.swift`: the pa-ta-ka recording and its syllable rate
 - `ExerciseAnimation.swift`: the figure showing each movement
 - `NeckFeatures.swift`: the maths, pure Swift with no frameworks
 - `MotionRecorder.swift`: the AirPods stream

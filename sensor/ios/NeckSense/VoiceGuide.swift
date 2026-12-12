@@ -4,17 +4,20 @@ import AVFoundation
 /// a clinician or mentor can change them here.
 struct Phrases {
     let language: String
-    let ready, nod, turn, hold, sentence, done: String
+    let ready, nod, turn, hold, voiceIntro, repeatAfterMe, asFast, done: String
 
-    var holdAndRepeat: String { "\(hold) «\(sentence)»" }
+    /// "Repeat after me: pa, pa, pa. As fast and steadily as you can."
+    func syllable(_ s: String) -> String { "\(repeatAfterMe) \(s), \(s), \(s), \(s). \(asFast)" }
 
     static let catalan = Phrases(
         language: "ca-ES",
         ready: "Seu amb l'esquena recta, mira endavant i no et moguis.",
         nod: "Ara baixa i puja el cap, tan lluny i tan de pressa com puguis sense fer-te mal.",
         turn: "Ara gira el cap a l'esquerra i a la dreta, tan lluny i tan de pressa com puguis sense fer-te mal.",
-        hold: "Mantén el cap recte. Repeteix després de mi:",
-        sentence: "El vent del nord i el sol discutien qui era el més fort.",
+        hold: "Mantén el cap recte i mira endavant, sense parlar.",
+        voiceIntro: "Molt bé. Ara farem la veu. Posa el telèfon a un pam de la boca.",
+        repeatAfterMe: "Repeteix després de mi:",
+        asFast: "Tan de pressa i regular com puguis.",
         done: "Molt bé. Ja hem acabat.")
 
     static let spanish = Phrases(
@@ -22,8 +25,10 @@ struct Phrases {
         ready: "Siéntate con la espalda recta, mira al frente y no te muevas.",
         nod: "Ahora baja y sube la cabeza, tan lejos y tan rápido como puedas sin hacerte daño.",
         turn: "Ahora gira la cabeza a la izquierda y a la derecha, tan lejos y tan rápido como puedas sin hacerte daño.",
-        hold: "Mantén la cabeza recta. Repite después de mí:",
-        sentence: "El viento del norte y el sol discutían sobre cuál era el más fuerte.",
+        hold: "Mantén la cabeza recta y mira al frente, sin hablar.",
+        voiceIntro: "Muy bien. Ahora la voz. Pon el teléfono a un palmo de la boca.",
+        repeatAfterMe: "Repite después de mí:",
+        asFast: "Tan rápido y regular como puedas.",
         done: "Muy bien. Hemos terminado.")
 }
 
