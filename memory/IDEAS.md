@@ -10,6 +10,7 @@ From Johan's research chat (11 Dec). Claims marked [unconfirmed] until a ticket 
 - Fallback that runs on any laptop: webcam head pose (MediaPipe Face Landmarker in the browser) with the same features.
 - 3D: live head avatar (Three.js) + translucent "ghost heads" from earlier visits.
 - Caveats: yaw re-centers when spatial audio starts → recalibrate; measures movement, not strength.
+- Passive daily monitoring (researched in #34, `memory/PASSIVE_MONITORING.md`): GO as a synthetic-month demo, NO-GO as a claim. Template = Gupta 2023 (passive limb submovements, 376 ALS). iOS background AirPods motion is [unconfirmed]; the active 60 s test stays the anchor.
 
 ## B. "The ALS clinic in your pocket": phone + AirPods, 3-minute routine
 1. Blow at the phone → lung function (SpiroSmart-style mic spirometry, ~5% error in 52 healthy subjects [unconfirmed]; very weak patients may not produce sound).
