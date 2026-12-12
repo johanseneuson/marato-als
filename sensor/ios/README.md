@@ -61,6 +61,8 @@ The app's source files:
 - `SpikeView.swift`: team screen measuring background delivery, rate, wear events and battery (writes `spike.log`)
 - `ExerciseAnimation.swift`, `GLBHead.swift`: the dashboard's 3D head (`app/public/models/head_airpods.glb`) with the same
   motion as `app/src/three/HeadReplay.tsx`
+- `Voice/`: the spoken Catalan instructions, AI-generated once with Google Gemini TTS (voice "Laomedeia",
+  `gemini-3.8-flash-tts`); the app plays these files and sends no audio or text anywhere to speak
 - `BrainDoctor.swift`, `Companion.swift`: the brain doctor guide, drawn and animated in code (own design), and its speech bubble
 - `NeckFeatures.swift`: the maths, pure Swift with no frameworks
 - `MotionRecorder.swift`: the AirPods stream

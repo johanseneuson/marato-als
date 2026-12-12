@@ -23,6 +23,14 @@ struct Phrases {
         greeting: "Hola! T'acompanyo. Posa't els AirPods i apuja el volum.",
         results: "Ja està! Aquí tens el que he mesurat.")
 
+    /// The Catalan sentences recorded in NeckSense/Voice with an AI voice (Google Gemini TTS, "Laomedeia").
+    /// Change a sentence above and its recording must be made again, or the app keeps saying the old one.
+    static let recordings: [String: String] = [
+        catalan.ready: "voice_ready", catalan.nod: "voice_nod", catalan.turn: "voice_turn", catalan.hold: "voice_hold",
+        catalan.voiceIntro: "voice_voiceIntro", catalan.done: "voice_done", catalan.syllable("pa"): "voice_pa",
+        catalan.syllable("ta"): "voice_ta", catalan.syllable("ka"): "voice_ka",
+    ]
+
     static let spanish = Phrases(
         language: "es-ES",
         ready: "Siéntate con la espalda recta, mira al frente y no te muevas.",
@@ -39,9 +47,9 @@ struct Phrases {
 
 /// Speaks an instruction and returns when it has finished, so measurement windows start after the voice.
 @MainActor
-final class VoiceGuide: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
+final class VoiceGuide: NSObject, ObservableObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDelegate {
     @Published var muted = false {
-        didSet { if muted { synth.stopSpeaking(at: .immediate) } }
+        didSet { if muted { silence() } }
     }
     @Published private(set) var text = ""
     @Published private(set) var speaking = false
@@ -49,13 +57,16 @@ final class VoiceGuide: NSObject, ObservableObject, AVSpeechSynthesizerDelegate 
     let phrases: Phrases
     var usesFallback: Bool { phrases.language != Phrases.catalan.language }
 
-    private let synth = AVSpeechSynthesizer()
+    private let synth = AVSpeechSynthesizer()  // only for a sentence with no recording
+    private var player: AVAudioPlayer?
     private var finished: CheckedContinuation<Void, Never>?
     private var again = false
 
     override init() {
+        // With the recordings in the app, Catalan does not depend on the voices installed on the phone.
+        let recorded = Bundle.main.url(forResource: "voice_ready", withExtension: "m4a") != nil
         let hasCatalan = AVSpeechSynthesisVoice.speechVoices().contains { $0.language == Phrases.catalan.language }
-        phrases = hasCatalan ? .catalan : .spanish
+        phrases = recorded || hasCatalan ? .catalan : .spanish
         super.init()
         synth.delegate = self
     }
@@ -79,8 +90,8 @@ final class VoiceGuide: NSObject, ObservableObject, AVSpeechSynthesizerDelegate 
         guard !text.isEmpty else { return }
         if finished != nil {
             again = true
-            synth.stopSpeaking(at: .immediate)
-        } else if !muted {
+            silence()
+        } else if !muted && !play(text) {
             synth.speak(utterance(text))
         }
     }
@@ -88,17 +99,40 @@ final class VoiceGuide: NSObject, ObservableObject, AVSpeechSynthesizerDelegate 
     func stop() {
         again = false
         text = ""
-        synth.stopSpeaking(at: .immediate)
+        silence()
         resume()
     }
 
-    private func utterance(_ sentence: String) -> AVSpeechUtterance {
+    /// Cut off whatever is being said. The synthesiser reports it through its delegate; the player does not.
+    private func silence() {
+        synth.stopSpeaking(at: .immediate)
+        if let player {
+            player.stop()
+            resume()
+        }
+    }
+
+    /// Play the recording of a sentence, if there is one.
+    private func play(_ sentence: String) -> Bool {
+        guard let name = Phrases.recordings[sentence], let url = Bundle.main.url(forResource: name, withExtension: "m4a"),
+              let next = try? AVAudioPlayer(contentsOf: url) else { return false }
+        activateSession()
+        next.delegate = self
+        player = next
+        return next.play()
+    }
+
+    private func activateSession() {
         let session = AVAudioSession.sharedInstance()
         // During the voice test the session is already recording: leave it, or the microphone would change.
         if session.category != .playAndRecord {
             try? session.setCategory(.playback, mode: .spokenAudio, options: [.duckOthers])
         }
         try? session.setActive(true)
+    }
+
+    private func utterance(_ sentence: String) -> AVSpeechUtterance {
+        activateSession()
         let u = AVSpeechUtterance(string: sentence)
         u.voice = AVSpeechSynthesisVoice(language: phrases.language)
         u.rate = AVSpeechUtteranceDefaultSpeechRate * 0.9
@@ -108,17 +142,26 @@ final class VoiceGuide: NSObject, ObservableObject, AVSpeechSynthesizerDelegate 
     private func speak(_ sentence: String) async {
         resume()
         synth.stopSpeaking(at: .immediate)
+        player?.stop()
         await withCheckedContinuation { (c: CheckedContinuation<Void, Never>) in
             finished = c
             speaking = true
-            synth.speak(utterance(sentence))
+            if !play(sentence) { synth.speak(utterance(sentence)) }
         }
     }
 
     private func resume() {
+        player = nil
         speaking = false
         finished?.resume()
         finished = nil
+    }
+
+    nonisolated func audioPlayerDidFinishPlaying(_ ended: AVAudioPlayer, successfully flag: Bool) {
+        let finishedPlayer = ObjectIdentifier(ended)
+        Task { @MainActor in
+            if let player = self.player, ObjectIdentifier(player) == finishedPlayer { self.resume() }
+        }
     }
 
     nonisolated func speechSynthesizer(_ s: AVSpeechSynthesizer, didFinish u: AVSpeechUtterance) { ended(u) }

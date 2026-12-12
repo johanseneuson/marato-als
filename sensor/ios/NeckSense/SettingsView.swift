@@ -36,6 +36,7 @@ struct SettingsView: View {
                 }
 
                 Section("Crèdits") {
+                    Text("Veu de les instruccions generada amb IA (Google Gemini).").font(.footnote).foregroundStyle(.secondary)
                     Text("3D head scan by Lee Perry-Smith (Infinite-Realities), CC BY 3.0, with AirPods and a neck rig added. Based on a work at triplegangers.com.")
                         .font(.footnote)
                 }
