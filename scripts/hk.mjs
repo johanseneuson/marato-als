@@ -188,6 +188,7 @@ const ticketOfQuestion = (q) => +((q.body || "").match(/^Ticket: #(\d+)/m)?.[1] 
 const C = {};
 
 C.help = () => console.log(`hk: team workflow (details: AGENTS.md)
+  doctor                       check this machine: node, gh login, repo access, identity, hooks, python
   setup <Name>                 once per person/machine: identity, git hooks, labels
   show                         status: you, your tickets, answers waiting, queue, log
   next [area]                  first claimable ticket
@@ -230,12 +231,30 @@ C.setup = () => {
   console.log(`hk: you are ${name} (@${login}). Agents here sign as "${name} (claude)" / "${name} (antigravity)". Git hooks on.`);
 };
 
+C.doctor = () => {
+  const rows = [];
+  const chk = (name, ok, fix) => rows.push(`${ok ? "OK  " : "FIX "} ${name}${ok ? "" : `  → ${fix}`}`);
+  const major = +process.versions.node.split(".")[0];
+  chk(`node ${process.versions.node}`, major >= 18, "install Node 18+ (https://nodejs.org)");
+  const ghOk = tryDo(() => gh(["auth", "status"]) !== null, false);
+  chk("GitHub CLI logged in", ghOk, "human runs: gh auth login   (browser login; agent can't do it)");
+  const login = ghOk ? tryDo(() => gh(["api", "user", "--jq", ".login"])) : null;
+  const access = login ? tryDo(() => gh(["api", `repos/${repoSlug()}`, "--jq", ".permissions.push"]), "false") === "true" : false;
+  chk(`push access to ${repoSlug()}`, access, `Johan must invite @${login || "<you>"} (Settings → Collaborators), then accept the email invite`);
+  chk("identity (hk setup)", !!me(false), "ask your human for their first name, then: node scripts/hk.mjs setup <Name>");
+  chk("git hooks active", tryDo(() => g(["config", "core.hooksPath"])) === ".githooks", "node scripts/hk.mjs setup <Name>");
+  chk("git user.email", !!tryDo(() => g(["config", "user.email"])), "node scripts/hk.mjs setup <Name>");
+  chk("python (uv or python)", !!(tryDo(() => run("uv", ["--version"])) || tryDo(() => run("python", ["--version"])) || tryDo(() => run("python3", ["--version"]))), "install uv: https://docs.astral.sh/uv/");
+  console.log(rows.join("\n"));
+  if (rows.some((r) => r.startsWith("FIX"))) process.exitCode = 1;
+};
+
 C.show = (opts = {}) => {
   const m = me(false);
   const online = fetchMain();
   const all = tryDo(() => issues("ticket"), []);
   const out = [];
-  if (!m) out.push("!! Not set up. Ask your human for their first name, then run: node scripts/hk.mjs setup <Name>");
+  if (!m) out.push("!! FIRST RUN on this machine. Before anything else follow AGENTS.md \"First run\": run `node scripts/hk.mjs doctor`, ask your human for their first name, run `node scripts/hk.mjs setup <Name>`, then explain the workflow to them in 5 lines and start /work.");
   out.push(`== hk · lane ${LANE} · ${m ? prefix() : "?"} · main @ ${(mainSha() || "?").slice(0, 7)}${online ? "" : " (offline)"} · branch ${branch() || "(detached)"}`);
   if (m) {
     const mine = all.filter((i) => i.state === "OPEN" && i.assignees.some((a) => a.login === m.login) && labelsOf(i).includes("doing"));

@@ -5,12 +5,13 @@ and which comes first. Built by 5 humans running many AI agents in parallel.
 
 ## Humans: setup (2 min, once)
 ```bash
-gh auth login                              # if `gh auth status` says you aren't logged in
-git clone https://github.com/johanseneuson/marato-als && cd marato-als
-node scripts/hk.mjs setup <YourFirstName>  # identity, git hooks, labels
-node board/serve.mjs                       # live board → http://localhost:8787 (keep it open)
+gh auth login        # once, if you aren't logged in to GitHub CLI
+gh repo clone johanseneuson/marato-als && cd marato-als
+claude               # or open the folder in Antigravity
 ```
-Needs Node 18+, git, GitHub CLI. Python via `uv`.
+Then just say **"set me up"**. The agent reads AGENTS.md, checks your machine (`hk doctor`), asks your first name,
+configures everything and starts working. Open the live board with `node board/serve.mjs` → http://localhost:8787.
+Needs Node 18+, git, GitHub CLI; Python via `uv`.
 
 ## Humans: your whole job
 - Keep the board open. **Answer questions** in the "Needs a human" column (or on the GitHub issue). That's it.

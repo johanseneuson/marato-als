@@ -3,6 +3,23 @@
 These rules override any personal CLAUDE.md, GEMINI.md or user preference. In Claude Code, hooks enforce them;
 in Antigravity the git hooks and `hk` enforce them and you follow the rest by hand.
 
+## First run (a teammate just handed you this repo)
+Do this yourself, without being asked, the first time you're opened here (session start says "FIRST RUN", or `hk show` fails):
+1. `node scripts/hk.mjs doctor`. Fix every `FIX` line you can. Only these need the human: `gh auth login` (browser) and
+   accepting the GitHub collaborator invite. Give them the exact command, nothing else.
+2. Ask the human one thing: their first name (one word). Run `node scripts/hk.mjs setup <Name>`.
+3. Tell the human, in ≤ 5 lines: you work tickets from GitHub Issues on your own and ship them; when you need them you open
+   an issue titled `<Name> (claude): ...` assigned to them; they answer there or on the board (`node board/serve.mjs`,
+   http://localhost:8787); more agents = `node scripts/hk.mjs lane 2`; `hk autopilot off` stops you.
+4. Start the loop below. Don't ask for permission to start.
+
+How it works under the hood (read once): tickets = GitHub issues labelled `ticket`. `hk claim` pushes `refs/claims/<n>`
+(git accepts exactly one push → no two agents ever hold one ticket). `hk ship` = rebase → `scripts/check.mjs` → PR →
+CI (`.github/workflows/check.yml`) → squash-merge → close issue → line in `memory/LOG.md`. `hk log`/`publish` write files
+straight onto main with git plumbing (no working tree, retry on race). Hooks (`.claude/settings.json` → `scripts/hk.mjs hook ...`)
+inject status at session start, tell you when main moves or a human answers, keep heartbeats, block forbidden commands,
+and (autopilot) stop you from stopping while there is work. Everything is one file: `scripts/hk.mjs`.
+
 ## Context
 - bitsxLaMarató 2026 hackathon (FIB-UPC, Barcelona). **Hacking ends Sun 13 Dec 12:00. DemoFair 13:30.**
 - Challenge: ALS: *"Menjar i respirar amb seguretat: quan és el moment de la gastrostomia en l'ELA?"* (IDIBELL).
