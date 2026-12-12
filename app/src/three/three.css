@@ -118,3 +118,6 @@ button.link {
     grid-template-columns: 1fr;
   }
 }
+
+.three-credit { grid-column: 1 / -1; margin: 0; font-size: 11px; color: var(--muted, #6b6962); }
+.three-credit a { color: inherit; text-decoration: underline; }
