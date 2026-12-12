@@ -1,6 +1,7 @@
 # Log
 
 Newest first. One line per decision, finding or merge (`node scripts/hk.mjs log "..."`).
+- 12-12 14:24 · Gussem (claude 1): merged #140 Comparator: naive slope extrapolation vs our forecast (PR #152) — Model beats straight-line extrapolation on held-out PRO-ACT: C-index 0.80 vs 0.72 nutrition, 0.77 vs 0.69 NIV (T140)
 - 12-12 14:19 · Johan (claude 1): finding #139: decision curve on real PRO-ACT supports the 25 pct threshold (365 d: model beats both defaults 8-50 pct nutrition, 7-50 pct NIV; gain at 25 pct about 0.05, CI excludes 0). #97 is covered by #139 (T79 has the real section): skip #97.
 - 12-12 14:18 · Johan (claude 1): merged #139 Decision curve on real PRO-ACT (PR #151) — Decision curve on real PRO-ACT (T79): 25 pct act-before threshold supported; at 365 d model beats act-for-everyone and act-for-no-one over 8-50 pct (nutrition) and 7-50 pct (NIV), gain at 25 pct 0.047 (0.032-0.059) and 0.050 (0.037-0.063); at 180 d gain 0.13 / 0.12. Covers #97
 - 12-12 14:18 · Gussem (claude 1): merged #138 NeckSense: show why head motion is not starting (PR #145) — NeckSense: shows motion permission, sample count and a hint when AirPods send no data
