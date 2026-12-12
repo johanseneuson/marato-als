@@ -82,3 +82,19 @@ summary { cursor: pointer; font-size: 13px; color: var(--accent); margin-top: 8p
   .passive-controls input { order: 3; flex-basis: 100%; }
 }
 html, body { overflow-x: hidden; }
+
+/* Model validation page (ModelCard.tsx) */
+.model-link { width: 100%; text-align: left; margin-bottom: 10px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--page); font-weight: 600; cursor: pointer; color: var(--ink); }
+.model-link.on { border-color: var(--accent); color: var(--accent); }
+.model-card .patient-head { margin-bottom: 4px; }
+.mc-pair { margin: 10px 0 14px; }
+.mc-bar { display: grid; grid-template-columns: 130px minmax(0, 1fr) 40px; align-items: center; gap: 8px; font-size: 12px; margin-top: 4px; }
+.mc-bar-track { height: 12px; background: var(--page); border-radius: 6px; overflow: hidden; }
+.mc-bar-track > span { display: block; height: 100%; border-radius: 6px; }
+.mc-bar-value { font-variant-numeric: tabular-nums; text-align: right; }
+.mc-table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+.mc-table th, .mc-table td { padding: 6px 4px; border-bottom: 1px solid var(--line); text-align: right; }
+.mc-table th:first-child, .mc-table td:first-child { text-align: left; color: var(--ink-2); }
+.mc-figure { width: 100%; max-width: 820px; display: block; margin: 0 auto; }
+.mc-list { padding-left: 18px; margin: 0; }
+@media (max-width: 760px) { .mc-bar { grid-template-columns: 100px minmax(0, 1fr) 36px; } }

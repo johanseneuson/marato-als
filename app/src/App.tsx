@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { getPatients } from "./api";
+import ModelCard from "./components/ModelCard";
 import PatientView from "./components/PatientView";
 import type { PatientRow } from "./types";
 
@@ -9,6 +10,7 @@ export default function App() {
   const [query, setQuery] = useState("");
   const [offline, setOffline] = useState(false);
   const [open, setOpen] = useState(false); // patient list drawer on phones
+  const [view, setView] = useState<"patient" | "model">("patient");
   const onOffline = useCallback((value: boolean) => setOffline(value), []);
 
   useEffect(() => {
@@ -31,12 +33,16 @@ export default function App() {
           </button>
         </div>
         <div className="drawer">
+        <button type="button" className={`model-link${view === "model" ? " on" : ""}`} onClick={() => { setView("model"); setOpen(false); }}>
+          Model validation
+        </button>
         <input type="search" placeholder="Find a patient" aria-label="Find a patient" value={query}
           onChange={(e) => setQuery(e.target.value)} />
         <ul>
           {matches.slice(0, 60).map((p) => (
             <li key={p.patient_id}>
-              <button className={p.patient_id === selected ? "on" : ""} onClick={() => { setSelected(p.patient_id); setOpen(false); }}>
+              <button className={view === "patient" && p.patient_id === selected ? "on" : ""}
+                onClick={() => { setSelected(p.patient_id); setView("patient"); setOpen(false); }}>
                 <span>{p.patient_id}</span>
                 <small>{p.onset} · {p.n_visits} visits</small>
               </button>
@@ -47,7 +53,10 @@ export default function App() {
         </div>
         {offline && <p className="offline">Offline demo data (API not reachable)</p>}
       </nav>
-      <main>{selected ? <PatientView key={selected} id={selected} onOffline={onOffline} /> : <p>Loading…</p>}</main>
+      <main>
+        {view === "model" ? <ModelCard />
+          : selected ? <PatientView key={selected} id={selected} onOffline={onOffline} /> : <p>Loading…</p>}
+      </main>
     </div>
   );
 }

@@ -10,7 +10,10 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 
+import re
+
 from fastapi import FastAPI, HTTPException, Query
+from fastapi.responses import FileResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, ConfigDict
 
@@ -21,6 +24,8 @@ from core.synth import load_visits
 
 ROOT = Path(__file__).resolve().parent.parent
 FIXTURES = ROOT / "fixtures"
+MODELS = ROOT / "data" / "models"
+FIGURES = ROOT / "paper" / "figures"
 
 
 class SensorIn(BaseModel):
@@ -133,6 +138,22 @@ def create_app(model=None, patients: dict[str, list[dict]] | None = None) -> Fas
             return summaries.summarize(body.forecast, body.lang)
         except (KeyError, TypeError) as e:
             raise HTTPException(422, f"not a forecast: missing {e}") from e
+
+    @app.get("/api/model")
+    def model_card() -> dict:
+        """Validation numbers written by `python -m core.forecast train` (real PRO-ACT preferred over synthetic)."""
+        for name in ("proact", "synth"):
+            path = MODELS / f"metrics_{name}.json"
+            if path.exists():
+                return json.loads(path.read_text(encoding="utf-8"))
+        raise HTTPException(404, "no model card yet: run `python -m core.forecast train --data proact` (or synth)")
+
+    @app.get("/api/model/figure/{name}")
+    def model_figure(name: str):
+        path = FIGURES / name
+        if not re.fullmatch(r"[a-z0-9_]+\.png", name) or not path.exists():
+            raise HTTPException(404, "no such figure")
+        return FileResponse(path, media_type="image/png")
 
     @app.post("/api/sensor")
     def sensor(body: SensorIn) -> dict:
