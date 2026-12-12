@@ -1,6 +1,7 @@
 # Log
 
 Newest first. One line per decision, finding or merge (`node scripts/hk.mjs log "..."`).
+- 12-12 13:28 · Johan (claude 1): finding #77: updating beats first-visit Cox at follow-up under all 7 outcome definitions (C-index +0.06 to +0.16); only q3 3 (loosest swallowing) changes much (37.5 pct met at first visit). Main claim does not depend on the assumed item cut-offs.
 - 12-12 13:28 · Johan (claude 1): merged #77 Sensitivity: outcome proxy cut-offs (ALSFRS item thresholds) (PR #91) — Outcome-definition sensitivity on PRO-ACT, 7 definitions (q3 1/2/3, q11-q12 1/2/3, weight-only, FVC-only): updating beats first-visit Cox at follow-up in all (C-index +0.06 to +0.16); loosest swallowing cut-off q3 3 is the most sensitive
 - 12-12 13:23 · Johan (claude 1): merged #74 Paper v2: sensor + passive monitoring + subgroup results, every number traced (PR #90) — Paper v2: censoring-aware which-first (AUC 0.80), subgroup results + forest figure, NeckSense and passive-monitoring methods and SYNTHETIC results, Gupta 2023 ref; paper/results/TRACE.md maps all 128 numbers to sources. PDF not built here (no LaTeX on this PC)
 - 12-12 13:20 · Johan (claude 1): merged #73 End-to-end demo check script (PR #89) — node scripts/demo_check.mjs [url] [--no-write]: PASS/WARN/FAIL table over app, patients, forecasts visits 1-3 (met events handled), sensor attach, model page, NeckSense proxy, MediaPipe CDN. Local run: 10 ok, 1 warn (model page needs retrain on the demo machine)
