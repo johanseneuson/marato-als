@@ -67,3 +67,19 @@ export interface SensorLatest {
 // Polled by the live neck test loop. Offline (bundled fixtures) there is no phone to listen to: seq stays -1.
 export const getSensorLatest = () =>
   call<SensorLatest>("/api/sensor", () => ({ seq: -1, patient_id: null, visit_day: null, sensor: null, received_at: null }));
+
+// Demo link with the phone app: a patient's random code and the tests sent with it.
+export interface PatientTest {
+  received_at: string;
+  synthetic: boolean;
+  sensor: Sensor;
+}
+
+export const getPatientTests = (id: string) =>
+  call<{ code: string | null; tests: PatientTest[] }>(`/api/patients/${encodeURIComponent(id)}/tests`, () => ({ code: null, tests: [] }));
+export const makeCode = (id: string) =>
+  call<{ code: string }>(`/api/patients/${encodeURIComponent(id)}/code`, () => ({ code: "" }), {});
+export const getNewPatients = () => call<string[]>("/api/new-patients", () => []);
+export const createPatient = () =>
+  call<{ patient_id: string; code: string }>("/api/new-patients", () => ({ patient_id: "", code: "" }), {});
+

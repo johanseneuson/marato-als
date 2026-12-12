@@ -33,6 +33,14 @@ payloads without them stay valid, and the API returns them as `null`): left-righ
 (syllables/s) and `ddk_irregularity` (SD / mean of the gaps), averaged over /pa/ /ta/ /ka/ as in `core/vocals.py`.
 Not clinically validated and not inputs to the forecast.
 
+## Phone app link (demo only, not access control)
+A patient's code is 6 random digits with no personal data. `POST /api/patients/{id}/code` → `{code}` (same code on
+every call); `POST /api/new-patients` → `{patient_id, code}` (`N001`…, no visits); `GET /api/new-patients` → ids;
+`POST /api/link {code}` → `{patient_id}` or 404. `POST /api/sensor` takes an optional `code` next to the `sensor`
+fields: the test is saved to that patient (unknown code: 404); without it, to the patient on screen.
+`GET /api/patients/{id}/tests` → `{code, tests:[{received_at, synthetic, sensor}]}`, oldest first. Kept in
+`data/sensor/links.json` (git-ignored). Seeded history (`scripts/seed_tests.py`) is `synthetic: true`.
+
 ## Outcome definitions (initial; the model ticket may refine and must log changes)
 - **Nutrition event** (gastrostomy window): first visit with weight loss ≥ 10% from baseline, OR `q3_swallowing` ≤ 2.
 - **NIV event**: first visit with `fvc_pct_pred` < 50, OR `q11_orthopnea` ≤ 3 (orthopnea), OR `q12_resp_insufficiency` ≤ 3.
