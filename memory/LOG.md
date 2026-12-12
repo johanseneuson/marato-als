@@ -1,6 +1,7 @@
 # Log
 
 Newest first. One line per decision, finding or merge (`node scripts/hk.mjs log "..."`).
+- 12-12 13:51 · Johan (claude 1): correction: the design/unslop → main merge ticket is #131 (not #128).
 - 12-12 13:51 · Johan (claude 1): design work now on branch design/unslop (tickets #119-#127, Johan's agents only); #128 merges it into main after QA. hk supports Base:/Only: ticket lines.
 - 12-12 13:51 · Iker (claude 2): merged #110 demo_check: sensor poll, languages, model figures (PR #129) — demo_check: new checks for GET /api/sensor seq, poll sees POST (seq+1, same patient, same values), ca/es notes differ from en, 7 paper figures served by /api/model/figure. Local run via app on 5173 --no-write: 12 ok, 1 warn (synthetic model card), 1 fail (NeckSense server not running here); write path checked on a fresh API: seq 0 to 1.
 - 12-12 13:50 · Johan (claude 1): merged #104 Voice test in the browser: pa-ta-ka syllable rate (VOC-ALS-backed) (PR #128) — Browser voice test /necksense/voice.html: 3 x 6 s pa/ta/ka, syllable rate + irregularity with a JS port of core/vocals.py (identical to Python on 30 real VOC-ALS wavs), shown against VOC-ALS reference by swallowing score; audio stays local; link from NeckSense
