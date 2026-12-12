@@ -125,6 +125,10 @@ struct ContentView: View {
                     Text("The laptop running the API, same Wi-Fi. Research prototype, not a medical device.")
                         .font(.footnote).foregroundStyle(.secondary)
                 }
+
+                if !running {
+                    Section("Team") { NavigationLink("Background and battery measurements") { SpikeView() } }
+                }
             }
             .navigationTitle("NeckSense")
         }

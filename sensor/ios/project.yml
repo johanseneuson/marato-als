@@ -23,6 +23,7 @@ targets:
       properties:
         CFBundleDisplayName: NeckSense
         UILaunchScreen: {}
+        UIBackgroundModes: [audio]  # only for the measurement screen (SpikeView)
         NSMotionUsageDescription: NeckSense reads AirPods head motion to measure neck movement speed and smoothness.
         NSMicrophoneUsageDescription: NeckSense listens while you repeat pa, ta, ka to count syllables. The audio is not saved or sent.
         NSLocalNetworkUsageDescription: NeckSense sends the test results to the ALS Compass server on your Wi-Fi.
