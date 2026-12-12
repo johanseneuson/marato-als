@@ -1,8 +1,11 @@
 """Plain-language notes from a forecast: one for the clinician, a gentler one for the patient and family.
 
-Languages: en, es, ca. With ANTHROPIC_API_KEY (environment or .env) Claude writes the notes from a list of facts taken
-from the forecast JSON; without it, or if Claude's text contains any number that is not in those facts, a fixed
-template is used. So no number ever appears that the forecast did not contain.
+Languages: en, es, ca. Provider order: GEMINI_API_KEY (Flash-tier Gemini, cheapest; GEMINI_MODEL overrides) →
+ANTHROPIC_API_KEY (Claude) → fixed template. Keys come from the environment or .env. The model only sees a list of
+facts taken from the forecast JSON (never visit rows or patient data); if its text contains any number that is not in
+those facts, or the call fails or takes over 10 s, the template is used. So no number ever appears that the forecast
+did not contain. Accepted notes are cached on disk (data/cache/summaries/), so each (forecast, language) costs at most
+one call.
 
     python -m core.summaries fixtures/forecast_example.json --lang ca
 """
@@ -13,11 +16,16 @@ import json
 import os
 import re
 import sys
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 LANGS = ("en", "es", "ca")
 DEFAULT_MODEL = "claude-opus-5-5"
+GEMINI_DEFAULT_MODEL = "gemini-flash-lite-latest"  # Flash-Lite alias [unconfirmed name]; on any error → next provider
+GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+CACHE_DIR = ROOT / "data" / "cache" / "summaries"
+TIMEOUT_S = 10.0
 MONTH = 30.44
 _cache: dict[str, dict] = {}
 
@@ -157,10 +165,93 @@ Rules:
   the number out.
 - Add no medical claims, causes, treatments or doses beyond the facts. Feeding tube and breathing mask may be named as
   options to discuss.
-- The clinician note ends by saying this is a research prototype with proxy outcomes.
+- The clinician note ends with exactly this sentence: {note}
+- The family note contains no digits at all.
 - Write both notes in {language}."""
 SCHEMA = {"type": "object", "additionalProperties": False, "required": ["clinician", "family"],
           "properties": {"clinician": {"type": "string"}, "family": {"type": "string"}}}
+
+
+def _accept(text: str, allowed: list[str]) -> dict | None:
+    """Parse the model's JSON and keep it only if both notes exist, every number is grounded, and the family note has
+    no numbers at all (it must not quote months or percentages)."""
+    try:
+        notes = json.loads(text)
+    except (json.JSONDecodeError, TypeError):
+        return None
+    if not isinstance(notes, dict) or not all(
+            isinstance(notes.get(k), str) and notes[k].strip() and grounded(notes[k], allowed)
+            for k in ("clinician", "family")):
+        return None
+    if numbers(notes["family"]):
+        return None
+    return {"summary_clinician": notes["clinician"].strip(), "summary_family": notes["family"].strip()}
+
+
+def _cache_get(key: str) -> dict | None:
+    if key in _cache:
+        return _cache[key]
+    f = CACHE_DIR / f"{key}.json"
+    if f.exists():
+        try:
+            _cache[key] = json.loads(f.read_text(encoding="utf-8"))
+            return _cache[key]
+        except (OSError, json.JSONDecodeError):
+            return None
+    return None
+
+
+def _cache_put(key: str, notes: dict) -> None:
+    _cache[key] = notes
+    try:
+        CACHE_DIR.mkdir(parents=True, exist_ok=True)
+        (CACHE_DIR / f"{key}.json").write_text(json.dumps(notes, ensure_ascii=False), encoding="utf-8")
+    except OSError:
+        pass
+
+
+def _key(provider: str, model: str, lang: str, allowed: list[str]) -> str:
+    return hashlib.sha256(json.dumps([provider, model, lang, allowed]).encode()).hexdigest()
+
+
+def with_gemini(forecast: dict, lang: str) -> dict | None:
+    """Notes from Gemini (REST, x-goog-api-key), or None if no key, error, timeout or ungrounded number."""
+    load_env()
+    api_key = os.environ.get("GEMINI_API_KEY")
+    if not api_key:
+        return None
+    allowed = facts(forecast, lang)
+    model = os.environ.get("GEMINI_MODEL", GEMINI_DEFAULT_MODEL)
+    key = _key("gemini", model, lang, allowed)
+    if (hit := _cache_get(key)) is not None:
+        return hit
+    import httpx
+
+    body = {
+        "systemInstruction": {"parts": [{"text": SYSTEM.format(language=LANG_NAME[lang], note=T[lang]["note"])}]},
+        "contents": [{"role": "user", "parts": [{"text": "Facts:\n" + "\n".join(f"- {f}" for f in allowed)}]}],
+        "generationConfig": {
+            "temperature": 0.3, "maxOutputTokens": 600, "responseMimeType": "application/json",
+            "responseSchema": {"type": "OBJECT", "required": ["clinician", "family"],
+                               "properties": {"clinician": {"type": "STRING"}, "family": {"type": "STRING"}}},
+        },
+    }
+    try:
+        for attempt in range(2):  # one retry on overload (503/429), e.g. "model is experiencing high demand"
+            r = httpx.post(GEMINI_URL.format(model=model), json=body, timeout=TIMEOUT_S / 2,
+                           headers={"x-goog-api-key": api_key, "Content-Type": "application/json"})
+            if r.status_code not in (429, 503) or attempt:
+                break
+            time.sleep(1.0)
+        r.raise_for_status()
+        text = r.json()["candidates"][0]["content"]["parts"][0]["text"]
+    except (httpx.HTTPError, KeyError, IndexError, ValueError) as e:
+        print(f"summaries: Gemini unavailable ({type(e).__name__}), trying next provider", file=sys.stderr)
+        return None
+    out = _accept(text, allowed)
+    if out:
+        _cache_put(key, out)
+    return out
 
 
 def with_claude(forecast: dict, lang: str) -> dict | None:
@@ -170,18 +261,18 @@ def with_claude(forecast: dict, lang: str) -> dict | None:
         return None
     allowed = facts(forecast, lang)
     model = os.environ.get("ANTHROPIC_MODEL", DEFAULT_MODEL)
-    key = hashlib.sha256(json.dumps([model, lang, allowed]).encode()).hexdigest()
-    if key in _cache:
-        return _cache[key]
+    key = _key("claude", model, lang, allowed)
+    if (hit := _cache_get(key)) is not None:
+        return hit
     import anthropic
 
     try:
-        client = anthropic.Anthropic(timeout=30.0, max_retries=1)
+        client = anthropic.Anthropic(timeout=TIMEOUT_S, max_retries=1)
         response = client.beta.messages.create(
             model=model, max_tokens=4000,
             betas=["server-side-fallback-2026-07-01"], fallbacks="default",
             output_config={"effort": "low", "format": {"type": "json_schema", "schema": SCHEMA}},
-            system=SYSTEM.format(language=LANG_NAME[lang]),
+            system=SYSTEM.format(language=LANG_NAME[lang], note=T[lang]["note"]),
             messages=[{"role": "user", "content": "Facts:\n" + "\n".join(f"- {f}" for f in allowed)}],
         )
     except anthropic.APIError as e:
@@ -190,24 +281,23 @@ def with_claude(forecast: dict, lang: str) -> dict | None:
     if response.stop_reason != "end_turn":
         return None
     text = next((b.text for b in response.content if b.type == "text"), "")
-    try:
-        notes = json.loads(text)
-    except json.JSONDecodeError:
-        return None
-    if not all(isinstance(notes.get(k), str) and notes[k].strip() and grounded(notes[k], allowed)
-               for k in ("clinician", "family")):
-        return None
-    out = {"summary_clinician": notes["clinician"].strip(), "summary_family": notes["family"].strip()}
-    _cache[key] = out
+    out = _accept(text, allowed)
+    if out:
+        _cache_put(key, out)
     return out
 
 
 def summarize(forecast: dict, lang: str = "en", use_claude: bool = True) -> dict:
-    """{summary_clinician, summary_family, lang, source: "claude" | "template"}."""
+    """{summary_clinician, summary_family, lang, source: "gemini" | "claude" | "template"}.
+    use_claude=False means template only (no model at all)."""
     if lang not in LANGS:
         raise ValueError(f"lang must be one of {LANGS}")
-    notes = with_claude(forecast, lang) if use_claude else None
-    return (notes or template(forecast, lang)) | {"lang": lang, "source": "claude" if notes else "template"}
+    if use_claude:
+        for source, fn in (("gemini", with_gemini), ("claude", with_claude)):
+            notes = fn(forecast, lang)
+            if notes:
+                return notes | {"lang": lang, "source": source}
+    return template(forecast, lang) | {"lang": lang, "source": "template"}
 
 
 def main() -> None:
@@ -216,7 +306,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("forecast", nargs="?", default=str(ROOT / "fixtures" / "forecast_example.json"))
     ap.add_argument("--lang", choices=LANGS, default="en")
-    ap.add_argument("--template", action="store_true", help="never call Claude")
+    ap.add_argument("--template", action="store_true", help="never call a model")
     args = ap.parse_args()
     out = summarize(json.loads(Path(args.forecast).read_text(encoding="utf-8")), args.lang, not args.template)
     print(json.dumps(out, indent=1, ensure_ascii=False))
