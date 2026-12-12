@@ -48,7 +48,11 @@ def test_embed_and_analyse(tmp_path):
     assert r["hand_ddk"]["auc"] > 0.9  # the rate separates the groups by construction
     for k in ("hand_ddk", "hand_all", "ssl", "ssl_ddk"):
         assert 0 <= r[k]["auc"] <= 1 and r[k]["ci95"][0] <= r[k]["ci95"][1]
-    assert "speech-model embedding" in table(res)
+    gap = r["gap_ssl_minus_hand_ddk"]
+    assert np.isclose(gap["auc"], r["ssl"]["auc"] - r["hand_ddk"]["auc"])
+    assert gap["ci95"][0] <= gap["ci95"][1]
+    txt = table(res)
+    assert "speech-model embedding" in txt and "embedding minus syllables" in txt
 
 
 def test_resample_to_16k():
