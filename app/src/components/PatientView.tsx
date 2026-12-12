@@ -3,7 +3,7 @@ import { getForecast, getVisits } from "../api";
 import { fill, useLang, useT } from "../i18n";
 import Replay, { usePrevious } from "../replay/Replay";
 import { useTween } from "../replay/useTween";
-import VisitReport, { reportLabel } from "../report/VisitReport";
+import VisitReport from "../report/VisitReport";
 import type { Forecast, Sensor, Visit } from "../types";
 import ForecastPanel from "./ForecastPanel";
 import LineChart from "./LineChart";
@@ -211,14 +211,6 @@ export default function PatientView({ id, onOffline }: Props) {
           </div>
         </div>
       </section>
-
-      {forecast && (
-        <p className="pv-foot">
-          <button type="button" className="pv-print-btn" onClick={() => window.print()}>
-            {reportLabel(lang)}
-          </button>
-        </p>
-      )}
     </div>
   );
 }

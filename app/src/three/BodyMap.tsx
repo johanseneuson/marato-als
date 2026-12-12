@@ -229,9 +229,6 @@ export default function BodyMap({ shown }: { shown: Visit[] }) {
         <span>{t("lostFunction")}</span>
         <span className="pulse-note">{t("pulsingNote")}</span>
       </div>
-      <p className="small muted" style={{ margin: 0 }}>
-        {t("anatomyCredit")}
-      </p>
     </div>
   );
 }
