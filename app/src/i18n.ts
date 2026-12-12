@@ -74,7 +74,7 @@ const en = {
   checkingEvery: "Checking every",
   noNeckTest: "No neck test on the latest visit yet. Open NeckSense, do the test, press “Send”.",
   lastReading: "Last reading received at",
-  recomputed: "forecast recomputed",
+  recomputed: "shown next to the forecast, which does not use it yet",
   sensorNote:
     "The forecast model is trained on PRO-ACT, which has no sensor data, so neck features are shown next to the forecast but do not change its numbers yet.",
   newReading: "New sensor reading ✓",
@@ -248,7 +248,7 @@ const es: Record<Key, string> = {
   checkingEvery: "Comprobando cada",
   noNeckTest: "Aún no hay prueba de cuello en la última visita. Abre NeckSense, haz la prueba y pulsa «Enviar».",
   lastReading: "Última lectura recibida a las",
-  recomputed: "previsión recalculada",
+  recomputed: "se muestra junto a la previsión, que todavía no la usa",
   sensorNote:
     "El modelo de previsión se entrena con PRO-ACT, que no tiene datos de sensores: las medidas del cuello se muestran junto a la previsión pero todavía no cambian sus cifras.",
   newReading: "Nueva lectura del sensor ✓",
@@ -421,7 +421,7 @@ const ca: Record<Key, string> = {
   checkingEvery: "Comprovant cada",
   noNeckTest: "Encara no hi ha prova de coll a l'última visita. Obre NeckSense, fes la prova i prem «Envia».",
   lastReading: "Última lectura rebuda a les",
-  recomputed: "previsió recalculada",
+  recomputed: "es mostra al costat de la previsió, que encara no la fa servir",
   sensorNote:
     "El model de previsió s'entrena amb PRO-ACT, que no té dades de sensors: les mesures del coll es mostren al costat de la previsió però encara no en canvien les xifres.",
   newReading: "Nova lectura del sensor ✓",
