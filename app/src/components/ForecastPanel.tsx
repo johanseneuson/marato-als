@@ -32,11 +32,11 @@ function Stat({ series, f }: { series: typeof NUTRITION; f: EventForecast }) {
   );
 }
 
-export default function ForecastPanel({ forecast }: { forecast: Forecast }) {
+export default function ForecastPanel({ forecast, previous }: { forecast: Forecast; previous?: Forecast | null }) {
   const [hover, setHover] = useState<number | null>(null);
   const events = [
-    { ...NUTRITION, f: forecast.nutrition },
-    { ...NIV, f: forecast.niv },
+    { ...NUTRITION, f: forecast.nutrition, before: previous?.nutrition },
+    { ...NIV, f: forecast.niv, before: previous?.niv },
   ];
   const open = events.filter((e) => !met(e.f));
   const xMax = Math.max(360, ...open.map((e) => e.f.curve[e.f.curve.length - 1][0]));
@@ -110,6 +110,13 @@ export default function ForecastPanel({ forecast }: { forecast: Forecast }) {
               </text>
             ))}
             {hover !== null && <line className="crosshair" x1={x(hover)} x2={x(hover)} y1={T} y2={T + PLOT} />}
+            {open.map(
+              (e) =>
+                e.before && !met(e.before) && (
+                  <polyline key={`before-${e.name}`} fill="none" stroke={e.color} strokeWidth={1.5} strokeDasharray="4 4"
+                    opacity={0.45} points={e.before.curve.filter(([d]) => d <= xMax).map(([d, s]) => `${x(d)},${y(1 - s)}`).join(" ")} />
+                ),
+            )}
             {open.map((e) => (
               <polyline key={e.name} fill="none" stroke={e.color} strokeWidth={2} strokeLinejoin="round"
                 points={e.f.curve.map(([d, s]) => `${x(d)},${y(1 - s)}`).join(" ")} />
