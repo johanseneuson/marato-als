@@ -2,10 +2,10 @@
  "Johan · marato-als": {
   "who": "Johan (antigravity 1)",
   "lane": "marato-als",
-  "ticket": null,
-  "branch": "",
-  "text": "shipped #227",
-  "at": "2026-12-12T16:28:14.423Z"
+  "ticket": 239,
+  "branch": "johan/t239-forecast-fix-label-overlap-vis",
+  "text": "claimed #239",
+  "at": "2026-12-12T16:41:56.871Z"
  },
  "Gussem · marato-als": {
   "who": "Gussem (claude 1)",
