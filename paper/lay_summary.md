@@ -11,8 +11,8 @@ arribarà primer, i quan.
 
 **Què hem fet.** Hem fet una eina per a l'equip mèdic que, a cada visita, estima quan es podria arribar a cada una de
 les dues situacions i quina és més probable que arribi primer. Cada visita nova actualitza l'estimació. L'hem
-desenvolupat i provat amb dades d'assajos clínics de 9.751 persones amb ELA. Amb cada visita afegida, l'estimació
-millorava.
+desenvolupat i provat amb dades d'assajos clínics de 9.751 persones amb ELA. Actualitzar la previsió amb les mesures
+de cada visita era molt més precís que fer-ho només el primer dia.
 
 També hem provat dues mesures senzilles des d'un mòbil: una prova de moviment del coll de 60 segons amb la càmera, i
 repetir "pa-ta-ka" en veu alta. En gravacions reals de 102 persones amb ELA, parlar més a poc a poc anava lligat a
@@ -31,8 +31,8 @@ saber qué llegará primero, y cuándo.
 
 **Qué hemos hecho.** Hemos creado una herramienta para el equipo médico que, en cada visita, estima cuándo se podría
 llegar a cada una de las dos situaciones y cuál es más probable que llegue antes. Cada visita nueva actualiza la
-estimación. La hemos desarrollado y probado con datos de ensayos clínicos de 9.751 personas con ELA. Con cada visita
-añadida, la estimación mejoraba.
+estimación. La hemos desarrollado y probado con datos de ensayos clínicos de 9.751 personas con ELA. Actualizar la
+previsión con las medidas de cada visita era mucho más preciso que hacerlo solo el primer día.
 
 También hemos probado dos medidas sencillas con un móvil: una prueba de movimiento del cuello de 60 segundos con la
 cámara, y repetir "pa-ta-ka" en voz alta. En grabaciones reales de 102 personas con ELA, hablar más despacio iba
@@ -50,10 +50,11 @@ when it is done before breathing is badly affected. So it matters to know which 
 
 **What we built.** A tool for the clinical team that, at every visit, estimates when each of the two needs may arrive
 and which is more likely to come first. Each new visit updates the estimate. We developed and tested it on clinical
-trial data from 9,751 people with ALS. The estimate got better as visits were added.
+trial data from 9,751 people with ALS. Refreshing the estimate with each new visit's measurements was much more
+accurate than relying on the first visit alone.
 
-We also tried two simple phone measures: a 60-second neck movement test using the camera, and saying "pa-ta-ka"
-quickly. In real recordings of 102 people with ALS, slower speech went with more difficulty swallowing.
+We also tried two simple phone measures: a 60-second neck movement test using the camera, and repeating "pa-ta-ka"
+aloud. In real recordings of 102 people with ALS, slower speech went with more difficulty swallowing.
 
 **What it is not.** It is a research prototype, not a medical device, and it does not replace the clinical team's
 judgement. The data had no real dates of gastrostomy or ventilation, so we used stand-ins (weight loss, swallowing
