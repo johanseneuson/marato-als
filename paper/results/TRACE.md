@@ -71,7 +71,7 @@ check are all in T195/T196 (rows below) and all accounted for.
 | number(s) | claim | source |
 |---|---|---|
 | up to 10 percentage points | overstated risk with equal patient weighting | T7 (Choices and limitations) |
-| 25% | act-before threshold; decision curve run only on SYNTHETIC data, so no claim made | T7 (*design*), T79 |
+| 25% | act-before threshold (design choice); decision curve on real PRO-ACT: 0.047 / 0.051 net-benefit gain at 25% | T7 (*design*), T79 |
 
 Not counted as claims: section and table layout numbers (`Section~3`, `\multicolumn{3}`), the `R^2` exponent.
 
@@ -90,7 +90,7 @@ Not counted as claims: section and table layout numbers (`Section~3`, `\multicol
 | 0.80 vs 0.82; 0.80 vs 0.86; 807, 454 | Lizio-style refit vs ours | T167 |
 | 0.91 | published c-index, not comparable | lizio2026 |
 | 0.80; 0.055 vs 0.087 | competing risks with death | T168 |
-| 1,431; 78%, 16%, 94%; 98 days; 0.79; 28%, 1% | gastrostomy marker | T169 |
+| 1,431; 78%, 16%; 98 days; 0.79; 28%, 1% | gastrostomy marker | T169 |
 
 ## Six questions: organiser labels and censoring (#215)
 | number(s) | claim | source |

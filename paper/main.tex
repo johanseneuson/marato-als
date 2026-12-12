@@ -4,7 +4,7 @@
 \expandafter\def\csname ver@epstopdf-base.sty\endcsname{}
 \usepackage{graphicx,booktabs,amsmath,hyperref,xcolor}
 \usepackage[numbers]{natbib}
-\title{ALS Compass: Visit-by-Visit Forecasting of Gastrostomy and Ventilation Needs in ALS\\\large\textcolor{gray}{Working draft, bitsxLaMarat\'o 2026}}
+\title{ALS Compass: Re-forecasting Nutritional and Respiratory Milestones at Every Visit to Inform Gastrostomy Timing in ALS}
 \author{%
   \begin{tabular}[t]{@{}c@{\hspace{1.6em}}c@{}}
     Iker Rodr\'iguez Silva & Johan Sen\'e Us\'on \\
@@ -12,180 +12,191 @@
     Joan Gimbert Gallinad & G\"ussem Yahia-Cheikh Benkherouf \\
     {\small\texttt{Joan.Gimbert@autonoma.cat}} & {\small\texttt{Gussem.YahiaCheikh@autonoma.cat}}
   \end{tabular}}
-\date{December 2026}
+\date{December 2026 \quad (bitsxLaMarat\'o 2026)}
 \begin{document}
 \maketitle
 % Rules: every number comes from paper/results/T<n>.md; every citation is verified (DOI/URL opened) before it enters refs.bib.
+% v7 applies a four-lens internal review (methods, claims, related work, writing); v6 is in git history.
 
 \begin{abstract}
-In amyotrophic lateral sclerosis (ALS), the timing of gastrostomy depends on both nutritional and respiratory decline.
-We forecast two proxy outcomes, a nutritional threshold and criteria for non-invasive ventilation (NIV), and update the
-forecast at every visit. Landmark Weibull models were developed on PRO-ACT clinical-trial records (9{,}751 patients)
-and evaluated on held-out patients. The time-dependent AUC at 180 days was 0.85 for nutrition and 0.83 for NIV.
-At follow-up visits the updated forecast had a C-index of 0.81 and 0.78, against 0.71 and 0.70 for a Cox model that
-predicts once at the first visit; at the first visit itself the two were equivalent. The advantage held under all 7 outcome
-definitions we tried. The gain comes from using the
-current visit, not the history: at fixed time points a Cox model on that visit alone ranked patients as well as ours
-(C-index difference $-0.01$ to $0.00$). The probability that NIV criteria come first separated the
-observed order with an AUC of 0.80. The model also ranked patients better than extending each patient's own decline
-in a straight line (C-index 0.80 against 0.72 for nutrition, 0.77 against 0.69 for NIV). In real smartphone recordings (VOC-ALS), a
-syllable-repetition rate separated impaired swallowing with an AUC of 0.77, an exploratory bulbar signal. Validation is internal only, the outcomes are proxies, and the dashboard built on the model is a research
-prototype, not a medical device.
-
+In amyotrophic lateral sclerosis (ALS), the timing of gastrostomy depends on both nutritional and respiratory decline,
+and evidence on the best timing is limited. PRO-ACT clinical-trial records (9{,}751 patients) have no procedure dates,
+so we forecast time to two proxy milestones, a nutritional threshold and criteria for non-invasive ventilation (NIV),
+with landmark Weibull models re-run at every visit, and evaluated them on held-out patients. Scored once per patient at
+0, 6 and 12 months after the first visit, the C-index was 0.76--0.84 for nutrition and 0.74--0.79 for NIV. Pooled over
+follow-up visits, re-forecasting reached 0.81 and 0.78, against 0.71 and 0.70 for a Cox model whose first-visit
+forecast is carried forward; at the first visit the two were equal, and the gap held under all 7 outcome definitions
+tried. The gain comes from the current visit, not the history: a Cox model on the latest visit alone matched ours
+(difference $-0.01$ to $0.00$). Removing the measurements that define each proxy lowered the C-index by 0.04
+(nutrition) and 0.06 (NIV). Where the order of the two milestones was observed (45\% of patients), the predicted
+probability that NIV criteria come first had an AUC of 0.77 at the first eligible visit. The nutrition proxy preceded a
+recorded feeding tube in 78\% of 1{,}431 patients. Outcomes are proxies, validation is internal, and the dashboard built
+on the model is a research prototype, not a medical device.
 \end{abstract}
 
 \section{Introduction}
-Amyotrophic lateral sclerosis (ALS) progressively impairs swallowing and breathing. The median survival is about three
-years from onset, mostly limited by respiratory failure~\cite{vandamme2024}. European guidelines advise discussing
-gastrostomy early and repeatedly, taking swallowing, weight loss and respiratory function into account, and introducing
-non-invasive ventilation (NIV) first when there is already respiratory insufficiency~\cite{vandamme2024}. The risk of
-the procedure rises when forced vital capacity (FVC) falls below 50\% of predicted~\cite{miller2009}. The clinical
-question is therefore one of timing and order: when will nutrition require action, and will breathing decline first?
+ALS progressively impairs swallowing and breathing. The median survival is about three years from onset, mostly limited
+by respiratory failure~\cite{vandamme2024}. European guidelines advise discussing gastrostomy early and repeatedly, taking
+swallowing, weight loss and respiratory function into account, and introducing NIV first when there is already
+respiratory insufficiency~\cite{vandamme2024}. The risk of the procedure rises when forced vital capacity (FVC) falls
+below 50\% of predicted~\cite{miller2009}, and a prospective cohort concluded that little evidence indicates the optimum
+timing of gastrostomy~\cite{progas2015}. The clinical question is therefore one of timing and order: when will nutrition
+require action, and will breathing decline first?
 
-A published model answers part of it, predicting gastrostomy within six months from a single assessment~\cite{lizio2026}.
-We study a different formulation: \emph{two} outcomes (a nutritional threshold and NIV criteria) forecast as
-time-to-event curves that are \emph{updated at every visit}. Our contributions are (i) a landmark survival model for
-both outcomes, evaluated on held-out trial participants from PRO-ACT, (ii) a comparison with forecasts made once at the
-first visit, and (iii) a research prototype with a clinician dashboard, plain-language summaries and an experimental
-head-movement test.
+Landmark models already predict time to gastrostomy and NIV from clinic visits with recorded procedure
+dates~\cite{schneck2025}, also with death as a semi-competing risk~\cite{arguedas2025}, and a logistic model predicts
+gastrostomy within six months from one assessment~\cite{lizio2026}. On open trial data we add: (i) a direct test of
+re-forecasting at every visit against carrying a first-visit forecast forward, which shows that the gain comes from the
+current visit rather than past slopes; (ii) a probability of which milestone comes first, scored against the observed
+order and as competing risks with death; (iii) checks of the proxy outcomes against a tube-in-place marker, organiser
+labels and the removal of their defining measurements; and (iv) a research prototype (clinician dashboard,
+plain-language summaries in three languages).
 
 \section{Related work}
-\textbf{Gastrostomy and ventilation.} Lizio et al.\ fitted logistic models for gastrostomy within six months on 263
-people from three Italian centres, with external validation in 116; the model using age, bulbar subscore and FVC
-reported a c-index of 0.91~\cite{lizio2026}. That task (a fixed horizon, one outcome) differs from ours, so the figures
-are not comparable. Weight loss above 10\% and FVC below 50--60\% are cited as triggers for considering
-gastrostomy~\cite{lizio2026}, and FVC of at most 50\% as a threshold for ventilatory support~\cite{pavey2026}.
+\textbf{Gastrostomy and ventilation.} Schneck et al.\ fitted landmark time-to-event models for gastrostomy, NIV and
+other milestones in 1{,}557 clinic patients, with internal and external validation~\cite{schneck2025}; Arguedas et al.\
+modelled the same milestones with death as a semi-competing risk~\cite{arguedas2025}. Lizio et al.\ fitted logistic
+models for gastrostomy within six months on 263 people from three Italian centres, with external validation in 116; the
+model using age, bulbar subscore and FVC reported a c-index of 0.91~\cite{lizio2026}. These studies have real procedure
+dates; we have public data and proxies, so the figures are not comparable. Weight loss above 10\% and FVC below
+50--60\% are cited as triggers for considering gastrostomy~\cite{lizio2026}, and FVC of at most 50\% has been used as a
+threshold for ventilatory support~\cite{pavey2026}. NICE guideline NG42 also covers the assessment and management of
+nutrition and breathing in motor neurone disease~\cite{nice2016ng42}.
 
-\textbf{Natural history and staging.} In the population-based PRECISION-ALS cohort, time to gastrostomy and to NIV
-differed significantly between clinical centres~\cite{caravaca2025}. King's staging treats the need for gastrostomy and
-for NIV as distinct advanced milestones~\cite{roche2012}, and MiToS stages loss of independence in four domains,
-including swallowing and breathing~\cite{chio2015}.
+\textbf{Prognosis and staging.} The ENCALS model predicts, once at diagnosis, a composite of NIV for more than 23 hours a
+day, tracheostomy or death~\cite{westeneng2018}; we predict earlier care needs, again at every visit. On PRO-ACT, the
+DREAM challenge predicted the slope of the ALS Functional Rating Scale--Revised (ALSFRS-R)~\cite{kueffner2015}; we
+predict time to care thresholds instead. In the PRECISION-ALS cohort, time to gastrostomy and to NIV differed between
+centres~\cite{caravaca2025}. King's staging treats gastrostomy and NIV as distinct advanced milestones~\cite{roche2012},
+and MiToS stages loss of independence in four domains, including swallowing and breathing~\cite{chio2015}.
 
-\textbf{Sensing head and neck weakness.} Inertial sensors on the forehead and sternum showed lower velocity, lower
-smoothness and more coupled movement in 13 people with ALS than in 13 controls, most clearly for head extension and
-lateral flexion~\cite{pancani2017}. Weak neck flexion is associated with lower FVC~\cite{pavey2026}. These motivate an
-exploratory test using earphone motion sensors or a webcam; it is not validated and is not an input to the model.
-Passively collected limb accelerometry at home has tracked ALS progression in 376 people, with scores that progressed
-faster than ALSFRS-R~\cite{gupta2023}; we found no comparable study of everyday head movement. For speech, the public
-VOC-ALS database holds 1{,}224 smartphone voice recordings from 153 participants, 102 with ALS and 51 healthy
-controls, with clinical scores~\cite{dubbioso2024}.
+\textbf{Sensing bulbar and neck function.} Inertial sensors showed slower, less smooth head movement in 13 people with
+ALS than in 13 controls~\cite{pancani2017}, and weak neck flexion is associated with lower FVC~\cite{pavey2026}.
+Passively collected limb accelerometry has tracked ALS progression in 376 people~\cite{gupta2023}; we are not aware of a
+comparable study of everyday head movement. The VOC-ALS database (access on registration) holds 1{,}224 smartphone
+voice recordings from 153 participants, 102 with ALS and 51 healthy controls~\cite{dubbioso2024}.
 
 \section{Data}
-\textbf{PRO-ACT.} PRO-ACT pools records from completed ALS clinical trials~\cite{zach2015}. The export we used gives
-9{,}751 patients and 84{,}890 visits (one per ALSFRS or ALSFRS-R assessment), a median of 8 visits per patient and a
-median follow-up of 307 days (interquartile range 181--429). Median baseline ALSFRS-R was 38 and median age 57; 62.9\%
-were male; onset was spinal in 6{,}883, bulbar in 1{,}945 and unknown in 923. Weight and FVC were matched to a visit
-within $\pm$7 days (available at 65.6\% and 49.7\% of visits). Where only litres were recorded, percent predicted FVC
-was derived from the recorded predicted normal or, failing that, from a linear model in height, age and sex fitted
-within the data (cross-validated $R^2=0.83$). Trial participants are on average younger and progress somewhat more
-slowly than clinic patients~\cite{zach2015}.
+\textbf{PRO-ACT.} The Pooled Resource Open-Access ALS Clinical Trials database pools records from completed
+trials~\cite{atassi2014,zach2015}. The export we used gives 9{,}751 patients and 84{,}890 visits (one per ALSFRS or
+ALSFRS-R assessment), a median of 8 visits per patient and a median follow-up of 307 days (interquartile range
+181--429). Median baseline ALSFRS-R was 38 and median age 57; 62.9\% were male; onset was spinal in 6{,}883, bulbar in
+1{,}945 and unknown in 923. Weight and FVC were matched to a visit within $\pm$7 days (available at 65.6\% and 49.7\% of
+visits). Where only litres were recorded, percent predicted FVC was derived from the recorded predicted normal or,
+failing that, from a linear model in height, age and sex fitted within the data (cross-validated $R^2=0.83$). Trial
+participants are on average younger and progress somewhat more slowly than clinic patients~\cite{zach2015}.
 
-\textbf{Outcomes.} PRO-ACT has no direct gastrostomy or NIV dates, so we use proxies, dated at the first visit meeting
-them: \emph{nutrition}, weight loss of at least 10\% from the first recorded weight or ALSFRS-R swallowing score of 2 or
+\textbf{Outcomes.} PRO-ACT has no gastrostomy or NIV dates, so we use proxies, dated at the first visit meeting them:
+\emph{nutrition}, weight loss of at least 10\% from the first recorded weight or an ALSFRS-R swallowing score of 2 or
 lower; \emph{NIV}, FVC below 50\% predicted, or an orthopnea or respiratory-insufficiency score of 3 or lower. The weight
 and FVC thresholds follow the literature above; the item cut-offs are our assumption, tested in
-Section~\ref{sec:sens}. Figure~\ref{fig:flow} shows the patient flow: 1{,}835 patients already met a proxy at their
-first visit (nutrition 1{,}030, NIV 1{,}098). Of the 7{,}916 meeting neither, the Kaplan--Meier median time was 455
-days to the nutrition proxy and 412 days to the NIV proxy (Figure~\ref{fig:km}). Bulbar onset reached the nutrition
-proxy much sooner than spinal onset (median 210 against 552 days); for the NIV proxy the gap was smaller (318 against
-434 days).
+Section~\ref{sec:real}. Figure~\ref{fig:flow} shows the patient flow: 1{,}835 patients already met a proxy at their first
+visit (nutrition 1{,}030, NIV 1{,}098). Of the 7{,}916 meeting neither, the Kaplan--Meier median time was 455 days to
+the nutrition proxy and 412 days to the NIV proxy (Figure~\ref{fig:km}). Bulbar onset reached the nutrition proxy much
+sooner than spinal onset (median 210 against 552 days); for NIV the gap was smaller (318 against 434 days).
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/flow_proact.png}
-\caption{Patient flow in PRO-ACT, from all patients to the held-out evaluation set.}\label{fig:flow}
+\caption{Patient flow in PRO-ACT. The 80/20 train/test split is by patient, over all 9{,}751 patients; patients already
+meeting a proxy at their first visit contribute no landmark for that outcome.}\label{fig:flow}
 \end{figure}
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.85\textwidth]{figures/km_events_proact.png}
-\caption{Kaplan--Meier time to each proxy by onset site, from the first visit, in patients meeting neither proxy at
-that visit.}\label{fig:km}
+\caption{Kaplan--Meier time to each proxy by onset site, from the first visit, in PRO-ACT patients meeting neither proxy
+at that visit.}\label{fig:km}
 \end{figure*}
 
 \textbf{VOC-ALS.} The organisers shared the VOC-ALS sample~\cite{dubbioso2024}: 102 people with ALS (20 with bulbar
-onset) and 51 healthy controls, one visit each, recorded on a smartphone at 8~kHz at a single centre, with ALSFRS-R
-items, head-muscle strength (MRC) and FVC. Only aggregate results leave the local machine.
+onset) and 51 healthy controls, one visit each, recorded on a smartphone at 8~kHz at a single centre, with ALSFRS-R items,
+head-muscle strength and FVC. Only aggregate results leave the local machine.
 
 \textbf{Synthetic cohort.} A seeded generator produces 2{,}000 artificial patients for development and for the public
-demonstration. It is not evidence about patients, and no result in this paper relies on it.
+demonstration. No result in this paper relies on it.
 
 \section{Methods}
-\subsection{Outcome definitions}
-The two proxies are defined in Section~3. A patient not meeting a proxy is censored at the last visit where it could be
-assessed, and a missing measurement never counts as an event.
+\textbf{Dynamic forecasting.} Each visit at which a patient is still free of an outcome is a \emph{landmark}. Features use
+only that visit and earlier ones: age, sex, onset site, time since onset, ALSFRS-R domain subscores, progression rate,
+weight and its loss from baseline, FVC, and the slopes of ALSFRS-R total, swallowing score, weight and FVC. Missing values
+are imputed with training medians, with an FVC-missing indicator; a missing slope (one visit only) is set to 0. One
+Weibull accelerated-failure-time model per outcome (L2 penalty 0.01, trained on all training landmark rows) gives an
+event-free curve from each landmark. The probability that the NIV proxy comes first combines the two curves assuming the
+times are independent given the features. The dashboard's ``act before'' day is the first day with at least a 25\%
+predicted chance that either proxy has been met; that threshold is our choice, not a clinical rule. Explanations set one
+group of measurements back to its previous-visit value and report how the forecast moves; these are model associations,
+not causal effects.
 
-\subsection{Dynamic two-outcome forecasting}
-Each visit at which a patient is still free of an outcome is a \emph{landmark}. Features use only that visit and earlier
-ones: age, sex, onset site, time since onset, ALSFRS-R domain subscores, progression rate, weight and its loss from
-baseline, FVC, and the slopes of ALSFRS-R total, swallowing score, weight and FVC. One Weibull accelerated-failure-time
-model per outcome gives an event-free curve from each landmark. The probability that the NIV proxy comes first combines
-the two curves assuming the times are independent given the features. The dashboard's ``act before'' day is the first
-day with at least a 25\% predicted chance that either proxy has been met; that threshold is our choice, not a clinical
-rule. Explanations set one group of measurements back to its previous-visit value and report how the forecast moves;
-these are model associations, not causal effects.
+\textbf{Evaluation.} Patients, not visits, were split 80/20 (seed 2026), and every visit of a patient stays on one side.
+The C-index is the probability that, of two comparable patients, the one who reaches the proxy sooner was given the higher
+risk (0.5 is chance); we use Harrell's C on the predicted 365-day risk. We also report the cumulative/dynamic AUC and Brier
+score with inverse-probability-of-censoring weights, against a reference without covariates. A patient not meeting a
+proxy is censored at the last visit where it could be assessed, and a missing measurement never counts as an event.
+Intervals are from patient-level bootstraps (200 resamples unless stated; 100 for subgroups, 1{,}000 for voice).
 
-\textbf{Evaluation.} Patients were split 80/20. We report Harrell's C-index, cumulative/dynamic AUC and Brier score with
-inverse-probability-of-censoring weighting, against a reference without covariates. Two comparators predict once, at the
-first visit: a progression-rate rule, $(48-\text{ALSFRS-R})/\text{months since onset}$, cut at 0.5 and 1.0 points per
-month (our cut-offs), and a Cox model on first-visit features. At later visits their forecasts are carried forward,
-conditioned on the patient still being event-free. A third comparator needs no training and mimics a judgement by eye:
-each patient's own decline in ALSFRS-R items and FVC, from a normal value at symptom onset, is extended in a straight
-line to the proxy threshold (weight, which has no value at onset, uses the recorded history).
+\textbf{Comparators.} Two comparators predict once, at the first visit: a progression-rate rule,
+$(48-\text{ALSFRS-R})/\text{months since onset}$, cut at 0.5 and 1.0 points per month (our cut-offs), and a Cox model on
+first-visit features. At later visits their forecasts are carried forward, conditioned on the patient still being
+event-free. Because pooling every visit counts one patient many times, we also scored one row per patient at 0, 6 and 12
+months after the first visit (the last visit at or before each time point) against a Cox model refitted on current-visit
+features without slopes, and a no-fit threshold rule. A training-free comparator extends each patient's own decline in
+ALSFRS-R items and FVC, from a normal value at onset, in a straight line to the proxy threshold. Finally, we refitted the
+published six-month specification (age, bulbar subscore, FVC; logistic)~\cite{lizio2026} for our nutrition proxy at each
+landmark, on complete cases.
 
-\textbf{Clinical usefulness.} For the threshold, we computed the net benefit of acting when the predicted risk by 180 or
-365 days reaches 25\%, against acting for everyone or for no one, on held-out visits (Kaplan--Meier estimate for censored
-rows, 200 patient bootstraps). For timing, in held-out patients meeting neither proxy at their first visit, a visit
-\emph{warns} when the ``act before'' day falls before the next recorded visit; lead time runs from the first warning to
-the first proxy.
+\textbf{Which comes first.} The order is known when NIV was observed before the nutrition proxy was observed or censored
+(and vice versa); other rows are excluded. We repeated the analysis as cause-specific competing risks with death,
+compared with the Aalen--Johansen estimator; death counts as the first event only within 90 days of the last assessment
+(our assumption).
 
-\textbf{Further comparisons.} To avoid counting one patient's event many times, we also scored one row per patient at
-0, 6 and 12 months after the first visit, against a Cox model refitted on current-visit features without slopes. We
-refitted the published six-month specification (age, bulbar subscore, FVC; logistic)~\cite{lizio2026} for our nutrition
-proxy. Which-comes-first was repeated as cause-specific competing risks with death, compared with the Aalen--Johansen
-estimator. Finally, the ALSFRS-R cutting item has a separate version for people with a gastrostomy; we took the first
-visit answered with that version only as a marker of a tube in place.
-
-\subsection{Head-motion features (NeckSense)}
-An exploratory test records head orientation relative to a calibrated upright pose, either from earphone motion
-sensors (iPhone with AirPods) or from a webcam (MediaPipe face landmarks in the browser). A guided 60-second routine
-asks for nodding, turning, looking up and holding the head upright while reading aloud. From the nodding segment we
-derive the 95th percentile of angular velocity in the movement plane, a log dimensionless jerk smoothness index and
-the ratio of off-plane to in-plane angular velocity; hold time is the longest period with pitch and roll within
-10$^\circ$ of upright. The measures follow those of Pancani et al.~\cite{pancani2017}. They are not inputs to the
-forecasting model.
-
-\subsection{Passive monitoring (simulation only)}
-We also explored using earphones worn in daily life to decide \emph{when} to ask for the active test. Daily aggregates
-of natural head turns (speed, smoothness, up--down range) are compared with a 14-day personal baseline by a one-sided
-CUSUM on robust z-scores; an alert needs two of three features within 7 days and prompts the active test. With no real
-everyday data available, we characterised the detector on simulated people with assumed day-to-day variability and
-decline rates.
-
-\subsection{Voice (VOC-ALS)}
-To see whether a short phone task carries a bulbar signal, we computed a syllable rate from the /pa/, /ta/ and /ka/
-repetition recordings: syllable onsets are peaks of a 10~ms RMS energy envelope at least 70~ms apart, and the rate is
-the number of intervals divided by the time from the first to the last onset, averaged over the three syllables. We
-compared it, and the dataset's own sustained-vowel measures (harmonics-to-noise ratio, jitter, shimmer), with clinical
-scores in people with ALS (Spearman correlation) and with healthy controls (AUC), with 95\% intervals from 1{,}000
-subject bootstraps. This analysis is exploratory and the voice measures are not model inputs.
-
-\subsection{Further analyses}
-\emph{Which comes first} was re-evaluated with a censoring-aware order: NIV first only when NIV was observed before
-the nutrition proxy was observed or censored (and vice versa); other rows were excluded. \emph{Subgroup} C-index and
-365-day AUC were computed by onset site, visit number and FVC source, with 95\% intervals from a patient-level
-bootstrap. \emph{Outcome sensitivity}: the comparison with the first-visit Cox model was repeated under 7 proxy
-definitions (the reference, looser and stricter swallowing and respiratory item cut-offs, weight loss alone and FVC
-alone), each time re-deriving events and refitting both models on the same patient split.
+\textbf{Proxy checks and use.} The ALSFRS-R cutting item has a separate version for people with a gastrostomy; we took
+the first visit answered with that version as a marker of a tube in place. We compared the proxies with the organisers'
+labels (swallowing item of 1 or lower; respiratory-insufficiency item of 3 or lower) and refitted the model without the
+event-defining measurements. Outcome sensitivity repeated the comparison with the first-visit Cox model under 7 proxy
+definitions (looser and stricter item cut-offs, weight loss alone, FVC alone), refitting both models each time. Decision
+curves compute the net benefit, per visit, of acting when the predicted risk by 180 or 365 days reaches a threshold. A
+visit \emph{warns} when the ``act before'' day falls before the next recorded visit; lead time runs from the first warning
+to the first proxy.
 
 \section{Results}
-Table~\ref{tab:main} compares the forecasts on held-out patients (1{,}679 for nutrition, 1{,}618 for NIV). The
-updated model's AUC was 0.85 and 0.83 at 180 days (nutrition, NIV) and 0.83 for both at 365 days; its Brier score at
-365 days was 0.166 and 0.171, against 0.249 and 0.250 without covariates.
+\subsection{Discrimination and calibration}
+On held-out patients (1{,}679 for nutrition, 1{,}618 for NIV), the updated model's AUC was 0.85 and 0.83 at 180 days
+and 0.83 for both at 365 days; its Brier score at 365 days was 0.166 and 0.171, against 0.249 and 0.250 without
+covariates. Scored once per patient, the C-index rose with time in follow-up (Table~\ref{tab:fixed}). Pooled over
+follow-up visits, the updated model exceeded the carried-forward first-visit Cox model by 0.10 and 0.08
+(Table~\ref{tab:main}). Mean predicted 365-day risk was 0.476 against a Kaplan--Meier 0.463 for nutrition and 0.508
+against 0.479 for NIV (difference $+0.029$, 95\% CI $-0.002$ to $0.056$; Figure~\ref{fig:cal}). By subgroup, the weakest
+were bulbar onset for nutrition (0.69 against 0.81 for spinal onset) and visits without FVC for NIV (0.70); visits with a
+model-estimated FVC did not perform worse (Figure~\ref{fig:sub}).
 
-\begin{table}[h]
+\begin{table}[t]
 \centering\small
-\caption{C-index on held-out PRO-ACT patients.}\label{tab:main}
+\caption{One row per held-out patient at fixed times after the first visit: C-index of our model, difference from a Cox
+model on the current visit only, and from a no-fit threshold rule (95\% patient-bootstrap intervals in
+\texttt{paper/results}). Rows: patients (events).}\label{tab:fixed}
+\begin{tabular}{llccc}
+\toprule
+& Rows & Model & $-$Cox & $-$Rule \\
+\midrule
+\multicolumn{5}{l}{\emph{Nutrition}}\\
+0 mo & 1{,}327 (574) & 0.76 & $-0.01$ & $+0.08$ \\
+6 mo & 1{,}372 (517) & 0.81 & $-0.00$ & $+0.05$ \\
+12 mo & 600 (164) & 0.84 & $-0.00$ & $+0.05$ \\
+\multicolumn{5}{l}{\emph{NIV}}\\
+0 mo & 1{,}255 (594) & 0.74 & $+0.00$ & $+0.12$ \\
+6 mo & 1{,}272 (509) & 0.77 & $+0.00$ & $+0.14$ \\
+12 mo & 573 (161) & 0.79 & $+0.00$ & $+0.13$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering\small
+\caption{C-index pooled over landmark visits on held-out patients. First visit: 1{,}679 and 1{,}618 patients. Follow-up
+visits (every landmark after the first): 9{,}459 rows from 1{,}579 patients (nutrition) and 9{,}033 from 1{,}489 (NIV).
+Pooled rows repeat patients, so no intervals are given here; Table~\ref{tab:fixed} gives the per-patient
+analysis.}\label{tab:main}
 \begin{tabular}{lcc}
 \toprule
 & Nutrition & NIV \\
@@ -197,180 +208,130 @@ Updated model & 0.76 & 0.73 \\
 \midrule
 \multicolumn{3}{l}{\emph{Follow-up visits}}\\
 Progression-rate rule & 0.56 & 0.56 \\
-First-visit Cox & 0.71 & 0.70 \\
+First-visit Cox (carried forward) & 0.71 & 0.70 \\
 Updated model & \textbf{0.81} & \textbf{0.78} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Figure~\ref{fig:cal} shows calibration and Figure~\ref{fig:base} the comparison over time.
-
-\textbf{Which comes first.} With a censoring-aware order, the order was known for 667 of 1{,}476 held-out patients.
-Across their landmark visits, the predicted probability that NIV criteria come first had an AUC of 0.80 (95\% CI
-0.77--0.83; 0.77 at the first eligible visit). NIV came first in 54.2\%, against a mean prediction of 52.0\%. In
-bulbar-onset patients the nutrition proxy usually came first (NIV first in 33.1\%, predicted 34.4\%; AUC 0.77).
-
-\textbf{Subgroups.} Discrimination increased with the number of visits: C-index 0.76 at the first visit, 0.78 at
-the second and 0.82 from the third on for nutrition, and 0.73, 0.76 and 0.79 for NIV (Figure~\ref{fig:sub}). Visits
-whose FVC percent predicted was model-estimated did not perform worse (NIV 0.84). The weakest groups were visits
-without FVC, for NIV (0.70), and bulbar onset, for nutrition (0.69 against 0.81 for spinal onset).
-
-\textbf{Outcome definitions.}\label{sec:sens} The advantage of updating held under all 7 definitions: at follow-up
-visits the updated model exceeded the first-visit Cox model by 0.06 to 0.16 in C-index and 0.06 to 0.13 in 365-day
-AUC. At the first visit the two stayed equivalent, except with the loosest swallowing cut-off (score of 3 or lower),
-where 37.5\% of patients already met the nutrition proxy at their first visit and the Cox model was ahead (0.69 against
-0.65). Stricter definitions gave fewer events and equal or higher C-index; the NIV proxy defined by FVC alone reached
-0.87 against 0.74. Absolute values therefore depend on the cut-offs by a few points, but the main comparison does not.
-
-\textbf{Against straight-line extrapolation.} Extending each patient's decline reached a C-index of 0.72 for nutrition
-and 0.69 for NIV, against 0.80 and 0.77 for the model (gain 0.08 for both; 95\% CI 0.07--0.10), and an AUC at 180 days
-of 0.77 and 0.72 against 0.85 and 0.83. A variant using the slope from the first visit did worse (0.69 and 0.64).
-
-\textbf{What the history adds.} At 0, 6 and 12 months the model and the current-visit Cox model had the same
-discrimination (difference $-0.01$ to $0.00$ for both outcomes), while the model exceeded a no-fit threshold rule by 0.05
-to 0.14. Most accuracy therefore comes from where the patient is at the visit, not from the preceding slopes.
-
-\textbf{Published specification.} On the same six-month task the refitted three-predictor model had an AUC of 0.80 at
-the first visit against 0.82 for ours, and 0.80 against 0.86 at six months (807 and 454 patients). The published c-index
-of 0.91 concerns real gastrostomy in clinic patients and is not comparable.
-
-\textbf{Competing risks.} Cause-specific models including death ranked which-comes-first like the current estimate (AUC
-0.80) and were better calibrated (mean error over deciles 0.055 against 0.087). Death was recorded for part of the
-patients only.
-
-\textbf{Gastrostomy marker.} Among 1{,}431 patients first marked as having a tube during follow-up, the nutrition proxy
-had fired before that visit in 78\% and at it in 16\%, a median of 98 days earlier. The forecast ranked who was marked
-sooner with a C-index of 0.79 from the first visit. The proxy is not specific: 28\% of patients who reached it later had
-a tube recorded, against 1\% of those who never did.
-
-\textbf{Act-before threshold and warning time.} At 365 days the model's net benefit exceeded both default strategies for
-thresholds from 10\% (nutrition) and 7\% (NIV) up to 50\%; at 25\% the gain over the better default was 0.047 (95\% CI
-0.032--0.059) and 0.051 (0.038--0.064). At 180 days it was 0.130 and 0.121. The visit-to-visit warning is a stricter
-use of the same threshold: it flagged 18.8\% of the 874 patients who reached a proxy before they did (8.9\% false
-warnings among 717 who never did), a median of 120 days ahead. At about one false warning in three, updating warned
-57.6\% of patients before their first proxy, against 29.5\% for the once-only Cox model.
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/calibration_proact.png}
+\caption{Predicted against observed (Kaplan--Meier) risk of each proxy in held-out PRO-ACT patients, at all landmark
+visits.}\label{fig:cal}
+\end{figure*}
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/subgroups_proact.png}
-\caption{C-index by subgroup on held-out PRO-ACT patients (95\% patient-bootstrap intervals).}\label{fig:sub}
+\caption{C-index by subgroup (onset site, visit number, FVC source) on held-out PRO-ACT patients, with 95\%
+patient-bootstrap intervals. Later visits include only patients still event-free.}\label{fig:sub}
 \end{figure}
 
-\begin{figure*}[t]
-\centering
-\includegraphics[width=0.85\textwidth]{figures/calibration_proact.png}
-\caption{Predicted against observed (Kaplan--Meier) risk in held-out PRO-ACT patients.}\label{fig:cal}
-\end{figure*}
+\subsection{Is the gain real?}\label{sec:real}
+\textbf{History against the current visit.} At 0, 6 and 12 months the model and the current-visit Cox model had the same
+discrimination (Table~\ref{tab:fixed}); at the first visit for nutrition the Cox model was marginally ahead ($-0.01$, CI
+$-0.01$ to $-0.00$). The advantage over a carried-forward forecast therefore comes from using today's measurements, which
+any re-scored model does, not from past slopes.
 
-\begin{figure*}[t]
-\centering
-\includegraphics[width=0.85\textwidth]{figures/baseline_vs_dynamic_proact.png}
-\caption{AUC at 365 days for forecasts made once and forecasts updated at every visit.}\label{fig:base}
-\end{figure*}
+\textbf{Outcome definitions.} Under all 7 definitions, at follow-up visits the updated model exceeded the first-visit
+Cox model by 0.06 to 0.16 in C-index and 0.06 to 0.13 in 365-day AUC. At the first visit the two stayed equivalent,
+except with the loosest swallowing cut-off, where 37.5\% of patients already met the nutrition proxy and the Cox model
+was ahead (0.69 against 0.65). Absolute values depend on the cut-offs by a few points; the comparison does not.
 
-\textbf{Sensor test (synthetic).} On simulated head motion, the features moved in the expected direction for slow,
-stiff nodding: peak velocity 59 against 174$^\circ$/s, smoothness $-21.1$ against $-17.1$, off-plane ratio 0.36
-against 0.07, hold time 13.9 against 20.0~s. This checks the computation only; the test has not been evaluated on
-people.
+\textbf{Removing the defining measurements.} The outcomes are thresholds on measures that are also predictors. Without
+the event-defining measurements, the C-index over all visits fell from 0.80 to 0.76 for nutrition ($-0.04$, CI $-0.05$
+to $-0.03$) and from 0.77 to 0.71 for NIV ($-0.06$, $-0.08$ to $-0.05$); at the first visit it fell from 0.76 to 0.74 and
+from 0.73 to 0.68. Part of the follow-up accuracy is proximity to the defining thresholds, more so for NIV.
 
-\textbf{Passive monitoring (synthetic).} False alerts depended on the CUSUM threshold, not on the noise level: 2.0,
-0.6 and 0.3 per person-year at thresholds 5, 8 and 12. At threshold 8 and 15\% day-to-day variability, a simulated
-decline of 2\% per week was flagged after a median of 46 days. These numbers describe the detector under assumed
-conditions, not its performance in ALS.
+\textbf{Straight-line extrapolation.} Over all visits (pooled), extending each patient's decline reached a C-index of
+0.72 for nutrition and 0.69 for NIV, against 0.80 and 0.77 for the model (gain 0.08 for both; 95\% CI 0.07--0.10).
 
-\textbf{Voice (real data, exploratory).} In VOC-ALS, the syllable rate correlated with the ALSFRS-R swallowing item
-(Spearman $\rho=0.51$, 95\% CI 0.34--0.65) and with head-muscle strength ($\rho=0.45$), and separated impaired
-swallowing (item score of 3 or lower, 43 of 100 people with ALS) with an AUC of 0.77 (0.67--0.86)
-(Figure~\ref{fig:voice}). The sustained-vowel measures did much worse ($|\rho|\le 0.3$). Two people with severe ALS had
-too few detectable syllables and are missing from the syllable analysis.
+\textbf{Published specification.} Refitted at each landmark on complete cases (807 of 1{,}679 patients at the first
+visit: 590 lacked a predictor and 282 were censored before 180 days), the three-predictor model had a six-month AUC of
+0.80 against 0.82 for ours at the first visit (difference $+0.020$, 95\% CI 0.002--0.041), and 0.80 against 0.86 at the
+six-month landmark (454 patients). Both models are refitted at each landmark, so this gap reflects the predictor sets (3
+against about 20), not updating. The published 0.91 concerns real gastrostomy in clinic patients and is not comparable.
+
+\textbf{Proxy validity.} Among 1{,}431 patients first marked as having a tube during follow-up, the nutrition proxy had
+fired before that visit in 78\% and at it in 16\%, a median of 98 days earlier; the forecast ranked who was marked sooner
+with a C-index of 0.79 from the first visit. The proxy is not specific: 28\% of patients who reached it later had a tube
+recorded, against 1\% of those who never did. Agreement is partly expected, since swallowing difficulty both defines the
+proxy and drives tube placement. Each proxy contains the corresponding organiser label, so it cannot fire later; it fired
+strictly earlier in 80\% (tube label) and 58\% (BiPAP label) of patients whose label appeared after the first visit, a
+median of 92 and 43 days before, and at the same visit in the rest, so the NIV proxy often coincides with BiPAP use.
+Without retraining, the forecast ranked time to the tube label well (C-index 0.82, 95\% CI 0.80--0.85) and to the BiPAP
+label only moderately (0.67, 0.63--0.70).
+
+\subsection{Which comes first}
+The order was known for 667 of 1{,}476 held-out patients. The predicted probability that NIV criteria come first had an
+AUC of 0.77 at the first eligible visit, and 0.80 (95\% CI 0.77--0.83) pooled over all their landmark visits. NIV came
+first in 54.2\%, against a mean prediction of 52.0\%. In bulbar-onset patients the nutrition proxy usually came first
+(NIV first in 33.1\%, predicted 34.4\%). Cause-specific models with death ranked the order equally (AUC 0.80) and were
+better calibrated (mean error over deciles 0.055 against 0.087); 351 of the 1{,}476 test patients have a recorded death,
+so this arm is partial.
+
+\subsection{Decision-curve analysis and warnings}
+On proxy outcomes and per visit, the model's net benefit at 365 days exceeded acting for everyone or no one for
+thresholds from 10\% (nutrition) and 7\% (NIV) up to 50\%; at 25\% the gain over the better default was 0.047 (95\% CI
+0.032--0.059) and 0.051 (0.038--0.064). As a warning before the next visit, the 25\% threshold is conservative: it
+flagged 18.8\% of the 874 patients who reached a proxy before they did (8.9\% false warnings among 717 who never did), a
+median of 120 days ahead. At matched false-warning rates (33.6\% and 33.3\%; thresholds 7.5\% and 50\%), re-forecasting
+warned 57.6\% of patients before their first proxy, against 29.5\% for a single act-before date fixed at the first visit.
+
+\subsection{Exploratory: voice and prototype sensors}
+In VOC-ALS (real data), our syllable rate from /pa/, /ta/, /ka/ repetitions separated people with ALS from controls with
+an AUC of 0.63 (0.54--0.72), correlated with the swallowing item (Spearman $\rho=0.51$, 0.34--0.65) and separated
+impaired swallowing (item 3 or lower, 43 of 100) with an AUC of 0.77 (0.67--0.86) (Figure~\ref{fig:voice}). This was the
+best of several candidate measures, not corrected for multiple comparisons. The prototype also includes a 60-second
+head-movement test (earphone motion sensors or webcam) and a passive-monitoring detector; both were checked only on
+simulated data, have not been tested on people and are not model inputs.
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.85\textwidth]{figures/vocals_voc_als.png}
-\caption{VOC-ALS (real data): correlation of voice measures with clinical scores, and syllable rate by swallowing
-score.}\label{fig:voice}
+\caption{VOC-ALS (real data, exploratory): correlation of voice measures with clinical scores in people with ALS, and
+syllable rate by ALSFRS-R swallowing score.}\label{fig:voice}
 \end{figure*}
 
-\section{Discussion and limitations}
-The advantage over a single first-visit model appears only after the first visit, which supports revising the forecast
-as measurements accumulate rather than a claim of a better baseline model.
+\section{Discussion}
+Re-forecasting at every visit ranks patients better than carrying a first-visit forecast forward, but the gain comes from
+the current visit: a Cox model on the latest visit alone does as well, and past slopes add nothing measurable. For
+clinics, this argues for re-scoring at each visit with whatever model is used, rather than for a particular model.
 
-The results have clear limits. Outcomes are proxies, not recorded gastrostomy or NIV dates. The item cut-offs are
-assumed; varying them changed absolute performance by a few points but not the advantage of updating. Events are only seen at visits. The which-comes-first evaluation excludes patients whose order is unknown, a selected
-subset, and the model assumes conditional independence of the two times. An earlier version that weighted patients equally overstated risk by up to
-10 percentage points; we noticed this on the test split and confirmed the change on a validation split of the training
-patients, so calibration may be slightly optimistic. FVC percent predicted is partly model-estimated, although those visits did not perform worse.
-The model's use of past slopes did not improve on a current-visit model. The reported which-comes-first
-probability ignores death. The tube marker is a questionnaire version, not a procedure record. The sensor and passive-monitoring results are simulations; no patient sensor data were collected. The voice result is
-cross-sectional, from one centre, Italian speakers and one phone model; it is uncorrected for multiple comparisons, the
-repetition task appears to have been paced rather than performed at maximum speed, and it says nothing about change
-over time or the timing of gastrostomy. Validation is
-internal, on trial participants who differ from clinic populations~\cite{zach2015}. External and prospective
-validation are needed before any clinical use. The 25\% ``act before'' threshold is a design choice. The decision curve
-supports it for a fixed horizon, but as a warning before the next visit it is conservative and misses most events; the
-level to act on is for clinicians to set. The straight-line comparator is our own formalisation and does not capture a
-clinician's judgement.
+Compared with landmark models built on clinic cohorts with recorded procedures~\cite{schneck2025,arguedas2025}, our
+outcomes are proxies, and our discrimination is partly proximity to the thresholds that define them. What open trial data
+add is scale (9{,}751 patients), a direct test of updating, the order of the two milestones, and reproducible code
+behind every number. For the challenge question, the model gives a ranked, updated estimate of when nutrition will
+require action and whether breathing will decline first; the level at which to act is for clinicians to set.
 
-
-\subsection{Six questions before using a forecast}\label{sec:six}
-We answer the six questions the challenge proposers (IDIBELL) asked teams to answer before submitting; the reporting checklist is in
-\texttt{paper/tripod.md}, following TRIPOD+AI~\cite{collins2024}.
-
-\textbf{1. Time zero.} Time zero is each visit: every visit at which a patient is still free of the proxy is a landmark,
-and the forecast runs from that visit using only measurements up to it. Patients who already met a proxy at their first
-visit (1{,}835) contribute no landmark for that outcome. PRO-ACT patients enter at trial enrolment, not at onset, so they
-are all prevalent cases. We do not model delayed entry explicitly; conditioning on being event-free and under follow-up at
-the landmark handles it implicitly, and time since onset is a predictor.
-
-\textbf{2. Who is missing.} Trial participants are younger and progress more slowly than clinic patients~\cite{zach2015},
-and trial eligibility favours slower, more often spinal disease~\cite{chio2011,vaneijk2019}. The forecasts are therefore
-likely to be too late for clinic patients (bulbar onset: 1{,}945 of 9{,}751 patients). Patients who died or left before a visit are censored, not followed. We did not reweight to a clinic
-population. Of the 84{,}890 visits, 29{,}894 use the original ALSFRS, which has no respiratory-insufficiency item (q12), and
-3{,}607 of 9{,}751 patients never answer it. Those items stay missing, never imputed and never set to 0; these patients
-cannot show the organisers' NIV label and are left out of that check, and for them the NIV proxy can fire only through
-FVC (T195).
-
-\textbf{3. Censoring and competing risks.} A patient not meeting a proxy is censored at the last assessed visit, and
-Harrell's C-index is unweighted, while the cumulative/dynamic AUC and Brier score use inverse-probability-of-censoring weights. Death is a competing event for
-which-comes-first; cause-specific models gave the same ranking (AUC 0.80) and a lower calibration error over deciles (0.055
-against 0.087), though death is recorded for part of the patients only (T168). Patients who leave early do decline faster than those
-followed to the end on the nutrition outcome (median ALSFRS-R slope over the last two visits $-0.98$ against $-0.52$ points
-per month) but not clearly on NIV ($-0.65$ against $-0.48$, $p=0.052$), and died within 180 days of their last visit about
-twice as often (16\% against 7\%). Treating the steepest fifth of those who left early as events 90 days after their last
-visit lowered the C-index by 0.015 for nutrition (95\% CI 0.011--0.020) and 0.006 for NIV (0.003--0.011) and raised the
-mean predicted 365-day risk by about 0.03 (nutrition 0.476 to 0.509, NIV 0.508 to 0.536). Censoring is therefore mildly
-optimistic, but the ranking stands; the dropout rule is assumed because PRO-ACT has no trial identifier, and the 90-day
-relabelling is a pessimistic bound, not an estimate. Dating each event at the midpoint of the gap between visits, or
-fitting an interval-censored Weibull model, changed the C-index by 0.001 or less (visits are a median of 43 days apart
-around events) and the predicted risk by at most 0.009 (T196).
-
-\textbf{4. Need or decision.} The nutrition proxy (swallowing item or weight loss) describes a need; where a tube was
-later recorded, the proxy had fired before that visit in 78\% of 1{,}431 patients, a median of 98 days earlier, and 28\%
-of patients who reached it had a tube recorded against 1\% of those who never did (T169). The NIV proxy mixes
-need (FVC, orthopnea) with items that reflect a decision or treatment, such as the ALSFRS-R respiratory-insufficiency item,
-which scores ventilator use. The nutrition forecast is therefore of a need; the NIV forecast is mostly of a need, partly of a treatment already started.
-Against the organisers' labels (respiratory-insufficiency item q12 of 3 or lower, which reflects BiPAP use, and swallowing
-item q3 of 1 or lower, which reflects the need for tube feeding), our proxies fire earlier: in patients whose label
-appears after their first visit, strictly before the label in 58\% (NIV) and 80\% (tube) of them and at the same visit in
-the rest, a median 43 and 92 days before. Without retraining, the forecast ranks time to the tube label well (C-index 0.82
-from the first visit, 95\% CI 0.80--0.85) and time to the BiPAP label only moderately (0.67, 0.63--0.70) (T195).
-
-\textbf{5. Split and future information.} Patients, not visits, were split 80/20, and every visit of a patient stays on
-one side. Landmark features use that visit and earlier ones only. The outcomes are thresholds on measures that are also
-predictors, so we removed the event-defining measurements: at the first visit the C-index fell from 0.76 to 0.74 for
-nutrition and from 0.73 to 0.68 for NIV, so most discrimination remains but breathing leans on its defining measurements
-more than nutrition does (T194).
-
-\textbf{6. Calibration and use outside PRO-ACT.} Calibration on held-out patients is in Figure~\ref{fig:cal}, with the
-caveat in the limitations about patient weighting. A temporal validation is not possible: PRO-ACT times are relative to
-each trial's start, with no calendar dates. Validation is internal. Before any clinical use the model needs external
-validation in a clinic cohort with recorded gastrostomy and NIV dates, and recalibration to that population.
+\textbf{Limitations.} (1) Outcomes are proxies, not gastrostomy or NIV dates; the NIV proxy partly reflects treatment
+already started. (2) Validation is internal, on trial participants who are younger and progress more slowly than clinic
+patients~\cite{zach2015}, so forecasts are likely too late for clinic patients; temporal validation is impossible because
+PRO-ACT has no calendar dates. (3) Pooled C-indices repeat patients; the per-patient analysis (Table~\ref{tab:fixed}) is
+the fairer one. (4) Which-comes-first excludes patients whose order is unknown, a selected subset, and death is recorded
+for only part of the patients. (5) An earlier version that weighted patients equally overstated risk by up to 10
+percentage points; we noticed this on the test split and confirmed the change on a validation split of the training
+patients, so calibration may be slightly optimistic. Censoring assumptions moved the C-index by at most 0.015 and the
+mean predicted risk by about 0.03. The voice result is cross-sectional, from one centre and one phone model.
 
 \section{Conclusion}
-Updating a two-outcome forecast at every visit improved discrimination at follow-up over forecasting once, on held-out
-trial data; the gain comes from the current measurements rather than the history. The order of the two needs was
-predicted with fair accuracy. The next steps are external validation with recorded procedure dates and a feasibility
-study of the head-movement test.
+On held-out trial data, re-forecasting two care milestones at every visit beat carrying a first-visit forecast forward,
+and the gain came from the current measurements rather than the history. The order of the two milestones was predicted
+with an AUC of 0.77 at the first eligible visit. External validation with recorded procedure dates is the next step.
+
+\section*{Declarations}
+\textbf{Use of AI.} Analysis code and draft text were produced with AI coding agents (Claude Code, Antigravity) under the
+authors' direction. The authors checked every number against the analysis outputs and take responsibility for the
+content.
+\textbf{Ethics.} Secondary analysis of de-identified data; no new data were collected from participants.
+\textbf{Data.} PRO-ACT data are available to registered users of the PRO-ACT database; the VOC-ALS sample was shared by
+the organisers and is available on registration. Neither is redistributed.
+\textbf{Code.} The command behind every number is listed in the team repository (\texttt{paper/results/}), private
+during the hackathon and available from the authors. The TRIPOD+AI checklist~\cite{collins2024} is provided as
+supplementary material.
+\textbf{Acknowledgements.} We thank the PRO-ACT Consortium and the trial participants whose data it pools, the VOC-ALS
+authors, and IDIBELL and the bitsxLaMarat\'o mentors.
 
 \bibliographystyle{plainnat}
 \bibliography{refs}
