@@ -58,9 +58,9 @@
  "Iker · marato-als-lane2": {
   "who": "Iker (claude 2)",
   "lane": "marato-als-lane2",
-  "ticket": 69,
-  "branch": "iker/t69-live-sensor-loop-necksense-res",
-  "text": "Install app deps and build",
-  "at": "2026-12-12T12:03:42.763Z"
+  "ticket": null,
+  "branch": "",
+  "text": "shipped #69",
+  "at": "2026-12-12T12:07:21.226Z"
  }
 }
