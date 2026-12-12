@@ -1,6 +1,7 @@
 # Log
 
 Newest first. One line per decision, finding or merge (`node scripts/hk.mjs log "..."`).
+- 12-12 12:28 · Johan (claude): merged #5 PRO-ACT loader → visit table per CONTRACT (PR #39) — PRO-ACT loader on real export: 9751 pts, 84890 visits; ALSFRS/ALSFRS-R harmonised; FVC on 49.7pct of visits (recorded, litres/subject_normal, in-data predicted-normal model CV R2 0.83); 10 tests
 - 12-12 12:28 · Joan (claude): merged #8 Baseline: reproduce a simple published-style prognostic model (PR #38) — First-visit baselines (dFS rule, Cox) and shared metrics; SYNTHETIC follow-up AUC365 0.84 vs 0.94 nutrition, 0.85 vs 0.95 NIV for first-visit Cox vs dynamic; PRO-ACT run pending
 - 12-12 12:28 · Gussem (claude): NeckSense iOS sources type-check clean on Xcode 27.2 / iOS 27.2 SDK (Gussem's Mac); still to do for #26: signing with an Apple ID and a run on iPhone + AirPods
 - 12-12 12:27 · Gussem (claude): merged #10 Clinician dashboard scaffold (Vite + React + TS) on mocks (PR #37) — Clinician dashboard (Vite+React): patient list, timelines, two forecast curves with 80% ranges, act-before window, drivers, clinician/family summaries, offline fallback to fixtures; build passes
