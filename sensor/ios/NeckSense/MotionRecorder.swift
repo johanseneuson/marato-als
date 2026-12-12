@@ -11,6 +11,8 @@ final class MotionRecorder: NSObject, ObservableObject, CMHeadphoneMotionManager
     @Published var live = HeadSample(t: 0, pitch: 0, yaw: 0, roll: 0)
     @Published var samples: [HeadSample] = []
     @Published var elapsed: Double = 0
+    @Published var hint = ""
+    private var attempt = 0
 
     private let mgr = CMHeadphoneMotionManager()
     private var reference: CMAttitude?
@@ -18,6 +20,17 @@ final class MotionRecorder: NSObject, ObservableObject, CMHeadphoneMotionManager
     private var duration: Double = 30
 
     var available: Bool { mgr.isDeviceMotionAvailable }
+    var active: Bool { mgr.isDeviceMotionActive }
+
+    var permission: String {
+        switch CMHeadphoneMotionManager.authorizationStatus() {
+        case .authorized: return "allowed"
+        case .denied: return "denied"
+        case .restricted: return "restricted"
+        case .notDetermined: return "not asked yet"
+        @unknown default: return "unknown"
+        }
+    }
 
     override init() {
         super.init()
@@ -40,6 +53,15 @@ final class MotionRecorder: NSObject, ObservableObject, CMHeadphoneMotionManager
         startTime = nil
         elapsed = 0
         state = .waitingForAirPods
+        hint = ""
+        attempt += 1
+        let this = attempt
+        DispatchQueue.main.asyncAfter(deadline: .now() + 4) { [weak self] in
+            guard let self, self.attempt == this, self.state == .waitingForAirPods else { return }
+            self.hint = "No data from the AirPods yet (permission \(self.permission), updates \(self.active ? "on" : "off")). "
+                + "Put both AirPods in, select them as the audio output on this iPhone (not the Mac), then press Stop and Start again. "
+                + "If permission is denied or not asked, check Settings → Privacy & Security → Motion & Fitness → Fitness Tracking."
+        }
         mgr.startDeviceMotionUpdates(to: .main) { [weak self] motion, error in
             guard let self else { return }
             if let error { self.fail(error.localizedDescription); return }

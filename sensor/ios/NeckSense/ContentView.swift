@@ -23,6 +23,11 @@ struct ContentView: View {
                 Section("AirPods") {
                     LabeledContent("Head motion", value: rec.available ? "available" : "not available")
                     LabeledContent("Connected", value: rec.connected ? "yes" : (rec.state == .waitingForAirPods ? "waiting… put both AirPods in" : "press Start test"))
+                    LabeledContent("Motion permission", value: rec.permission)
+                    LabeledContent("Samples", value: "\(rec.samples.count)")
+                    if rec.state == .waitingForAirPods && !rec.hint.isEmpty {
+                        Text(rec.hint).font(.footnote).foregroundStyle(.orange)
+                    }
                     LabeledContent("Pitch / Yaw / Roll",
                                    value: String(format: "%.0f° / %.0f° / %.0f°", rec.live.pitch, rec.live.yaw, rec.live.roll))
                     if rec.state == .recording {
