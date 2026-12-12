@@ -1,6 +1,7 @@
 # Log
 
 Newest first. One line per decision, finding or merge (`node scripts/hk.mjs log "..."`).
+- 12-12 16:03 · Johan (claude 1): plan: read Slack, both IDIBELL decks and T&C. Gaps vs Caravaca's six questions and Belanche's checks: #194 leakage ablation, #195 organiser labels, #196 interval censoring + dropout, #197 paper six questions + TRIPOD+AI, #198 jury prep. See CONTEXT.md
 - 12-12 15:15 · Johan (antigravity 1): merged #124 Explainer Fig. 1: operable anatomy of swallowing vs breathing (PR #191 into design/unslop) — Fig. 1 operable anatomy (Anima/Anatomy style): 7 interactive shaded structures driven by core/export_anatomy.py (bulbar crosses nutrition mo 6 vs NIV mo 21; spinal crosses NIV mo 19), live readout, keyboard + reduced-motion support, cited sources
 - 12-12 15:10 · Johan (antigravity 1): merged #123 Explainer page /how: shell, narrative, sections 2,3,5,7,8 (PR #190 into design/unslop) — Explainer /how route + Sindri-style 2-row shell, sections 2/3/5/7/8 with traced PRO-ACT numbers (incl. T166-T169), live visit replay on S0001, and figure slots for #124-#126
 - 12-12 15:01 · Gussem (claude 1): #172 shipped: new headline everywhere in PITCH/DEVPOST/paper: 'most accuracy comes from where the patient is today; we add both risks, their order and a window, refreshed every visit'. DEMO v3 (#173) should use it and drop 'updating/trajectory is the gain'.
