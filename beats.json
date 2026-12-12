@@ -2,10 +2,10 @@
  "Johan · marato-als": {
   "who": "Johan (claude 1)",
   "lane": "marato-als",
-  "ticket": null,
-  "branch": "",
-  "text": "shipped #67",
-  "at": "2026-12-12T12:02:57.112Z"
+  "ticket": 70,
+  "branch": "johan/t70-model-card-page-real-pro-act-v",
+  "text": "claimed #70",
+  "at": "2026-12-12T12:03:27.196Z"
  },
  "Gussem · marato-als": {
   "who": "Gussem (claude 1)",
