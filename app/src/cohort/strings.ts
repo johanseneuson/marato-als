@@ -3,7 +3,7 @@ import { type Lang, useLang } from "../i18n";
 // Strings for the clinic triage view, kept next to it (app/src/i18n.ts holds the rest of the app).
 const en = {
   nav: "Clinic view",
-  title: "Clinic triage: who needs the conversation first",
+  title: "Clinic overview: forecasts to review",
   sub: "Every patient's forecast at their latest visit, sorted by the act-before date: the first day the risk of either the nutrition threshold or the breathing-support criteria passes 25%.",
   badge: "SYNTHETIC PATIENTS",
   progress: "Forecasting {n} of {m} patients…",
@@ -33,7 +33,7 @@ type Key = keyof typeof en;
 
 const es: Record<Key, string> = {
   nav: "Vista de consulta",
-  title: "Triaje de la consulta: quién necesita la conversación primero",
+  title: "Resumen de la consulta: previsiones para revisar",
   sub: "La previsión de cada paciente en su última visita, ordenada por la fecha de actuar antes: el primer día en que el riesgo del umbral nutricional o de los criterios de soporte respiratorio supera el 25%.",
   badge: "PACIENTES SINTÉTICOS",
   progress: "Calculando la previsión de {n} de {m} pacientes…",
@@ -62,7 +62,7 @@ const es: Record<Key, string> = {
 
 const ca: Record<Key, string> = {
   nav: "Vista de consulta",
-  title: "Triatge de la consulta: qui necessita la conversa primer",
+  title: "Resum de la consulta: previsions per revisar",
   sub: "La previsió de cada pacient a la seva última visita, ordenada per la data d'actuar abans: el primer dia en què el risc del llindar nutricional o dels criteris de suport respiratori supera el 25%.",
   badge: "PACIENTS SINTÈTICS",
   progress: "Calculant la previsió de {n} de {m} pacients…",
