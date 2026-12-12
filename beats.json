@@ -10,10 +10,10 @@
  "Gussem · marato-als": {
   "who": "Gussem (claude 1)",
   "lane": "marato-als",
-  "ticket": null,
-  "branch": "",
-  "text": "Commit and ship ticket 140",
-  "at": "2026-12-12T13:25:07.606Z"
+  "ticket": 142,
+  "branch": "gussem/t142-webcam-test-works-offline-loca",
+  "text": "claimed #142",
+  "at": "2026-12-12T13:25:26.625Z"
  },
  "Joan · marato-als": {
   "who": "Joan (claude 1)",
