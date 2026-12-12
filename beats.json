@@ -10,10 +10,10 @@
  "Gussem · marato-als": {
   "who": "Gussem (claude 1)",
   "lane": "marato-als",
-  "ticket": 250,
-  "branch": "gussem/t250-necksense-send-left-right-neck",
-  "text": "Diagnose why the phone cannot reach the server",
-  "at": "2026-12-12T18:23:34.724Z"
+  "ticket": null,
+  "branch": "",
+  "text": "shipped #250",
+  "at": "2026-12-12T18:32:00.125Z"
  },
  "Joan · marato-als": {
   "who": "Joan (claude 1)",
