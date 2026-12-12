@@ -1,6 +1,7 @@
 # Log
 
 Newest first. One line per decision, finding or merge (`node scripts/hk.mjs log "..."`).
+- 12-12 14:58 · Johan (antigravity 1): design: updated DESIGN.md to follow Sindri (2chaynz/Junction-2K26) shell/tokens and use wheresryan22/anatomy + Garinmckayl/anima kits for /how
 - 12-12 14:58 · Gussem (claude 1): merged #169 Q5b check: nutrition proxy vs real gastrostomy in PRO-ACT (PR #188) — Real tube marker (Q5b): proxy fired at or before it in 94% (median 98 days earlier); forecast C-index 0.79 for the tube from the first visit (T169)
 - 12-12 14:54 · Gussem (claude 1): finding #185: REAL PRO-ACT fixed-landmark eval: model ties a current-visit Cox (C gap -0.01 to 0.00 at 0/6/12 mo); do NOT claim slopes/trajectory add accuracy. Updating (using today's visit) still beats predicting once. #172 must use this headline.
 - 12-12 14:54 · Gussem (claude 1): merged #185 Run #166 fixed-landmark eval on real PRO-ACT and fill T166 (PR #187) — Fixed-landmark eval on real PRO-ACT: model ties a latest-visit Cox (gap -0.01 to 0.00), beats the threshold rule by 0.05-0.14; slopes add nothing (T166)
