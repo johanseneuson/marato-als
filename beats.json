@@ -34,10 +34,10 @@
  "Iker · marato-als": {
   "who": "Iker (claude 1)",
   "lane": "marato-als",
-  "ticket": 108,
-  "branch": "iker/t108-clinic-triage-view-patients-so",
-  "text": "mcp__Claude_Browser__javascript_tool",
-  "at": "2026-12-12T12:50:40.251Z"
+  "ticket": null,
+  "branch": "",
+  "text": "shipped #108",
+  "at": "2026-12-12T12:53:02.409Z"
  },
  "Johan · phonewt": {
   "who": "Johan (claude 1)",
