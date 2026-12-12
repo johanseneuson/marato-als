@@ -62,5 +62,13 @@
   "branch": "iker/t160-devmjs-prepare-the-demo-laptop",
   "text": "claimed #160",
   "at": "2026-12-12T13:33:42.459Z"
+ },
+ "Johan · marato-als-lane3": {
+  "who": "Johan (claude)",
+  "lane": "marato-als-lane3",
+  "ticket": 196,
+  "branch": "johan/t196-censoring-interval-censored-ev",
+  "text": "claimed #196",
+  "at": "2026-12-12T15:10:35.622Z"
  }
 }
