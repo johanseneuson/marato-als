@@ -1,0 +1,39 @@
+/* DemoFair poster, A1 portrait (594 × 841 mm). Tokens from memory/DESIGN.md. */
+@page { size: 594mm 841mm; margin: 0; }
+:root {
+  --paper: #f6f5f1; --surface: #ffffff; --hair: #e2e0d8; --ink: #141414; --ink2: #55534d;
+  --nut: #2a6fbf; --niv: #d4572a; --synth: #8a6d00; --synth-bg: #fbf3d4;
+  --sans: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; --serif: "Source Serif 4", Georgia, serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #d9d7cf; }
+body { font-family: var(--sans); color: var(--ink); font-variant-numeric: tabular-nums; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.poster { width: 594mm; height: 841mm; margin: 0 auto; background: var(--paper); padding: 24mm 28mm 18mm; display: grid;
+  grid-template-rows: auto auto 1fr auto; gap: 10mm; overflow: hidden; }
+header h1 { font-family: var(--serif); font-weight: 600; font-size: 30mm; line-height: 1.02; margin: 0 0 6mm; letter-spacing: -0.01em; }
+header .q { font-family: var(--serif); font-size: 13mm; line-height: 1.2; margin: 0 0 4mm; max-width: 46ch; }
+header .ca { font-size: 8.5mm; color: var(--ink2); margin: 0 0 5mm; font-style: italic; }
+header .meta { font-size: 6mm; color: var(--ink2); border-top: 1px solid var(--hair); padding-top: 4mm; display: flex; justify-content: space-between; gap: 10mm; }
+.numbers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8mm; }
+.num { background: var(--surface); border: 1px solid var(--hair); border-radius: 6px; padding: 8mm 9mm; }
+.num b { display: block; font-size: 26mm; line-height: 1; font-weight: 600; letter-spacing: -0.02em; }
+.num b small { font-size: 11mm; color: var(--ink2); font-weight: 400; }
+.num p { font-size: 7mm; line-height: 1.3; margin: 4mm 0 3mm; }
+.num .src { font-size: 5mm; color: var(--ink2); margin: 0; }
+.body { display: grid; grid-template-columns: 1fr 1fr; gap: 8mm 12mm; align-content: start; min-height: 0; }
+section h2 { font-family: var(--serif); font-weight: 600; font-size: 11mm; margin: 0 0 3mm; }
+section p, section li { font-size: 6.6mm; line-height: 1.38; margin: 0 0 3mm; max-width: 68ch; }
+section ul { margin: 0; padding-left: 7mm; }
+figure { margin: 0; background: var(--surface); border: 1px solid var(--hair); border-radius: 6px; padding: 5mm; }
+figure img { width: 100%; max-height: 130mm; object-fit: contain; display: block; }
+figcaption { font-size: 5.4mm; color: var(--ink2); margin-top: 3mm; line-height: 1.35; }
+figcaption b { color: var(--ink); font-family: var(--serif); }
+.nut { color: var(--nut); } .niv { color: var(--niv); }
+.tag { display: inline-block; font-size: 4.8mm; padding: 0.6mm 2.5mm; border-radius: 4px; color: var(--synth); background: var(--synth-bg); vertical-align: 1mm; }
+footer { display: grid; grid-template-columns: 1fr auto; gap: 12mm; align-items: end; border-top: 1px solid var(--hair); padding-top: 6mm; }
+footer p { font-size: 5.6mm; color: var(--ink2); margin: 0 0 2mm; line-height: 1.4; }
+.qr { text-align: center; font-size: 5mm; color: var(--ink2); }
+.qr #qr { width: 62mm; height: 62mm; background: var(--surface); border: 1px solid var(--hair); display: grid; place-items: center; margin-bottom: 2mm; }
+.qr #qr svg { width: 56mm; height: 56mm; }
+@media screen { body { padding: 20px 0; } .poster { zoom: 0.42; box-shadow: 0 1px 4px rgba(0,0,0,.12); } }
+@media print { html, body { background: var(--paper); } .poster { zoom: 1; } }
