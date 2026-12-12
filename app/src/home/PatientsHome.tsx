@@ -24,6 +24,14 @@ export function rememberPatient(id: string) {
     localStorage.setItem(RECENT_KEY, JSON.stringify([id, ...now.filter((x) => x !== id)].slice(0, 4)));
   } catch { /* storage off: no recent row */ }
 }
+const lastVisitedId = (): string | null => {
+  try {
+    const now = JSON.parse(localStorage.getItem(RECENT_KEY) ?? "[]") as string[];
+    return now[0] ?? null;
+  } catch {
+    return null;
+  }
+};
 
 export function profileOf(id: string): ProfileKey | null {
   if (!picked) return null;
@@ -162,6 +170,9 @@ export default function PatientsHome({ patients }: { patients: PatientRow[] }) {
   }), [patients]);
   const q = query.trim().toLowerCase();
   const list = patients.filter((p) => (onset === "all" || p.onset === onset) && p.patient_id.toLowerCase().includes(q));
+  const lastId = lastVisitedId();
+  const lastPatient = lastId ? patients.find((p) => p.patient_id === lastId) ?? null : null;
+  const backLabel = lang === "ca" ? "Torna a" : lang === "es" ? "Volver a" : "Back to";
   const act = (f?: Forecast) => (!f ? "–" : f.act_before_day > 0 ? monthsIn(lang, f.act_before_day) : t("now"));
 
   return (
@@ -169,8 +180,24 @@ export default function PatientsHome({ patients }: { patients: PatientRow[] }) {
       <header className="home-head">
         <h1>{h("patients")}</h1>
         <p className="home-lede">{h("lede")}</p>
-        <input className="home-find" type="search" placeholder={h("find")} aria-label={h("find")} value={query}
-          onChange={(e) => { setQuery(e.target.value); setLimit(PAGE); }} />
+        <div className="home-controls">
+          <div className="home-find-wrap">
+            <svg className="home-find-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+              <circle cx="7" cy="7" r="4.8" />
+              <path d="M10.8 10.8L14 14" strokeLinecap="round" />
+            </svg>
+            <input className="home-find" type="search" placeholder={h("find")} aria-label={h("find")} value={query}
+              onChange={(e) => { setQuery(e.target.value); setLimit(PAGE); }} />
+          </div>
+          {lastPatient && (
+            <a className="home-back" href={`#p/${lastPatient.patient_id}`}>
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+                <path d="M10 3.5L5.5 8L10 12.5" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              <span>{backLabel} <strong>{lastPatient.patient_id}</strong></span>
+            </a>
+          )}
+        </div>
       </header>
 
       {!q && (
