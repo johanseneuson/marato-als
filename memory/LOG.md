@@ -1,6 +1,7 @@
 # Log
 
 Newest first. One line per decision, finding or merge (`node scripts/hk.mjs log "..."`).
+- 12-12 13:38 · Iker (claude 2): merged #99 Paper v3: sensitivity, cohort figures, decision curve, traced (PR #102) — paper: v3 adds flow + KM-by-onset figures with T78 medians (bulbar 210 vs spinal 552 d nutrition), T77 sensitivity paragraph (updating wins under all 7 definitions, +0.06 to 0.16 C-index), cut-offs-tested limitation; decision curve mentioned as synthetic-only, no claim. TRACE: 156 tokens, 22 new, all traced. PDF not built (no LaTeX here).
 - 12-12 13:34 · Iker (claude 2): merged #79 Decision curve: is the 25pct act-before threshold justified (PR #101) — core/decision_curve.py: net benefit vs threshold 5-50% at 180/365 d, both outcomes, KM for censoring, patient bootstrap CI at 25%. SYNTHETIC check: model beats act-for-all and act-for-none over 5-50% (gain at 25%, 365 d: nutrition 0.144, NIV 0.172). No PRO-ACT on this machine: real run filed as #97.
 - 12-12 13:32 · Iker (claude 1): merged #92 Fix mojibake in mock forecast text (read fixtures as UTF-8) (PR #96) — API reads all fixtures as UTF-8 (was locale cp1252 on Windows: mock driver showed 3â†’2); test asserts 3→2 in the mock forecast, fails before the fix
 - 12-12 13:32 · Johan (claude 1): merged #78 Paper figures: patient flow + Kaplan-Meier by onset (PR #95) — Cohort figures from code: flow_proact.png (9,751 to 7,916 event-free, 7,801/1,950 split, usable per outcome) and km_events_proact.png (KM by onset with at-risk counts; nutrition median bulbar 210 vs spinal 552 d). Matches T6
