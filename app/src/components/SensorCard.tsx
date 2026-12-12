@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { getSensorLatest } from "../api";
+import { useT, type Key } from "../i18n";
 import type { Sensor } from "../types";
 import "./SensorCard.css";
 
@@ -7,11 +8,11 @@ import "./SensorCard.css";
 const NECKSENSE_URL = (import.meta.env.VITE_NECKSENSE_URL as string | undefined) ?? "/necksense/";
 const POLL_MS = 3000;
 
-const FIELDS: { key: keyof Sensor; label: string; format: (x: number) => string }[] = [
-  { key: "neck_peak_vel_dps", label: "Peak turn speed", format: (x) => `${Math.round(x)} °/s` },
-  { key: "neck_smoothness", label: "Smoothness (LDLJ)", format: (x) => x.toFixed(1) },
-  { key: "neck_offplane_ratio", label: "Off-axis wobble", format: (x) => x.toFixed(2) },
-  { key: "hold_s", label: "Head held up", format: (x) => `${x.toFixed(1)} s` },
+const FIELDS: { key: keyof Sensor; label: Key; format: (x: number) => string }[] = [
+  { key: "neck_peak_vel_dps", label: "peakSpeed", format: (x) => `${Math.round(x)} °/s` },
+  { key: "neck_smoothness", label: "smoothness", format: (x) => x.toFixed(1) },
+  { key: "neck_offplane_ratio", label: "wobble", format: (x) => x.toFixed(2) },
+  { key: "hold_s", label: "headHeld", format: (x) => `${x.toFixed(1)} s` },
 ];
 
 /** Live neck test loop: open NeckSense on a phone, the dashboard polls the API and refreshes when a reading lands. */
@@ -20,6 +21,7 @@ export default function SensorCard({ patientId, sensor, onReading }: {
   sensor: Sensor | null | undefined;
   onReading: (sensor: Sensor) => void;
 }) {
+  const t = useT();
   const [listening, setListening] = useState(false);
   const [offline, setOffline] = useState(false);
   const [received, setReceived] = useState<string | null>(null);
@@ -66,16 +68,16 @@ export default function SensorCard({ patientId, sensor, onReading }: {
     <section className={`card sensor-card${fresh > 0 ? " sensor-fresh" : ""}`} key={Math.abs(fresh)}>
       <header className="sensor-head">
         <div>
-          <h2>NeckSense: 60-second neck test</h2>
-          <p className="muted small">Webcam head tracking on a phone or laptop. Demo readings come from team members or the synthetic fixture, never from patients.</p>
+          <h2>{t("necksenseTitle")}</h2>
+          <p className="muted small">{t("necksenseSub")}</p>
         </div>
         <div className="sensor-actions">
           <a className="sensor-open" href={NECKSENSE_URL} target="_blank" rel="noreferrer" onClick={() => setListening(true)}>
-            Open NeckSense ↗
+            {t("openNecksense")}
           </a>
           <button type="button" className={listening ? "on" : ""} onClick={() => setListening((l) => !l)}
             aria-pressed={listening}>
-            {listening ? "● Listening" : "Listen for a test"}
+            {listening ? t("listening") : t("listen")}
           </button>
         </div>
       </header>
@@ -83,8 +85,8 @@ export default function SensorCard({ patientId, sensor, onReading }: {
       {listening && (
         <p className={`sensor-live${offline ? " off" : ""}`} role="status">
           {offline
-            ? "API not reachable: live readings need the API running (python -m api.main)."
-            : `Waiting for a reading for patient ${patientId}. Checking every ${POLL_MS / 1000} s.`}
+            ? t("apiDown")
+            : `${t("waitingFor")} ${patientId}. ${t("checkingEvery")} ${POLL_MS / 1000} s.`}
         </p>
       )}
 
@@ -92,21 +94,20 @@ export default function SensorCard({ patientId, sensor, onReading }: {
         <dl className="sensor-values">
           {FIELDS.map((f) => (
             <div key={f.key}>
-              <dt>{f.label}</dt>
+              <dt>{t(f.label)}</dt>
               <dd>{sensor![f.key] === null ? "–" : f.format(sensor![f.key] as number)}</dd>
             </div>
           ))}
         </dl>
       ) : (
-        <p className="muted">No neck test on the latest visit yet. Open NeckSense, do the test, press “Send”.</p>
+        <p className="muted">{t("noNeckTest")}</p>
       )}
-      {time && <p className="muted small">Last reading received at {time}; forecast recomputed.</p>}
+      {time && <p className="muted small">{t("lastReading")} {time}; {t("recomputed")}.</p>}
       <p className="muted small">
-        The forecast model is trained on PRO-ACT, which has no sensor data, so neck features are shown next to the
-        forecast but do not change its numbers yet.
+        {t("sensorNote")}
       </p>
 
-      {fresh > 0 && <div className="sensor-toast" role="status">New sensor reading ✓</div>}
+      {fresh > 0 && <div className="sensor-toast" role="status">{t("newReading")}</div>}
     </section>
   );
 }

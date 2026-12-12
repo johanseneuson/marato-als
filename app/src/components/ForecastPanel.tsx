@@ -1,10 +1,12 @@
 import { useState } from "react";
-import { MONTH, months, NIV, NUTRITION } from "../format";
+import { MONTH, NIV, NUTRITION } from "../format";
+import { monthsIn, useLang, useT, type Key } from "../i18n";
 import type { EventForecast, Forecast } from "../types";
 
 const W = 640, H = 300, L = 44, R = 16, T = 24, PLOT = 190, BAND = 34;
 
 const met = (f: EventForecast) => f.p90_days === 0;
+const NAME: Record<string, Key> = { [NUTRITION.name]: "nutrition", [NIV.name]: "niv" };
 
 /** Probability of still being event-free at a day, by linear interpolation of the curve. */
 function at(curve: number[][], day: number) {
@@ -17,15 +19,18 @@ function at(curve: number[][], day: number) {
 }
 
 function Stat({ series, f }: { series: typeof NUTRITION; f: EventForecast }) {
+  const lang = useLang();
+  const t = useT();
+  const months = (d: number) => monthsIn(lang, d);
   return (
     <div className="stat">
-      <span className="stat-label"><i style={{ background: series.color }} />{series.name}</span>
+      <span className="stat-label"><i style={{ background: series.color }} />{t(NAME[series.name])}</span>
       {met(f) ? (
-        <strong>Already met</strong>
+        <strong>{t("alreadyMet")}</strong>
       ) : (
         <>
           <strong>{months(f.median_days)}</strong>
-          <span className="muted">median · 80% range {months(f.p10_days)} to {months(f.p90_days)}</span>
+          <span className="muted">{t("median")} · {t("range80")} {months(f.p10_days)} {t("to")} {months(f.p90_days)}</span>
         </>
       )}
     </div>
@@ -34,6 +39,9 @@ function Stat({ series, f }: { series: typeof NUTRITION; f: EventForecast }) {
 
 export default function ForecastPanel({ forecast, previous }: { forecast: Forecast; previous?: Forecast | null }) {
   const [hover, setHover] = useState<number | null>(null);
+  const lang = useLang();
+  const t = useT();
+  const months = (d: number) => monthsIn(lang, d);
   const events = [
     { ...NUTRITION, f: forecast.nutrition, before: previous?.nutrition },
     { ...NIV, f: forecast.niv, before: previous?.niv },
@@ -50,15 +58,15 @@ export default function ForecastPanel({ forecast, previous }: { forecast: Foreca
 
   return (
     <section className="card">
-      <h2>Forecast from this visit</h2>
+      <h2>{t("forecastFrom")}</h2>
       <div className="stats">
         <Stat series={NUTRITION} f={forecast.nutrition} />
         <Stat series={NIV} f={forecast.niv} />
         <div className="stat act">
-          <span className="stat-label">Act before</span>
-          <strong>{act > 0 ? months(act) : "Now"}</strong>
+          <span className="stat-label">{t("actBefore")}</span>
+          <strong>{act > 0 ? months(act) : t("now")}</strong>
           <span className="muted">
-            {act > 0 ? "25% chance that either has happened" : "a criterion is already met"}
+            {act > 0 ? t("actChance") : t("criterionMet")}
           </span>
         </div>
       </div>
@@ -67,7 +75,7 @@ export default function ForecastPanel({ forecast, previous }: { forecast: Foreca
         <>
           <div className="legend">
             {open.map((e) => (
-              <span key={e.name}><i style={{ background: e.color }} />{e.name}</span>
+              <span key={e.name}><i style={{ background: e.color }} />{t(NAME[e.name])}</span>
             ))}
             <span className="readout">
               {hover !== null &&
@@ -75,7 +83,7 @@ export default function ForecastPanel({ forecast, previous }: { forecast: Foreca
                   open
                     .map((e) => {
                       const s = at(e.f.curve, hover);
-                      return `${e === open[0] ? "" : " · "}${e.name.split(" ")[0]} ${s === null ? "n/a" : Math.round((1 - s) * 100) + "%"}`;
+                      return `${e === open[0] ? "" : " · "}${t(NAME[e.name]).split(" ")[0]} ${s === null ? "n/a" : Math.round((1 - s) * 100) + "%"}`;
                     })
                     .join("")}
             </span>
@@ -106,7 +114,7 @@ export default function ForecastPanel({ forecast, previous }: { forecast: Foreca
             ))}
             {ticks.map((m) => (
               <text key={m} className="tick" x={x(m * MONTH)} y={T + PLOT + 16} textAnchor="middle">
-                {m === 0 ? "now" : `${m} mo`}
+                {m === 0 ? t("now").toLowerCase() : `${m} ${t("mo")}`}
               </text>
             ))}
             {hover !== null && <line className="crosshair" x1={x(hover)} x2={x(hover)} y1={T} y2={T + PLOT} />}
@@ -139,8 +147,8 @@ export default function ForecastPanel({ forecast, previous }: { forecast: Foreca
       {!anyMet && (
         <div className="first">
           <div className="first-labels">
-            <span>Breathing criteria first <strong>{resp}%</strong></span>
-            <span>Nutrition threshold first <strong>{100 - resp}%</strong></span>
+            <span>{t("respFirst")} <strong>{resp}%</strong></span>
+            <span>{t("nutFirst")} <strong>{100 - resp}%</strong></span>
           </div>
           <div className="meter">
             <i style={{ width: `${resp}%`, background: NIV.color }} />

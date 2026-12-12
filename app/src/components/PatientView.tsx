@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { getForecast, getVisits } from "../api";
-import { months } from "../format";
+import { monthsIn, useLang, useT } from "../i18n";
 import Replay, { usePrevious } from "../replay/Replay";
 import { useTween } from "../replay/useTween";
 import type { Forecast, Sensor, Visit } from "../types";
@@ -21,6 +21,8 @@ const weightChange = (v: Visit) =>
     : Math.round((1000 * (v.weight_kg - v.weight_baseline_kg)) / v.weight_baseline_kg) / 10;
 
 export default function PatientView({ id, onOffline }: { id: string; onOffline: (offline: boolean) => void }) {
+  const lang = useLang();
+  const t = useT();
   const [visits, setVisits] = useState<Visit[]>([]);
   const [upTo, setUpTo] = useState(0); // index of the visit the forecast is made from
   const [forecast, setForecast] = useState<Forecast | null>(null);
@@ -48,7 +50,7 @@ export default function PatientView({ id, onOffline }: { id: string; onOffline: 
     let live = true;
     const known = visits.slice(0, upTo + 1);
     if (!known.length) return;
-    getForecast(known)
+    getForecast(known, lang)
       .then(({ data, offline }) => {
         if (!live) return;
         onOffline(offline);
@@ -61,7 +63,7 @@ export default function PatientView({ id, onOffline }: { id: string; onOffline: 
         setError(e.message);
       });
     return () => void (live = false);
-  }, [visits, upTo, onOffline]);
+  }, [visits, upTo, onOffline, lang]);
 
   // A live NeckSense reading lands on the latest visit (as the API does): jump there so the forecast is recomputed.
   const onReading = useCallback((sensor: Sensor) => {
@@ -69,7 +71,7 @@ export default function PatientView({ id, onOffline }: { id: string; onOffline: 
     setUpTo(visits.length - 1);
   }, [visits.length]);
 
-  if (!visits.length) return <p className="muted">{error ?? "Loading…"}</p>;
+  if (!visits.length) return <p className="muted">{error ?? t("loading")}</p>;
 
   const shown = visits.slice(0, upTo + 1);
   const last = shown[shown.length - 1];
@@ -84,22 +86,22 @@ export default function PatientView({ id, onOffline }: { id: string; onOffline: 
         <div>
           <h1>Patient {last.patient_id}</h1>
           <p className="muted">
-            {[last.age && `${last.age} years`, last.sex, last.onset && `${last.onset} onset`,
-              last.days_since_onset && `${months(last.days_since_onset)} since onset`].filter(Boolean).join(" · ")}
+            {[last.age && `${last.age} ${t("years")}`, last.sex, last.onset && `${t("onset")}: ${last.onset}`,
+              last.days_since_onset && `${monthsIn(lang, last.days_since_onset)} ${t("sinceOnset")}`].filter(Boolean).join(" · ")}
           </p>
         </div>
-        {(last.synthetic || forecast?.synthetic_data) && <span className="badge">SYNTHETIC DATA</span>}
+        {(last.synthetic || forecast?.synthetic_data) && <span className="badge">{t("synthetic")}</span>}
       </header>
 
       <Replay visits={visits} upTo={upTo} onChange={setUpTo} forecast={forecast} previous={previous} />
 
-      {error && <p className="error">Forecast unavailable: {error}</p>}
+      {error && <p className="error">{t("forecastUnavailable")}: {error}</p>}
       {forecast && (
         <div className="columns">
           <ForecastPanel forecast={moving ?? forecast} previous={previous} />
           <aside>
             <section className="card">
-              <h2>What changed since the last visit</h2>
+              <h2>{t("whatChanged")}</h2>
               {forecast.drivers.length ? (
                 <ul className="drivers" key={forecast.as_of_day}>
                   {forecast.drivers.map((d) => (
@@ -107,22 +109,22 @@ export default function PatientView({ id, onOffline }: { id: string; onOffline: 
                       <span>{d.text}</span>
                       <strong className={d.effect_days < 0 ? "sooner" : "later"}>
                         {d.effect_days < 0 ? "▼ " : "▲ "}
-                        {Math.abs(d.effect_days)} days {d.effect_days < 0 ? "sooner" : "later"}
+                        {Math.abs(d.effect_days)} {t("days")} {d.effect_days < 0 ? t("sooner") : t("later")}
                       </strong>
                     </li>
                   ))}
                 </ul>
               ) : (
-                <p className="muted">{upTo === 0 ? "First visit: nothing to compare with yet." : "No change that moves the forecast."}</p>
+                <p className="muted">{upTo === 0 ? t("firstVisit") : t("noChange")}</p>
               )}
-              <p className="muted small">Model associations, not causes.</p>
+              <p className="muted small">{t("associations")}</p>
             </section>
             <section className="card">
-              <h2>For the neurologist</h2>
+              <h2>{t("forNeurologist")}</h2>
               <p>{forecast.summary_clinician}</p>
             </section>
             <section className="card family">
-              <h2>For the patient and family</h2>
+              <h2>{t("forFamily")}</h2>
               <p>{forecast.summary_family}</p>
             </section>
           </aside>
@@ -131,14 +133,14 @@ export default function PatientView({ id, onOffline }: { id: string; onOffline: 
 
       <SensorCard patientId={last.patient_id} sensor={visits[visits.length - 1].sensor} onReading={onReading} />
 
-      <Suspense fallback={<section className="card muted">Loading 3D view…</section>}>
+      <Suspense fallback={<section className="card muted">{t("loading3d")}</section>}>
         <ThreeCard shown={shown} start={start} />
       </Suspense>
 
       <PassiveCard patientId={last.patient_id} />
 
       <section className="card">
-        <h2>Measurements up to visit {upTo + 1}</h2>
+        <h2>{t("measurementsUpTo")} {upTo + 1}</h2>
         <div className="timelines">
           <LineChart title="ALSFRS-R total (0 to 48)" xMax={xMax} yDomain={[0, 48]}
             series={[{ name: "Total", color: "var(--series-nutrition)", points: line((v) => v.alsfrs_total) }]} />
@@ -155,7 +157,7 @@ export default function PatientView({ id, onOffline }: { id: string; onOffline: 
             series={[{ name: "FVC", color: "var(--series-niv)", points: line((v) => v.fvc_pct_pred) }]} />
         </div>
         <details>
-          <summary>Table view</summary>
+          <summary>{t("tableView")}</summary>
           <table>
             <thead>
               <tr><th>Visit</th><th>Day</th><th>ALSFRS-R</th><th>Bulbar</th><th>Respiratory</th><th>Weight (kg)</th><th>FVC %</th></tr>
@@ -173,8 +175,7 @@ export default function PatientView({ id, onOffline }: { id: string; onOffline: 
       </section>
 
       <p className="muted small">
-        Research prototype, not a medical device. The events are proxies (weight loss or swallowing score; FVC or
-        respiratory scores), not recorded gastrostomy or NIV dates.{forecast && ` Model: ${forecast.model}.`}
+        {t("disclaimer")}{forecast && ` ${t("model")}: ${forecast.model}.`}
       </p>
     </div>
   );
