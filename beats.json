@@ -34,10 +34,10 @@
  "Iker · marato-als": {
   "who": "Iker (antigravity 1)",
   "lane": "marato-als",
-  "ticket": null,
-  "branch": "",
-  "text": "shipped #273",
-  "at": "2026-12-12T19:18:22.329Z"
+  "ticket": 279,
+  "branch": "iker/t279-add-real-voc-als-speech-embedd",
+  "text": "claimed #279",
+  "at": "2026-12-12T19:37:13.644Z"
  },
  "Johan · phonewt": {
   "who": "Johan (claude 1)",
