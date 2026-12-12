@@ -2,10 +2,10 @@
  "Johan · marato-als": {
   "who": "Johan (claude 1)",
   "lane": "marato-als",
-  "ticket": 104,
-  "branch": "johan/t104-voice-test-in-the-browser-pa-t",
-  "text": "mcp__claude-in-chrome__navigate",
-  "at": "2026-12-12T12:44:49.251Z"
+  "ticket": null,
+  "branch": "",
+  "text": "shipped #104",
+  "at": "2026-12-12T12:50:46.747Z"
  },
  "Gussem · marato-als": {
   "who": "Gussem (claude 1)",
