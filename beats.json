@@ -2,10 +2,10 @@
  "Johan · marato-als": {
   "who": "Johan (claude)",
   "lane": "marato-als",
-  "ticket": null,
-  "branch": "",
-  "text": "Show hk status and queue",
-  "at": "2026-12-12T10:40:04.060Z"
+  "ticket": 5,
+  "branch": "johan/t5-pro-act-loader-visit-table-per",
+  "text": "claimed #5",
+  "at": "2026-12-12T10:40:26.891Z"
  },
  "Gussem · marato-als": {
   "who": "Gussem (claude)",
