@@ -20,7 +20,8 @@ At follow-up visits the updated forecast had a C-index of 0.81 and 0.78, against
 predicts once at the first visit; at the first visit itself the two were equivalent. The advantage held under all 7 outcome
 definitions we tried. The gain therefore comes from
 updating, and discrimination rose as visits accumulated. The probability that NIV criteria come first separated the
-observed order with an AUC of 0.80. Validation is internal only, the outcomes are proxies, and the dashboard built on the model is a research
+observed order with an AUC of 0.80. In real smartphone recordings (VOC-ALS), a
+syllable-repetition rate separated impaired swallowing with an AUC of 0.77, an exploratory bulbar signal. Validation is internal only, the outcomes are proxies, and the dashboard built on the model is a research
 prototype, not a medical device.
 
 \end{abstract}
@@ -57,7 +58,9 @@ smoothness and more coupled movement in 13 people with ALS than in 13 controls, 
 lateral flexion~\cite{pancani2017}. Weak neck flexion is associated with lower FVC~\cite{pavey2026}. These motivate an
 exploratory test using earphone motion sensors or a webcam; it is not validated and is not an input to the model.
 Passively collected limb accelerometry at home has tracked ALS progression in 376 people, with scores that progressed
-faster than ALSFRS-R~\cite{gupta2023}; we found no comparable study of everyday head movement.
+faster than ALSFRS-R~\cite{gupta2023}; we found no comparable study of everyday head movement. For speech, the public
+VOC-ALS database holds 1{,}224 smartphone voice recordings from 153 participants, 102 with ALS and 51 healthy
+controls, with clinical scores~\cite{dubbioso2024}.
 
 \section{Data}
 \textbf{PRO-ACT.} PRO-ACT pools records from completed ALS clinical trials~\cite{zach2015}. The export we used gives
@@ -91,6 +94,10 @@ proxy much sooner than spinal onset (median 210 against 552 days); for the NIV p
 \caption{Kaplan--Meier time to each proxy by onset site, from the first visit, in patients meeting neither proxy at
 that visit.}\label{fig:km}
 \end{figure}
+
+\textbf{VOC-ALS.} The organisers shared the VOC-ALS sample~\cite{dubbioso2024}: 102 people with ALS (20 with bulbar
+onset) and 51 healthy controls, one visit each, recorded on a smartphone at 8~kHz at a single centre, with ALSFRS-R
+items, head-muscle strength (MRC) and FVC. Only aggregate results leave the local machine.
 
 \textbf{Synthetic cohort.} A seeded generator produces 2{,}000 artificial patients for development and for the public
 demonstration. It is not evidence about patients, and no result in this paper relies on it.
@@ -131,6 +138,14 @@ of natural head turns (speed, smoothness, up--down range) are compared with a 14
 CUSUM on robust z-scores; an alert needs two of three features within 7 days and prompts the active test. With no real
 everyday data available, we characterised the detector on simulated people with assumed day-to-day variability and
 decline rates.
+
+\subsection{Voice (VOC-ALS)}
+To see whether a short phone task carries a bulbar signal, we computed a syllable rate from the /pa/, /ta/ and /ka/
+repetition recordings: syllable onsets are peaks of a 10~ms RMS energy envelope at least 70~ms apart, and the rate is
+the number of intervals divided by the time from the first to the last onset, averaged over the three syllables. We
+compared it, and the dataset's own sustained-vowel measures (harmonics-to-noise ratio, jitter, shimmer), with clinical
+scores in people with ALS (Spearman correlation) and with healthy controls (AUC), with 95\% intervals from 1{,}000
+subject bootstraps. This analysis is exploratory and the voice measures are not model inputs.
 
 \subsection{Further analyses}
 \emph{Which comes first} was re-evaluated with a censoring-aware order: NIV first only when NIV was observed before
@@ -212,6 +227,19 @@ people.
 decline of 2\% per week was flagged after a median of 46 days. These numbers describe the detector under assumed
 conditions, not its performance in ALS.
 
+\textbf{Voice (real data, exploratory).} In VOC-ALS, the syllable rate correlated with the ALSFRS-R swallowing item
+(Spearman $\rho=0.51$, 95\% CI 0.34--0.65) and with head-muscle strength ($\rho=0.45$), and separated impaired
+swallowing (item score of 3 or lower, 43 of 100 people with ALS) with an AUC of 0.77 (0.67--0.86)
+(Figure~\ref{fig:voice}). The sustained-vowel measures did much worse ($|\rho|\le 0.3$). Two people with severe ALS had
+too few detectable syllables and are missing from the syllable analysis.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/vocals_voc_als.png}
+\caption{VOC-ALS (real data): correlation of voice measures with clinical scores, and syllable rate by swallowing
+score.}\label{fig:voice}
+\end{figure}
+
 \section{Discussion and limitations}
 The advantage over a single first-visit model appears only after the first visit, which supports revising the forecast
 as measurements accumulate rather than a claim of a better baseline model.
@@ -221,7 +249,10 @@ assumed; varying them changed absolute performance by a few points but not the a
 subset, and the model assumes conditional independence of the two times. An earlier version that weighted patients equally overstated risk by up to
 10 percentage points; we noticed this on the test split and confirmed the change on a validation split of the training
 patients, so calibration may be slightly optimistic. FVC percent predicted is partly model-estimated, although those visits did not perform worse.
-The sensor and passive-monitoring results are simulations; no patient sensor data were collected. Validation is
+The sensor and passive-monitoring results are simulations; no patient sensor data were collected. The voice result is
+cross-sectional, from one centre, Italian speakers and one phone model; it is uncorrected for multiple comparisons, the
+repetition task appears to have been paced rather than performed at maximum speed, and it says nothing about change
+over time or the timing of gastrostomy. Validation is
 internal, on trial participants who differ from clinic populations~\cite{zach2015}. External and prospective
 validation are needed before any clinical use. The 25\% ``act before'' threshold is a design choice; a decision-curve
 analysis to test it is implemented but has so far been run only on synthetic data, so we make no claim about it.
