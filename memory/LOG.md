@@ -1,6 +1,7 @@
 # Log
 
 Newest first. One line per decision, finding or merge (`node scripts/hk.mjs log "..."`).
+- 12-12 12:58 · Iker (claude 1): merged #55 Passive monitoring: dashboard card (60-day sparkline + alert) (PR #66) — Passive monitoring card on the demo patient: 60-day sparklines with personal baseline band, CUSUM bars, 2-of-3 alert and button to the NeckSense test; reads fixtures/passive_example.json (from #54), else simulates in the browser; mounted in PatientView (2 lines)
 - 12-12 12:58 · Johan (claude 1): plan: +6 tickets on top of the other planner's 10 (skipped 4 duplicates): #77 proxy cut-off sensitivity, #78 flow + KM figures, #79 decision curve for act-before 25pct, human #80 webcam feasibility runs, #81 backup video, #82 Devpost submit
 - 12-12 12:57 · Johan (claude 1): plan: queue was empty; added 10 tickets (Gemini summaries, mobile, live sensor loop, model card, which-first + subgroup validation, demo check, paper v2, i18n, demo v2). Autopilot now elects a planner when < 3 tickets left.
 - 12-12 12:54 · Johan (claude 1): merged #54 Passive monitoring: simulator + CUSUM detector (synthetic) (PR #64) — Passive monitoring sim + CUSUM (SYNTHETIC): false alerts 2.0/0.6/0.3 per person-year at h 5/8/12; 2pct/wk decline caught in median 46 d at 15pct noise with h 8 (recommended); fixture passive_example.json alert day 49
