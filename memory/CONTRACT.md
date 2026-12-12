@@ -27,6 +27,11 @@ fixtures/             small JSON samples committed to git, used by app mocks and
   "sensor": { "neck_peak_vel_dps": 140.2, "neck_smoothness": -6.1, "neck_offplane_ratio": 0.12, "hold_s": 30.0 } }
 ```
 `sensor` is optional (null when not measured). Missing values are `null`, never 0.
+`sensor` may also carry five optional research measures from the NeckSense phone app, `null` when not measured (older
+payloads without them stay valid, and the API returns them as `null`): left-right head movement `turn_peak_vel_dps`,
+`turn_smoothness`, `turn_offplane_ratio` (same definitions as the `neck_*` fields) and the pa-ta-ka voice test `ddk_rate`
+(syllables/s) and `ddk_irregularity` (SD / mean of the gaps), averaged over /pa/ /ta/ /ka/ as in `core/vocals.py`.
+Not clinically validated and not inputs to the forecast.
 
 ## Outcome definitions (initial; the model ticket may refine and must log changes)
 - **Nutrition event** (gastrostomy window): first visit with weight loss ≥ 10% from baseline, OR `q3_swallowing` ≤ 2.
