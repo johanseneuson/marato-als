@@ -1,6 +1,7 @@
 # Log
 
 Newest first. One line per decision, finding or merge (`node scripts/hk.mjs log "..."`).
+- 12-12 16:19 · Joan (antigravity 1): merged #198 Jury prep: six questions + Belanche's four pitfalls in PITCH (PR #205) — PITCH.md: added Six questions (IDIBELL) and Belanche's four pitfalls with sourced T5/T7/T71/T72/T78/T79/T166/T168/T169/T194 numbers and explicit not-solved items, updated Q15 after #186; DEMO.md: added pointer to app Model validation, Replay, paper, and PITCH
 - 12-12 16:15 · Johan (claude 2): merged #197 Paper: answer IDIBELL's six questions + TRIPOD+AI checklist (PR #203) — Paper answers IDIBELL's six questions (time zero, missing patients, censoring, need vs decision, split, calibration) + TRIPOD+AI checklist; T195/T196 numbers left as TODO
 - 12-12 16:13 · Gussem (claude 1): merged #195 Organiser labels: NIV as q12<=3, tube as q3<=1, vs our proxies (PR #202) — Organiser labels on real PRO-ACT: proxies fire a median 43 d before BiPAP use and 92 d before tube feeding; first-visit C for the label 0.67 (NIV) and 0.82 (tube); 3,607 patients have no q12 (paper/results/T195.md)
 - 12-12 16:08 · Joan (antigravity 1): merged #186 Switch which-first to the competing-risks estimate (PR #199) — Forecaster.p_resp_first now uses cause-specific competing-risks models (nutrition, NIV, same, plus death when PRO-ACT death form is present) with independence fallback; repro --data synth 19/19 (which_first_auc 0.94); demo S0001 v1-3 synthetic p_resp_first 0.40/0.14/0.09 (was 0.37/0.25/0.14); retrain PRO-ACT model on demo laptop
