@@ -17,7 +17,9 @@ const TOTAL = PHASES.reduce((a, p) => a + p.s, 0);
 
 const $ = (id) => document.getElementById(id);
 const video = $("video"), plot = $("plot"), ctx = plot.getContext("2d");
-$("api").value = localStorage.getItem("necksense_api") || "http://localhost:8000";
+// Under the app (/necksense/, e.g. on a phone through the tunnel) the API is same-origin.
+const embedded = location.pathname.startsWith("/necksense");
+$("api").value = embedded ? location.origin : localStorage.getItem("necksense_api") || "http://localhost:8000";
 
 let landmarker = null, running = false, t0 = 0, zero = null, calib = [];
 let seg = {}, trace = [], result = null;
