@@ -15,7 +15,7 @@ const TAG_RE = /^\s*\**\s*[\p{L}][\p{L} .'-]* \((claude|antigravity|agent)\)/u;
 const STALE_MIN = 30;
 const sleep = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 const run = (cmd, args, o = {}) =>
-  execFileSync(cmd, args, { encoding: "utf8", stdio: ["pipe", "pipe", "pipe"], maxBuffer: 1e8, ...o });
+  execFileSync(cmd, args, { encoding: "utf8", stdio: ["pipe", "pipe", "pipe"], maxBuffer: 1e8, windowsHide: true, ...o });
 const git = (a, o) => run("git", a, o).trim();
 const gitRaw = (a, o) => run("git", a, o);
 const gh = (a, o) => run("gh", a, o).trim();
@@ -444,7 +444,7 @@ C.ship = () => {
       fail("rebase on main hit conflicts. Resolve them (keep both sides' intent), `git add` + `git rebase --continue`, then ship again.");
     if (g(["rev-list", "--count", "origin/main..HEAD"]) === "0") fail("nothing to ship: no commits on top of main");
     console.log("· checks (node scripts/check.mjs)");
-    const chk = spawnSync(process.execPath, [path.join(ROOT, "scripts", "check.mjs")], { cwd: ROOT, stdio: "inherit" });
+    const chk = spawnSync(process.execPath, [path.join(ROOT, "scripts", "check.mjs")], { cwd: ROOT, stdio: "inherit", windowsHide: true });
     if (chk.status !== 0) fail("checks failed. Fix, commit, ship again.");
     g(["push", "--quiet", "--force-with-lease", "-u", "origin", "HEAD"], { timeout: 60000 });
     const head = g(["rev-parse", "HEAD"]);

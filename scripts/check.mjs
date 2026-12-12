@@ -19,7 +19,7 @@ const files = [];
 let failed = 0;
 const step = (name, cmd, args, opts = {}) => {
   process.stdout.write(`check: ${name} ... `);
-  const r = spawnSync(cmd, args, { cwd: root, encoding: "utf8", shell: process.platform === "win32" && cmd !== process.execPath, ...opts });
+  const r = spawnSync(cmd, args, { cwd: root, encoding: "utf8", windowsHide: true, shell: process.platform === "win32" && cmd !== process.execPath, ...opts });
   if (r.status === 0) return console.log("ok");
   failed++;
   console.log("FAIL");

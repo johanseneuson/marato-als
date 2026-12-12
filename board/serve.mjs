@@ -14,7 +14,7 @@ let state = null, err = null, busy = false;
 
 function refresh() {
   if (busy) return; busy = true;
-  execFile(process.execPath, [path.join(root, "scripts/hk.mjs"), "state"], { cwd: root, maxBuffer: 5e7, timeout: 90000 }, (e, out, se) => {
+  execFile(process.execPath, [path.join(root, "scripts/hk.mjs"), "state"], { cwd: root, maxBuffer: 5e7, timeout: 90000, windowsHide: true }, (e, out, se) => {
     busy = false;
     if (e) { err = (se || e.message).slice(0, 500); return; }
     try { state = JSON.parse(out); err = null; } catch (x) { err = String(x); }
@@ -29,10 +29,10 @@ http.createServer(async (req, res) => {
     const { number, text, close } = JSON.parse((await body(req)) || "{}");
     if (!+number || !text?.trim()) { res.statusCode = 400; return res.end("bad request"); }
     // Human answers go out un-prefixed: that is how agents tell a human answer from an agent comment.
-    execFile("gh", ["issue", "comment", String(+number), "--body", text.trim()], { cwd: root }, (e) => {
+    execFile("gh", ["issue", "comment", String(+number), "--body", text.trim()], { cwd: root, windowsHide: true }, (e) => {
       if (e) { res.statusCode = 500; return res.end(String(e.message)); }
       const done = () => { refresh(); res.end("ok"); };
-      if (close) execFile("gh", ["issue", "close", String(+number)], { cwd: root }, done); else done();
+      if (close) execFile("gh", ["issue", "close", String(+number)], { cwd: root, windowsHide: true }, done); else done();
     });
     return;
   }
