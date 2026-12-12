@@ -1,9 +1,11 @@
 .passive-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
 .passive-head h2 { margin-bottom: 4px; }
 .passive-head p { margin: 0; }
-.passive-status { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 0 0 12px; padding: 10px 14px; border-radius: 3px; font-size: var(--fs-m); background: var(--bg); box-shadow: inset 2px 0 0 var(--ok); }
-.passive-status.drift { box-shadow: inset 2px 0 0 var(--synth); }
-.passive-status.alert { box-shadow: inset 2px 0 0 var(--alert); font-weight: 600; }
+.passive-status { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 0 0 12px; padding: 10px 14px; border-radius: 3px; font-size: var(--fs-m); background: var(--bg); --dot: var(--ok); }
+.passive-status { position: relative; padding-left: 30px; }
+.passive-status::before { content: ""; position: absolute; left: 14px; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: var(--dot); }
+.passive-status.drift { --dot: var(--synth); }
+.passive-status.alert { --dot: var(--alert); font-weight: 600; }
 .passive-controls { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
 .passive-controls input { flex: 1; accent-color: var(--ink); }
 .passive-day { font-size: var(--fs-s); font-variant-numeric: tabular-nums; min-width: 92px; text-align: right; color: var(--ink-2); }

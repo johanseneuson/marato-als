@@ -107,3 +107,20 @@
     background: var(--bg);
   }
 }
+
+/* Many visits: the picker scrolls inside its own width instead of widening the page. */
+.replay-controls {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.replay-seg {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.replay-seg button {
+  flex: none;
+}

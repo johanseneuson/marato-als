@@ -216,6 +216,8 @@ const frag = /* glsl */ `
 `;
 
 export interface CloudDrive {
+  /** "splash": the whole cell, smaller and nearer the middle, so the impulse is seen reaching the terminals. */
+  frame?: "hero" | "splash";
   /** 0..1, how far function has been lost (driven by time or scroll by the caller). */
   progress: { current: number };
   pointer: { current: [number, number] };
@@ -252,9 +254,13 @@ function Points({ drive, still }: { drive: CloudDrive; still: boolean }) {
   const aspect = size.width / Math.max(1, size.height);
   // Narrow screens give the canvas its own box above the text (see landing.css), so centre it there.
   const wide = aspect > 1.25;
-  const scale = wide ? Math.min(1.08, 0.5 + aspect * 0.27) : Math.min(0.7, 0.36 + aspect * 0.3);
+  const splash = drive.frame === "splash";
+  const scale = wide
+    ? splash ? Math.min(0.86, 0.4 + aspect * 0.24) : Math.min(1.08, 0.5 + aspect * 0.27)
+    : splash ? Math.min(0.56, 0.3 + aspect * 0.3) : Math.min(0.7, 0.36 + aspect * 0.3);
   // Wide: right of the headline; between 1.25 and 1.6 the copy column is relatively wider, so move further right.
-  const offset: [number, number, number] = wide ? [1.7 + (aspect - 1.6) * 1.6 + Math.max(0, 1.6 - aspect) * 2.2, -0.2, 0] : [-0.45, 0.35, 0];
+  const offset: [number, number, number] = wide && splash ? [1.15 + (aspect - 1.6) * 1.5, 0.45, 0]
+    : wide ? [1.7 + (aspect - 1.6) * 1.6 + Math.max(0, 1.6 - aspect) * 2.2, -0.2, 0] : splash ? [-0.3, 1.25, 0] : [-0.45, 0.35, 0];
   useEffect(() => { invalidate(); }, [size, invalidate]);
 
   const cycle = useRef({ t: 0, phase: "" as Phase | "" });

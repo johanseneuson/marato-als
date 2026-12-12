@@ -70,3 +70,19 @@
     align-items: flex-start;
   }
 }
+
+/* Forecast and measurements share one page: the measurements follow under their own heading. */
+.pv-measures {
+  margin-top: 40px;
+}
+
+.pv-section-h {
+  margin: 0 0 var(--gap);
+  font-size: var(--fs-l);
+  font-weight: 600;
+}
+
+/* Seven columns do not fit a phone: the table scrolls inside its panel. */
+.pv-measures > .panel {
+  overflow-x: auto;
+}

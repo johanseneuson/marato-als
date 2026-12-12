@@ -14,7 +14,7 @@ import SensorCard from "./SensorCard";
 
 const ThreeCard = lazy(() => import("../three/ThreeCard"));
 
-export type PatientTab = "forecast" | "measurements" | "sensors";
+export type PatientTab = "overview" | "sensors";
 
 const sum = (v: Visit, items: string[]) =>
   items.some((q) => v.alsfrs[q] === null) ? null : items.reduce((total, q) => total + (v.alsfrs[q] as number), 0);
@@ -99,7 +99,7 @@ export default function PatientView({ id, tab, onOffline }: Props) {
     <div className="patient">
       <VisitReport visits={visits} upTo={upTo} forecast={forecast} />
 
-      {tab === "forecast" && (
+      {tab === "overview" && (
         <>
           <Replay visits={visits} upTo={upTo} onChange={setUpTo} forecast={forecast} previous={previous} />
           {error && (
@@ -156,11 +156,8 @@ export default function PatientView({ id, tab, onOffline }: Props) {
               </div>
             </>
           )}
-        </>
-      )}
-
-      {tab === "measurements" && (
-        <section>
+          <section className="pv-measures" aria-labelledby="pv-measures-h">
+          <h2 id="pv-measures-h" className="pv-section-h">{t("tabMeasurements")}</h2>
           <div className="timelines">
             <LineChart
               title={t("chartTotal")}
@@ -223,7 +220,8 @@ export default function PatientView({ id, tab, onOffline }: Props) {
               </tbody>
             </table>
           </section>
-        </section>
+          </section>
+        </>
       )}
 
       {tab === "sensors" && (

@@ -221,7 +221,7 @@ code {
   background: var(--canvas);
 }
 
-.seg button {
+.seg :is(button, a) {
   border: 0;
   border-radius: 3px;
   background: transparent;
@@ -234,15 +234,15 @@ code {
   transition: background-color 160ms ease, color 160ms ease;
 }
 
-.seg button.on,
-.seg button[aria-pressed="true"] {
+.seg :is(button, a).on,
+.seg :is(button, a)[aria-pressed="true"] {
   background: var(--bg);
   color: var(--ink);
   box-shadow: 0 0 0 1px var(--line);
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .seg button:not(.on):not([aria-pressed="true"]):hover {
+  .seg :is(button, a):not(.on):not([aria-pressed="true"]):hover {
     color: var(--ink);
   }
 }
@@ -307,7 +307,7 @@ code {
   scrollbar-width: none;
 }
 
-.topbar-tabs button {
+.topbar-tabs :is(button, a) {
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -322,7 +322,7 @@ code {
   transition: color 160ms ease;
 }
 
-.topbar-tabs button::after {
+.topbar-tabs :is(button, a)::after {
   content: "";
   position: absolute;
   left: 10px;
@@ -334,17 +334,17 @@ code {
   transition: transform 220ms var(--ease);
 }
 
-.topbar-tabs button.on {
+.topbar-tabs :is(button, a).on {
   color: var(--ink);
   font-weight: 500;
 }
 
-.topbar-tabs button.on::after {
+.topbar-tabs :is(button, a).on::after {
   transform: scaleX(1);
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .topbar-tabs button:hover {
+  .topbar-tabs :is(button, a):hover {
     color: var(--ink);
   }
 }
@@ -710,7 +710,7 @@ th {
   color: var(--ink-2);
 }
 
-/* ── KPI tiles: label, one big number, one line of context. A 2px cap carries the series colour. ── */
+/* ── KPI tiles: label, one big number, one line of context. Grey tile, no coloured rule. ── */
 .kpis {
   display: grid;
   grid-template-columns: repeat(var(--kpi-n, 4), minmax(0, 1fr));
@@ -728,16 +728,6 @@ th {
   background: var(--canvas);
   border-radius: var(--r);
   overflow: hidden;
-}
-
-.kpi::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 2px;
-  background: var(--cap, transparent);
 }
 
 .kpi-label {
@@ -765,18 +755,6 @@ th {
   font-size: var(--fs-s);
   color: var(--ink-2);
   min-height: 18px;
-}
-
-.kpi-ink {
-  --cap: var(--ink);
-}
-
-.kpi-nut {
-  --cap: var(--nutrition);
-}
-
-.kpi-niv {
-  --cap: var(--niv);
 }
 
 .foot {
@@ -810,7 +788,6 @@ th {
   padding: 18px 20px 16px;
   background: var(--canvas);
   border-radius: var(--r);
-  box-shadow: inset 0 2px 0 var(--ink);
 }
 
 .model-card .stats {
@@ -990,4 +967,9 @@ th {
     width: 100%;
     height: 44px;
   }
+}
+
+.topbar-tabs a,
+.seg a {
+  text-decoration: none;
 }

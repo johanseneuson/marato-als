@@ -9,6 +9,7 @@
 .cohort > p.muted { margin: 4px 0 var(--s6); }
 .cohort .kpis { --kpi-n: 5; margin-bottom: 12px; }
 .cohort .kpi { min-height: 108px; }
+.cohort .kpi-label::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: var(--cap); flex: none; }
 .u-met { --cap: var(--u-met); }
 .u-now { --cap: var(--u-now); }
 .u-lt3 { --cap: var(--u-lt3); }
