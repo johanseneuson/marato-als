@@ -18,9 +18,9 @@
  "Joan · marato-als": {
   "who": "Joan (claude)",
   "lane": "marato-als",
-  "ticket": null,
-  "branch": "main",
-  "text": "Skill",
-  "at": "2026-12-12T11:18:27.823Z"
+  "ticket": 8,
+  "branch": "joan/t8-baseline-reproduce-a-simple-pu",
+  "text": "claimed #8",
+  "at": "2026-12-12T11:19:06.208Z"
  }
 }
