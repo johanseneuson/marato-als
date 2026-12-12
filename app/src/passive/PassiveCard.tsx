@@ -108,7 +108,8 @@ export default function PassiveCard({ patientId }: { patientId: string }) {
       <p className="muted small">
         Shaded band: median ± 2 robust SD of the first 14 days worn. Bar: one-sided CUSUM (k = {K}, alert at h = {H});
         the alert needs 2 of the 3 movement features within {WINDOW} days, then the active neck test confirms or clears it.
-        Thresholds are textbook defaults [assumed]; the false-alarm rate is not measured yet. Gaps = AirPods not worn.
+        Thresholds are textbook defaults [assumed]; in simulation they give about 2 false alerts per person-year
+        (0.6 at h = 8; paper/results/T54.md). Gaps = AirPods not worn.
         {data.source === "browser" ? " Data generated in the browser (simulator fixture not available)." : " Data: fixtures/passive_example.json."}
       </p>
     </section>
