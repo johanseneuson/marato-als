@@ -10,10 +10,10 @@
  "Gussem · marato-als": {
   "who": "Gussem (claude 1)",
   "lane": "marato-als",
-  "ticket": 194,
-  "branch": "gussem/t194-leakage-check-forecast-without",
-  "text": "Test and run the leakage check on both datasets",
-  "at": "2026-12-12T15:05:59.001Z"
+  "ticket": null,
+  "branch": "",
+  "text": "shipped #194",
+  "at": "2026-12-12T15:08:50.057Z"
  },
  "Joan · marato-als": {
   "who": "Joan (antigravity 1)",
