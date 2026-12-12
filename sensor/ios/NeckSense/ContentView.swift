@@ -93,24 +93,21 @@ struct ContentView: View {
     }
 
     @ViewBuilder private var startScreen: some View {
-        Mascot().frame(height: 260)
-        Text(voice.phrases.greeting).font(.title3.weight(.medium)).multilineTextAlignment(.center)
+        Companion(message: problem ?? voice.phrases.greeting, pose: problem == nil ? .hello : .error, large: true)
         VStack(spacing: 0) {
             numbered(1, "Cap amunt i avall", "\(Int(seconds)) s")
             numbered(2, "Cap a esquerra i dreta", "\(Int(seconds)) s")
             numbered(3, "Cap recte i quiet", "\(Int(holdSeconds)) s")
             numbered(4, "Digues pa, ta, ka", "3 × \(Int(syllableSeconds)) s")
         }
-        if case .error(let message) = rec.state { Text(message).foregroundStyle(Color.red_) }
         if !sendStatus.isEmpty { Text(sendStatus).foregroundStyle(Color.red_) }
-        if !voiceStatus.isEmpty { Text(voiceStatus).foregroundStyle(Color.red_) }
         footer
     }
 
     @ViewBuilder private var stepScreen: some View {
-        ExerciseAnimation(movement: movement).frame(height: 250).panel()
+        ExerciseAnimation(movement: movement).frame(height: 220).panel()
         if step == .connecting {
-            Companion(message: rec.hint.isEmpty ? "Esperant els AirPods…" : rec.hint)
+            Companion(message: rec.hint.isEmpty ? "Esperant els AirPods…" : rec.hint, pose: rec.hint.isEmpty ? .thinking : .error)
         } else {
             Companion(message: voice.text, speaking: voice.speaking)
         }
@@ -136,7 +133,7 @@ struct ContentView: View {
     }
 
     @ViewBuilder private var resultsScreen: some View {
-        Companion(message: voice.phrases.results)
+        Companion(message: voice.speaking ? voice.text : voice.phrases.results, pose: resultsPose, speaking: voice.speaking, large: true)
         if let f = features {
             replay(.nod, f)
             NeckResults(title: "Amunt i avall", features: f, showHold: true)
@@ -160,6 +157,18 @@ struct ContentView: View {
         }
         if !sendStatus.isEmpty { Text(sendStatus) }
         footer
+    }
+
+    /// What is wrong, for the mascot to say on the welcome screen.
+    private var problem: String? {
+        if case .error(let message) = rec.state { return message }
+        return voiceStatus.isEmpty ? nil : voiceStatus
+    }
+
+    private var resultsPose: DoctorPose {
+        if sendStatus == "Enviant…" { return .thinking }
+        if !voiceStatus.isEmpty || sendStatus.hasPrefix("No s'ha pogut") { return .error }
+        return .celebrate
     }
 
     private func replay(_ movement: ExerciseAnimation.Movement, _ f: NeckFeatures) -> some View {
