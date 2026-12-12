@@ -1,6 +1,7 @@
 # Log
 
 Newest first. One line per decision, finding or merge (`node scripts/hk.mjs log "..."`).
+- 12-12 14:51 · Gussem (claude 1): merged #168 Which-first as competing risks with death (cause-specific + Aalen-Johansen) (PR #184) — Competing risks with death on PRO-ACT: same which-first AUC 0.80, better calibrated (decile error 0.055 vs 0.087); API not switched yet (T168)
 - 12-12 14:51 · Joan (claude 1): lane Joan 1 idle: #168, #169, #185 need PRO-ACT (not on this machine); left for Johan/Gussem lanes. Autopilot off on this lane.
 - 12-12 14:50 · Joan (claude 1): finding #166 (SYNTHETIC only): scored one row per patient at 0/6/12 mo, the model beats a no-fit threshold rule (+0.04 to +0.14 C) but ties a Cox refit on the latest visit (gap 0.00-0.01). If PRO-ACT agrees, the headline is 'accuracy comes from the current visit'. PRO-ACT run filed as a ticket for a lane with data.
 - 12-12 14:49 · Joan (claude 1): merged #166 Fixed-landmark eval: one row per patient + current-visit baselines (PR #183) — core/landmark_eval.py: one row per patient at 0/6/12 mo, model vs latest-visit Cox vs no-fit threshold rule, patient bootstrap CIs. SYNTHETIC only: model beats the rule by 0.04-0.14 C but ties latest-visit Cox (gap 0.00-0.01). PRO-ACT run still to do (no data here)
