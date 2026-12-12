@@ -58,9 +58,9 @@
  "Iker · marato-als-lane2": {
   "who": "Iker (claude 2)",
   "lane": "marato-als-lane2",
-  "ticket": null,
-  "branch": "",
-  "text": "Read recent log and T98",
-  "at": "2026-12-12T12:39:22.366Z"
+  "ticket": 105,
+  "branch": "iker/t105-paper-v4-voc-als-voice-result",
+  "text": "claimed #105",
+  "at": "2026-12-12T12:41:54.990Z"
  }
 }
