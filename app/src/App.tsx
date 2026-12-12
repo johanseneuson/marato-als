@@ -1,0 +1,45 @@
+import { useCallback, useEffect, useState } from "react";
+import { getPatients } from "./api";
+import PatientView from "./components/PatientView";
+import type { PatientRow } from "./types";
+
+export default function App() {
+  const [patients, setPatients] = useState<PatientRow[]>([]);
+  const [selected, setSelected] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
+  const [offline, setOffline] = useState(false);
+  const onOffline = useCallback((value: boolean) => setOffline(value), []);
+
+  useEffect(() => {
+    getPatients().then(({ data, offline }) => {
+      setPatients(data);
+      setOffline(offline);
+      setSelected(data[0]?.patient_id ?? null);
+    });
+  }, []);
+
+  const matches = patients.filter((p) => p.patient_id.toLowerCase().includes(query.trim().toLowerCase()));
+
+  return (
+    <div className="shell">
+      <nav className="sidebar">
+        <div className="brand">ALS Compass<small>What comes first, and when</small></div>
+        <input type="search" placeholder="Find a patient" aria-label="Find a patient" value={query}
+          onChange={(e) => setQuery(e.target.value)} />
+        <ul>
+          {matches.slice(0, 60).map((p) => (
+            <li key={p.patient_id}>
+              <button className={p.patient_id === selected ? "on" : ""} onClick={() => setSelected(p.patient_id)}>
+                <span>{p.patient_id}</span>
+                <small>{p.onset} · {p.n_visits} visits</small>
+              </button>
+            </li>
+          ))}
+        </ul>
+        {matches.length > 60 && <p className="muted small">{matches.length - 60} more: search by ID</p>}
+        {offline && <p className="offline">Offline demo data (API not reachable)</p>}
+      </nav>
+      <main>{selected ? <PatientView key={selected} id={selected} onOffline={onOffline} /> : <p>Loading…</p>}</main>
+    </div>
+  );
+}
