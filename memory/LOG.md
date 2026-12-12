@@ -1,6 +1,7 @@
 # Log
 
 Newest first. One line per decision, finding or merge (`node scripts/hk.mjs log "..."`).
+- 12-12 19:31 · Gussem (claude 1): merged #250 NeckSense: send left-right neck and voice results to the dashboard (PR #256) — NeckSense sends left-right neck and voice results with the up-down ones in one reading; tried from the iPhone over its hotspot
 - 12-12 19:28 · Joan (claude 2): merged #254 Voice AI: self-supervised speech embeddings (HuBERT) vs syllable rate on VOC-ALS, speaker-level CV (PR #255) — Voice AI: core/voice_ssl.py compares HuBERT/wav2vec2 embeddings with T98 syllable features on VOC-ALS (speaker-level 5x10 CV, direction learnt in training folds); tested on synthetic audio; real numbers pending Johan's run
 - 12-12 19:24 · Iker (claude 2): merged #217 DEVPOST.md: final sync with competing-risks, leakage, labels, and censoring (PR #253) — DEVPOST.md synced: competing risks now in the forecast, plus leakage (T194), organiser labels (T195) and censoring (T196) bullets; every number checked with scripts/audit_numbers.py
 - 12-12 19:19 · Iker (claude 2): heads-up Johan: #217 (DEVPOST.md sync) is being done now on main, before #131, at Iker's request (Devpost deadline Sun 12:00). memory/DEVPOST.md will conflict when design/unslop is merged: keep both sides' numbers, then run python scripts/audit_numbers.py.
