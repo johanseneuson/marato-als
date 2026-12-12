@@ -307,7 +307,7 @@ clinician's judgement.
 
 
 \subsection{Six questions before using a forecast}\label{sec:six}
-We answer the six questions that clinical survival-modelling reviewers ask; the reporting checklist is in
+We answer the six questions the challenge proposers (IDIBELL) asked teams to answer before submitting; the reporting checklist is in
 \texttt{paper/tripod.md}, following TRIPOD+AI~\cite{collins2024}.
 
 \textbf{1. Time zero.} Time zero is each visit: every visit at which a patient is still free of the proxy is a landmark,
@@ -322,7 +322,7 @@ likely to be too late for clinic patients (bulbar onset: 1{,}945 of 9{,}751 pati
 population. % TODO T195: number of patients/visits on original ALSFRS (no q12) and how they are handled.
 
 \textbf{3. Censoring and competing risks.} A patient not meeting a proxy is censored at the last assessed visit, and
-the C-index, AUC and Brier score use inverse-probability-of-censoring weights. Death is a competing event for
+Harrell's C-index is unweighted, while the cumulative/dynamic AUC and Brier score use inverse-probability-of-censoring weights. Death is a competing event for
 which-comes-first; cause-specific models gave the same ranking (AUC 0.80) and a lower calibration error over deciles (0.055
 against 0.087), though death is recorded for part of the patients only (T168). % TODO T196: informative censoring check, numbers.
 
@@ -330,7 +330,7 @@ against 0.087), though death is recorded for part of the patients only (T168). %
 later recorded, the proxy had fired before that visit in 78\% of 1{,}431 patients, a median of 98 days earlier, and 28\%
 of patients who reached it had a tube recorded against 1\% of those who never did (T169). The NIV proxy mixes
 need (FVC, orthopnea) with items that reflect a decision or treatment, such as the ALSFRS-R respiratory-insufficiency item,
-which scores ventilator use. The forecast is therefore of a need, not of when a clinician or patient chose treatment.
+which scores ventilator use. The nutrition forecast is therefore of a need; the NIV forecast is mostly of a need, partly of a treatment already started.
 % TODO T195: proxy against the organiser labels (q12<=3 for NIV, q3<=1 for gastrostomy): how often earlier, C-index.
 
 \textbf{5. Split and future information.} Patients, not visits, were split 80/20, and every visit of a patient stays on
