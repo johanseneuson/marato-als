@@ -1,6 +1,7 @@
 # Log
 
 Newest first. One line per decision, finding or merge (`node scripts/hk.mjs log "..."`).
+- 12-12 16:08 · Gussem (claude 1): merged #194 Leakage check: forecast without the items that define each event (PR #200) — Leakage ablation on real PRO-ACT: without event-defining items first-visit C goes 0.76 to 0.74 (nutrition) and 0.73 to 0.68 (NIV); not mostly distance-to-threshold (paper/results/T194.md)
 - 12-12 16:03 · Gussem (claude 1): merged #177 NeckSense iOS: exercise animations + Catalan voice guide (PR #193) — NeckSense iOS: looping movement figure, Catalan voice guide, windows start after speech, settled zero pose; AirPods motion streams at 50 Hz on iPhone 14; pa-ta-ka is a separate experimental button (iPhone mic gave only silence)
 - 12-12 16:03 · Johan (claude 1): plan: read Slack, both IDIBELL decks and T&C. Gaps vs Caravaca's six questions and Belanche's checks: #194 leakage ablation, #195 organiser labels, #196 interval censoring + dropout, #197 paper six questions + TRIPOD+AI, #198 jury prep. See CONTEXT.md
 - 12-12 15:15 · Johan (antigravity 1): merged #124 Explainer Fig. 1: operable anatomy of swallowing vs breathing (PR #191 into design/unslop) — Fig. 1 operable anatomy (Anima/Anatomy style): 7 interactive shaded structures driven by core/export_anatomy.py (bulbar crosses nutrition mo 6 vs NIV mo 21; spinal crosses NIV mo 19), live readout, keyboard + reduced-motion support, cited sources
