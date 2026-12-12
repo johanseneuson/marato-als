@@ -5,7 +5,7 @@
 ## Inspiration
 In ALS, swallowing and breathing muscles weaken. A feeding tube (gastrostomy) placed too late is riskier: the person is
 malnourished and breathing is already weak. European guidelines say to discuss it early and, if breathing is already
-failing, to start ventilation first (EAN 2024). Clinicians still decide mostly by experience. The challenge from IDIBELL
+failing, to start ventilation first (EAN 2024). Timing is still a clinical judgement made visit by visit. The challenge from IDIBELL
 asked if we can anticipate both, per patient, and update at every visit. The most recent model it cites (Lizio et al. 2026)
 predicts tube placement within 6 months, once, from 263 patients.
 
@@ -19,8 +19,8 @@ predicts tube placement within 6 months, once, from 263 patients.
 - **Visit-by-visit replay.** Watch the curves move as visits are added, with the previous forecast dashed.
 - **NeckSense, live.** A 60-second neck movement test on any phone or laptop camera (MediaPipe), or with AirPods on
   iPhone. It measures speed, smoothness, off-axis wobble and how long the head stays upright, after Pancani et al. 2017.
-  Neck flexor weakness goes with lower lung function (Pavey et al. 2026). The result appears on the clinic dashboard by
-  itself within seconds and the forecast refreshes. A 3D head replays the test against "ghost heads" from earlier visits.
+  Neck flexor weakness goes with lower lung function (Pavey et al. 2026). The result appears on the clinic dashboard within
+  seconds, next to the forecast; it does not change the forecast, because PRO-ACT has no sensor data to learn from. A 3D head replays the test against "ghost heads" from earlier visits.
 - **Passive monitoring (simulated).** A month of everyday head-turn data from the AirPods people already wear, compared
   with the person's own baseline. A slow decline triggers an alert that asks for the 60-second test. Labelled synthetic:
   no real everyday data exists yet.
@@ -71,7 +71,7 @@ predicts tube placement within 6 months, once, from 263 patients.
   on Windows; two agents once shared one folder and stepped on each other's branch. One agent per folder fixed it.
 
 ## What we learned
-- Updating a forecast at every visit matters more than a fancier first-visit model.
+- Updating a forecast at every visit matters more than a more complex first-visit model.
 - Every number needs a reproducible command. Every medical claim needs a source and a quote, or it gets labelled
   unconfirmed. We kept a verified literature file for exactly this.
 - Agents go fast when interfaces are fixed early, and slow down at anything that needs a human: data access, devices,

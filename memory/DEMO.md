@@ -18,20 +18,20 @@ Roles are suggestions. **Driver** = hands on the laptop. **Voice** = talks. **Mo
 ## Script
 | time | who | on screen | say (plain, no jargon) |
 |---|---|---|---|
-| 0:00 | Voice | patient list | "In ALS, two decisions shape quality and length of life: when to place a feeding tube, and when to start breathing support. Place the tube too late and it's risky. Guidelines say: before breathing fails. Doctors have no tool that says which comes first, and when." |
+| 0:00 | Voice | patient list | "In ALS, two decisions shape quality and length of life: when to place a feeding tube, and when to start breathing support. Place the tube too late and it's riskier. Guidelines say: discuss it early, before breathing fails. We found no tool that forecasts both and updates at every visit." |
 | 0:20 | Driver | S0001, visit 1, two forecast curves | "ALS Compass reads a normal clinic visit (the ALSFRS-R questionnaire, weight, lung function) and forecasts both: the feeding-tube window in blue, breathing support in orange, with a range, the chance that breathing comes first, and an act-before date." |
 | 0:40 | Driver | **Replay** → visits 2 and 3, curves glide, previous forecast dashed | "Every visit updates it. Here swallowing dropped, so the tube window moved forward by N days, and the panel says why: one note for the neurologist, a gentler one for the family." *(read N from the screen)* |
 | 1:00 | Mover | phone: `<tunnel>/necksense/`, 20 s of the test | "Neck weakness goes with breathing decline. So we measure head movement with any phone or laptop camera: speed, smoothness, wobble, how long the head stays up." Mover nods and turns, then taps **Send**. |
-| 1:25 | Driver | dashboard, by itself: **"New sensor reading ✓"**, sensor card glows, forecast refreshes | "No refresh, no typing: the reading arrived on the clinic screen and the forecast updated. The 3D head replays today's test against ghost heads from earlier visits." |
+| 1:25 | Driver | dashboard, by itself: **"New reading received"**, sensor card updates | "No refresh, no typing: the reading arrived on the clinic screen, next to the forecast. It doesn't change the forecast yet, because the trial data has no sensor measurements to learn from. The 3D head replays today's test against ghost heads from earlier visits." |
 | 1:45 | Driver | passive card → **▶ Play the month** | "Next step: the AirPods people already wear. Every day we compare head turns with the person's own baseline. Watch: from day 30 movement slowly declines… alert on day 50 → *take the 60-second neck test*. That closes the loop back to what you just saw. This part is simulated, and labelled so." |
-| 2:10 | Driver | sidebar **Model validation** | "Is it any good? Trained and tested on PRO-ACT, the largest open ALS trial database, 9,751 patients. On patients it never saw, updating at every visit beats predicting once: C-index 0.81 vs 0.72 for the tube, 0.78 vs 0.70 for breathing. Which-comes-first: AUC 0.80." |
+| 2:10 | Driver | sidebar **Model validation** | "On real data: trained and tested on PRO-ACT, the largest open ALS trial database, 9,751 patients. On patients it never saw, updating at every visit beats predicting once: C-index 0.81 vs 0.72 for the tube, 0.78 vs 0.70 for breathing. Which-comes-first: AUC 0.80." |
 | 2:35 | Voice | board `/workshop` tab | "We built this since Saturday morning: 5 people, each running several AI agents that claim tickets, test and merge on their own. 34 merged changes in the first two hours. We answered their questions." |
 | 2:50 | Voice | back to the app | "Research prototype: the events are proxies from scores, because PRO-ACT has no tube or ventilation dates. Next: a clinic cohort with real dates." |
 
 **Over time?** Cut the 3D sentence at 1:25 and the ghost heads. Never cut the validation numbers or the caveat.
 
 ## Likely jury questions
-- **"How good is it?"** Held-out PRO-ACT: C-index 0.80 (nutrition) and 0.77 (NIV); AUC at 180 days 0.85 and 0.83;
+- **"How accurate is it?"** Held-out PRO-ACT: C-index 0.80 (nutrition) and 0.77 (NIV); AUC at 180 days 0.85 and 0.83;
   Brier at 365 days 0.166 vs 0.249 with no model (T7). It gets better with each visit: C-index 0.76 → 0.82 (nutrition)
   and 0.73 → 0.79 (NIV) from visit 1 to visit 3+ (T72).
 - **"Is 'which comes first' reliable?"** AUC 0.80 (95% CI 0.77–0.83) on held-out patients where the order is known.
@@ -56,7 +56,7 @@ Roles are suggestions. **Driver** = hands on the laptop. **Voice** = talks. **Mo
   update works the same. Phone hotspot as a second option (eduroam blocks device-to-device).
 - **Webcam fails or bad light:** skip the live test; the head replay uses the demo patient's synthetic tests at
   months 0 and 3. Say "here's a recorded test".
-- **API down:** the app falls back to bundled demo data by itself ("Offline demo data" in the sidebar). Keep talking;
+- **API down:** the app falls back to bundled demo data by itself ("API not reachable: showing the built-in synthetic demo data" in the sidebar). Keep talking;
   skip the live sensor step.
 - **Model page empty:** step 2 above wasn't run on this laptop. Quote the numbers from this script instead.
 - **Laptop dies:** play the backup video from a phone.
