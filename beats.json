@@ -50,9 +50,9 @@
  "Joan · marato-als-workshop": {
   "who": "Joan (claude 1)",
   "lane": "marato-als-workshop",
-  "ticket": 63,
-  "branch": "joan/t63-board-factory-view-at-workshop",
-  "text": "claimed #63",
-  "at": "2026-12-12T11:52:52.433Z"
+  "ticket": null,
+  "branch": "",
+  "text": "shipped #63",
+  "at": "2026-12-12T11:54:29.417Z"
  }
 }
