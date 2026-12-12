@@ -88,11 +88,11 @@ PUBLISHED = {
     "auc_180.nutrition": "0.85", "auc_180.niv": "0.83",
     "brier_365.nutrition": "0.166", "brier_365.niv": "0.171",
     "follow_up_c.updated.nutrition": "0.81", "follow_up_c.updated.niv": "0.78",
-    "follow_up_c.first_visit_cox.nutrition": "0.72", "follow_up_c.first_visit_cox.niv": "0.70",
+    "follow_up_c.first_visit_cox.nutrition": "0.71", "follow_up_c.first_visit_cox.niv": "0.70",
     "straight_line_c.nutrition": "0.72", "straight_line_c.niv": "0.69",
     "which_first_auc": "0.80",
-    "net_benefit_gain_365.nutrition": "0.047", "net_benefit_gain_365.niv": "0.050",
-    "lead_days_median": "120", "warned_pct_at_a_third_false": "57.7",
+    "net_benefit_gain_365.nutrition": "0.047", "net_benefit_gain_365.niv": "0.051",
+    "lead_days_median": "120", "warned_pct_at_a_third_false": "57.6",
     "syllable_rate_swallowing_auc": "0.77",
 }
 

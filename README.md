@@ -8,7 +8,7 @@ visit and explains what moved them. A 60-second neck movement test on any phone 
 result to the clinic screen live; a simulated month of passive AirPods monitoring shows when to ask for that test.
 
 - **Real data:** trained and tested on PRO-ACT (9,751 patients, 84,890 visits). At follow-up visits, updating beats a
-  once-only model: C-index 0.81 vs 0.72 (nutrition) and 0.78 vs 0.70 (breathing) on held-out patients. Which comes
+  once-only model: C-index 0.81 vs 0.71 (nutrition) and 0.78 vs 0.70 (breathing) on held-out patients. Which comes
   first: AUC 0.80 (0.77–0.83) ([T7](paper/results/T7.md), [T8](paper/results/T8.md), [T71](paper/results/T71.md),
   [T72](paper/results/T72.md)).
 - **Run it:** `node scripts/dev.mjs` → http://localhost:5173 (neck test at `/necksense/`). On a phone:
