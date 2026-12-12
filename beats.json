@@ -34,10 +34,10 @@
  "Iker · marato-als": {
   "who": "Iker (claude 1)",
   "lane": "marato-als",
-  "ticket": null,
-  "branch": "",
-  "text": "ListAgents",
-  "at": "2026-12-12T12:23:10.064Z"
+  "ticket": 76,
+  "branch": "iker/t76-demo-devpost-v2-with-real-numb",
+  "text": "claimed #76",
+  "at": "2026-12-12T12:23:44.362Z"
  },
  "Johan · phonewt": {
   "who": "Johan (claude 1)",
