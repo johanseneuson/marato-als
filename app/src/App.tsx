@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from "react";
 import { getPatients } from "./api";
 import HeaderLang from "./components/HeaderLang";
 import ModelCard from "./components/ModelCard";
+import CohortView from "./cohort/CohortView";
+import { useCohortT } from "./cohort/strings";
 import { useT } from "./i18n";
 import PatientView from "./components/PatientView";
 import type { PatientRow } from "./types";
@@ -12,8 +14,9 @@ export default function App() {
   const [query, setQuery] = useState("");
   const [offline, setOffline] = useState(false);
   const [open, setOpen] = useState(false); // patient list drawer on phones
-  const [view, setView] = useState<"patient" | "model">("patient");
+  const [view, setView] = useState<"patient" | "model" | "cohort">("patient");
   const t = useT();
+  const tc = useCohortT();
   const onOffline = useCallback((value: boolean) => setOffline(value), []);
 
   useEffect(() => {
@@ -36,6 +39,7 @@ export default function App() {
           </button>
         </div>
         <div className="drawer">
+        <button type="button" className={`model-link${view === "cohort" ? " on" : ""}`} onClick={() => { setView("cohort"); setOpen(false); }}>{tc("nav")}</button>
         <button type="button" className={`model-link${view === "model" ? " on" : ""}`} onClick={() => { setView("model"); setOpen(false); }}>
           {t("modelValidation")}
         </button>
@@ -57,7 +61,8 @@ export default function App() {
         {offline && <p className="offline">{t("offline")}</p>}
       </nav>
       <main>
-        {view === "model" ? <ModelCard />
+        {view === "cohort" ? <CohortView patients={patients} onOpen={(id) => { setSelected(id); setView("patient"); }} />
+          : view === "model" ? <ModelCard />
           : selected ? <PatientView key={selected} id={selected} onOffline={onOffline} /> : <p>{t("loading")}</p>}
       </main>
     </div>
