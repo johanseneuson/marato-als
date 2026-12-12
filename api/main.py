@@ -63,13 +63,13 @@ class SummaryIn(BaseModel):
 
 def load_patients() -> dict[str, list[dict]]:
     """The synthetic cohort if generated, else the committed fixture; the demo patient always comes first."""
-    demo = json.loads((FIXTURES / "patient_example.json").read_text())
+    demo = json.loads((FIXTURES / "patient_example.json").read_text(encoding="utf-8"))
     patients = {demo["patient_id"]: demo["visits"]}
     cohort = ROOT / "data" / "processed" / "synth_visits.parquet"
     if cohort.exists():
         visits = [v.to_dict() for v in load_visits(cohort)]
     else:
-        small = json.loads((FIXTURES / "synth_small.json").read_text())
+        small = json.loads((FIXTURES / "synth_small.json").read_text(encoding="utf-8"))
         visits = [v for p in small["patients"] for v in p["visits"]]
     for v in visits:
         if v["patient_id"] != demo["patient_id"]:
@@ -123,7 +123,7 @@ def create_app(model=None, patients: dict[str, list[dict]] | None = None) -> Fas
             v["alsfrs"] = {q: v["alsfrs"].get(q) for q in ALSFRS_ITEMS}
         current["patient_id"] = visits[-1]["patient_id"]
         if model is None:
-            mock = json.loads((FIXTURES / "forecast_example.json").read_text())
+            mock = json.loads((FIXTURES / "forecast_example.json").read_text(encoding="utf-8"))
             return mock | {"patient_id": visits[-1]["patient_id"], "as_of_day": visits[-1]["visit_day"],
                            "model": "mock"}
         if visits[-1]["days_since_onset"] is None or visits[-1]["age"] is None:
