@@ -125,8 +125,12 @@ struct ContentView: View {
     }
 
     @ViewBuilder private var stepScreen: some View {
-        ExerciseAnimation(movement: movement).frame(height: 220).panel()
-        if step == .connecting {
+        // The voice test has no head to follow: only the guide, so the time and the microphone stay on screen.
+        let voiceTest = step == .voiceIntro || step == .speaking
+        if !voiceTest { ExerciseAnimation(movement: movement).frame(height: 220).panel() }
+        if voiceTest {
+            Companion(message: voice.text, speaking: voice.speaking, large: true, height: 170)
+        } else if step == .connecting {
             Companion(message: rec.hint.isEmpty ? "Esperant els AirPods…" : rec.hint, pose: rec.hint.isEmpty ? .thinking : .error)
         } else {
             Companion(message: voice.text, speaking: voice.speaking)
@@ -148,7 +152,7 @@ struct ContentView: View {
                 .font(.title3.weight(.semibold)).foregroundStyle(upright ? Color.green_ : Color.red_)
         }
         if step == .speaking {
-            ProgressView(value: min(micLevel * 3, 1)) { Text("Nivell del micròfon").font(.footnote).foregroundStyle(Color.dim) }
+            MicLevel(level: min(micLevel * 3, 1))
         }
     }
 
