@@ -58,9 +58,9 @@
  "Iker · marato-als-lane2": {
   "who": "Iker (claude 2)",
   "lane": "marato-als-lane2",
-  "ticket": null,
-  "branch": "",
-  "text": "shipped #75",
-  "at": "2026-12-12T12:29:32.731Z"
+  "ticket": 79,
+  "branch": "iker/t79-decision-curve-is-the-25pct-ac",
+  "text": "claimed #79",
+  "at": "2026-12-12T12:30:01.682Z"
  }
 }
