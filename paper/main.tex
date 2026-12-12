@@ -18,8 +18,9 @@ forecast at every visit. Landmark Weibull models were developed on PRO-ACT clini
 and evaluated on held-out patients. The time-dependent AUC at 180 days was 0.85 for nutrition and 0.83 for NIV.
 At follow-up visits the updated forecast had a C-index of 0.81 and 0.78, against 0.71 and 0.70 for a Cox model that
 predicts once at the first visit; at the first visit itself the two were equivalent. The advantage held under all 7 outcome
-definitions we tried. The gain therefore comes from
-updating, and discrimination rose as visits accumulated. The probability that NIV criteria come first separated the
+definitions we tried. The gain comes from using the
+current visit, not the history: at fixed time points a Cox model on that visit alone ranked patients as well as ours
+(C-index difference $-0.01$ to $0.00$). The probability that NIV criteria come first separated the
 observed order with an AUC of 0.80. The model also ranked patients better than extending each patient's own decline
 in a straight line (C-index 0.80 against 0.72 for nutrition, 0.77 against 0.69 for NIV). In real smartphone recordings (VOC-ALS), a
 syllable-repetition rate separated impaired swallowing with an AUC of 0.77, an exploratory bulbar signal. Validation is internal only, the outcomes are proxies, and the dashboard built on the model is a research
@@ -132,6 +133,13 @@ rows, 200 patient bootstraps). For timing, in held-out patients meeting neither 
 \emph{warns} when the ``act before'' day falls before the next recorded visit; lead time runs from the first warning to
 the first proxy.
 
+\textbf{Further comparisons.} To avoid counting one patient's event many times, we also scored one row per patient at
+0, 6 and 12 months after the first visit, against a Cox model refitted on current-visit features without slopes. We
+refitted the published six-month specification (age, bulbar subscore, FVC; logistic)~\cite{lizio2026} for our nutrition
+proxy. Which-comes-first was repeated as cause-specific competing risks with death, compared with the Aalen--Johansen
+estimator. Finally, the ALSFRS-R cutting item has a separate version for people with a gastrostomy; we took the first
+visit answered with that version only as a marker of a tube in place.
+
 \subsection{Head-motion features (NeckSense)}
 An exploratory test records head orientation relative to a calibrated upright pose, either from earphone motion
 sensors (iPhone with AirPods) or from a webcam (MediaPipe face landmarks in the browser). A guided 60-second routine
@@ -212,6 +220,23 @@ where 37.5\% of patients already met the nutrition proxy at their first visit an
 and 0.69 for NIV, against 0.80 and 0.77 for the model (gain 0.08 for both; 95\% CI 0.07--0.10), and an AUC at 180 days
 of 0.77 and 0.72 against 0.85 and 0.83. A variant using the slope from the first visit did worse (0.69 and 0.64).
 
+\textbf{What the history adds.} At 0, 6 and 12 months the model and the current-visit Cox model had the same
+discrimination (difference $-0.01$ to $0.00$ for both outcomes), while the model exceeded a no-fit threshold rule by 0.05
+to 0.14. Most accuracy therefore comes from where the patient is at the visit, not from the preceding slopes.
+
+\textbf{Published specification.} On the same six-month task the refitted three-predictor model had an AUC of 0.80 at
+the first visit against 0.82 for ours, and 0.80 against 0.86 at six months (807 and 454 patients). The published c-index
+of 0.91 concerns real gastrostomy in clinic patients and is not comparable.
+
+\textbf{Competing risks.} Cause-specific models including death ranked which-comes-first like the current estimate (AUC
+0.80) and were better calibrated (mean error over deciles 0.055 against 0.087). Death was recorded for part of the
+patients only.
+
+\textbf{Gastrostomy marker.} Among 1{,}431 patients first marked as having a tube during follow-up, the nutrition proxy
+had fired before that visit in 78\% and at it in 16\%, a median of 98 days earlier. The forecast ranked who was marked
+sooner with a C-index of 0.79 from the first visit. The proxy is not specific: 28\% of patients who reached it later had
+a tube recorded, against 1\% of those who never did.
+
 \textbf{Act-before threshold and warning time.} At 365 days the model's net benefit exceeded both default strategies for
 thresholds from 10\% (nutrition) and 7\% (NIV) up to 50\%; at 25\% the gain over the better default was 0.047 (95\% CI
 0.032--0.059) and 0.051 (0.038--0.064). At 180 days it was 0.130 and 0.121. The visit-to-visit warning is a stricter
@@ -269,7 +294,8 @@ assumed; varying them changed absolute performance by a few points but not the a
 subset, and the model assumes conditional independence of the two times. An earlier version that weighted patients equally overstated risk by up to
 10 percentage points; we noticed this on the test split and confirmed the change on a validation split of the training
 patients, so calibration may be slightly optimistic. FVC percent predicted is partly model-estimated, although those visits did not perform worse.
-The sensor and passive-monitoring results are simulations; no patient sensor data were collected. The voice result is
+The model's use of past slopes did not improve on a current-visit model. The reported which-comes-first
+probability ignores death. The tube marker is a questionnaire version, not a procedure record. The sensor and passive-monitoring results are simulations; no patient sensor data were collected. The voice result is
 cross-sectional, from one centre, Italian speakers and one phone model; it is uncorrected for multiple comparisons, the
 repetition task appears to have been paced rather than performed at maximum speed, and it says nothing about change
 over time or the timing of gastrostomy. Validation is
@@ -281,7 +307,7 @@ clinician's judgement.
 
 \section{Conclusion}
 Updating a two-outcome forecast at every visit improved discrimination at follow-up over forecasting once, on held-out
-trial data. Discrimination improved as visits accumulated, and the order of the two needs was
+trial data; the gain comes from the current measurements rather than the history. The order of the two needs was
 predicted with fair accuracy. The next steps are external validation with recorded procedure dates and a feasibility
 study of the head-movement test.
 
