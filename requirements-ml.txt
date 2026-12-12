@@ -7,3 +7,4 @@ joblib
 #   pip install -r requirements-ml.txt ; pip install --no-deps scikit-survival==0.28.0
 scikit-survival==0.28.0 ; sys_platform != "win32"
 torch>=2.2
+torchaudio>=2.2
