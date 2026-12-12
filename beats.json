@@ -58,9 +58,9 @@
  "Iker · marato-als-lane2": {
   "who": "Iker (claude 2)",
   "lane": "marato-als-lane2",
-  "ticket": null,
-  "branch": "",
-  "text": "mcp__ccd_turn__update_plan",
-  "at": "2026-12-12T13:23:38.923Z"
+  "ticket": 141,
+  "branch": "iker/t141-paper-build-the-pdf-and-fix-la",
+  "text": "claimed #141",
+  "at": "2026-12-12T13:24:43.511Z"
  }
 }
