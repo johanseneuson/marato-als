@@ -57,6 +57,7 @@ The app's source files:
 - `VoiceGuide.swift`: the spoken instructions and their text
 - `MicRecorder.swift`, `Syllables.swift`: the pa-ta-ka recording and its syllable rate
 - `ExerciseAnimation.swift`: the figure showing each movement
+- `SpikeView.swift`: team screen measuring background delivery, rate, wear events and battery (writes `spike.log`)
 - `NeckFeatures.swift`: the maths, pure Swift with no frameworks
 - `MotionRecorder.swift`: the AirPods stream
 - `SensorClient.swift`: sends the POST
