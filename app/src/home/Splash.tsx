@@ -13,13 +13,15 @@ class GLBoundary extends Component<{ children: ReactNode }, { failed: boolean }>
   render() { return this.state.failed ? null : this.props.children; }
 }
 
-// One firing cycle (dendrites → soma → saltatory axon → muscle) takes about 4.2 s at speed 1, then the page moves on.
-const HOLD_MS = 6200;
+// Two firing cycles when idle (~9.5 s), then a smooth fade-out into #pacients.
+const HOLD_MS = 9500;
+const EXIT_MS = 420;
 
 export default function Splash({ onDone }: { onDone: () => void }) {
   const h = useHomeT();
   const still = useMemo(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches, []);
   const [shown, setShown] = useState(false);
+  const [leaving, setLeaving] = useState(false);
   const drive = useMemo<CloudDrive>(() => ({
     progress: { current: still ? 0.02 : 0.02 },
     pointer: { current: [0, 0] },
@@ -29,12 +31,26 @@ export default function Splash({ onDone }: { onDone: () => void }) {
     frame: "splash",
   }), [still]);
 
+  const leave = useMemo(() => {
+    let fired = false;
+    return () => {
+      if (fired) return;
+      fired = true;
+      if (still) {
+        onDone();
+        return;
+      }
+      setLeaving(true);
+      window.setTimeout(onDone, EXIT_MS);
+    };
+  }, [onDone, still]);
+
   useEffect(() => {
     const id = requestAnimationFrame(() => setShown(true));
     if (still) return () => cancelAnimationFrame(id);
-    const t = window.setTimeout(onDone, HOLD_MS);
+    const t = window.setTimeout(leave, HOLD_MS);
     return () => { cancelAnimationFrame(id); window.clearTimeout(t); };
-  }, [onDone, still]);
+  }, [leave, still]);
 
   useEffect(() => {
     if (still || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
@@ -46,7 +62,7 @@ export default function Splash({ onDone }: { onDone: () => void }) {
   }, [still, drive]);
 
   return (
-    <div className={`splash${shown ? " in" : ""}`}>
+    <div className={`splash${shown ? " in" : ""}${leaving ? " out" : ""}`}>
       <GLBoundary>
         <Suspense fallback={null}>
           <NeuronCloud drive={drive} run still={still} label={h("canvas")} />
@@ -54,7 +70,7 @@ export default function Splash({ onDone }: { onDone: () => void }) {
       </GLBoundary>
       <div className="splash-top">
         <HeaderLang />
-        <button type="button" className="splash-skip" onClick={onDone}>{h("skip")}</button>
+        <button type="button" className="splash-skip" onClick={leave}>{h("skip")}</button>
       </div>
       <main className="splash-copy">
         <h1 className="splash-word">
@@ -63,7 +79,7 @@ export default function Splash({ onDone }: { onDone: () => void }) {
         </h1>
         <p className="splash-q">{h("splashQ")}</p>
         <p className="splash-line">{h("splashLine")}</p>
-        <button type="button" className="btn btn-primary splash-go" onClick={onDone}>{h("enter")}</button>
+        <button type="button" className="btn btn-primary splash-go" onClick={leave}>{h("enter")}</button>
       </main>
     </div>
   );
