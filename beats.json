@@ -16,12 +16,12 @@
   "at": "2026-12-12T20:53:57.350Z"
  },
  "Joan · marato-als": {
-  "who": "Joan (claude 1)",
+  "who": "Joan (antigravity 1)",
   "lane": "marato-als",
-  "ticket": 272,
-  "branch": "joan/t272-t247-ml-benchmark-on-real-pro",
-  "text": "mcp__ccd_turn__update_plan",
-  "at": "2026-12-12T20:48:28.714Z"
+  "ticket": null,
+  "branch": "",
+  "text": "shipped #272",
+  "at": "2026-12-12T20:57:03.814Z"
  },
  "Johan · corsfix": {
   "who": "Johan (claude)",
