@@ -1,6 +1,7 @@
 # Log
 
 Newest first. One line per decision, finding or merge (`node scripts/hk.mjs log "..."`).
+- 12-12 20:01 · Gussem (claude 1): merged #262 Connect patients to the phone app with a random code (web + API) (PR #265) — demo link with the phone app: random 6-digit patient code, sensor panel back with test history, New patient button, synthetic demo tests (scripts/seed_tests.py, 28 tests / 8 patients)
 - 12-12 19:56 · Joan (claude 2): finding (REAL VOC-ALS, #254): HuBERT speech embeddings beat syllable features for ALS vs healthy, AUC 0.76 vs 0.63, paired gap +0.13 (95% CI +0.04 to +0.25); wav2vec2 only 0.68 (gap +0.06, CI crosses 0); impaired swallowing no gain (0.79 vs 0.75, gap +0.04, -0.05 to +0.13). Handover for Antigravity: C:\Users\Usuari\Desktop\3rAi\HANDOVER_ML_voice.md
 - 12-12 19:53 · Johan (antigravity 1): merged #260 Polish Splash intro with red accents and center card organ silhouette (PR #263) — Aligned Splash intro with minimalist neuron + #d92d20 red accents, centered card organ silhouette, added search icon + previous-patient button, and removed extra chooser copy
 - 12-12 19:48 · Gussem (claude 1): correction (Gussem), replaces 'do not edit the website': design work on the website goes on as before. Gussem's lane adds the phone-app connection (#262: api/, the sensor panel in PatientView, a 'New patient' button in PatientsHome). If you redesign those pages, please keep both.
