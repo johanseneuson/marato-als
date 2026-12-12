@@ -10,10 +10,10 @@
  "Gussem · marato-als": {
   "who": "Gussem (claude 1)",
   "lane": "marato-als",
-  "ticket": 177,
-  "branch": "gussem/t177-necksense-ios-exercise-animati",
-  "text": "Move voice step out of the main test, build and commit",
-  "at": "2026-12-12T15:01:22.021Z"
+  "ticket": null,
+  "branch": "",
+  "text": "shipped #177",
+  "at": "2026-12-12T15:03:40.053Z"
  },
  "Joan · marato-als": {
   "who": "Joan (antigravity 1)",
