@@ -46,6 +46,9 @@ These are proxies (PRO-ACT has no direct dates). Cite the source of each thresho
   "model": "landmark-cox-v1", "synthetic_data": true }
 ```
 `curve` = probability of still being event-free at day t from `as_of_day`.
+`POST /api/forecast` also returns `guidelines` (not in the fixture): `[{id, fired, title, measured, guideline: {quote, source},
+estimate}]` from core/guidelines.py, fired lines first. Quotes are verbatim from memory/LITERATURE.md; `title` and the
+labels follow `?lang=`; estimates are labelled as research proxies. Lines are prompts to discuss, not directives.
 `GET /api/patients` → `[{patient_id, synthetic, n_visits, onset}]` · `GET /api/patients/{id}` → `{ visits: [Visit] }`
 `POST /api/sensor` body: sensor dict → `{ ok: true }` (attaches to the current demo patient's latest visit).
 `GET /api/sensor` → `{ seq, patient_id, visit_day, sensor, received_at }`: the latest reading; `seq` goes up by one
