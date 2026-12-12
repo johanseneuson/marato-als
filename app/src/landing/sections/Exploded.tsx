@@ -26,10 +26,11 @@ export default function Exploded() {
       gsap.set(q(".lp-layer"), { opacity: 1 });
     });
 
-    const build = (scrollTrigger: ScrollTrigger.Vars) => {
+    const build = (scrollTrigger: ScrollTrigger.Vars, dimLegend: boolean) => {
       const tl = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger });
-      tl.fromTo(q(".lp-layer"), { opacity: 0.35 }, { opacity: 0.35, duration: 0.1 })
-        .to(q(".lp-anat-base"), { opacity: 0.2, duration: 0.5 }, 0.1)
+      // On the pinned (wide) layout each threshold comes into full ink as its layer separates.
+      if (dimLegend) tl.fromTo(q(".lp-layer"), { opacity: 0.35 }, { opacity: 0.35, duration: 0.1 }, 0);
+      tl.to(q(".lp-anat-base"), { opacity: 0.2, duration: 0.5 }, 0.1)
         .to(q(".lp-anat-bulbar"), { ...end.bulbar, duration: 0.6, ease: "power2.inOut" }, 0.1)
         .to(q(".lp-anat-resp"), { ...end.resp, duration: 0.6, ease: "power2.inOut" }, 0.18)
         .to(q(".lp-anat-bulbar .lp-anat-labels"), { opacity: 1, duration: 0.15 }, 0.55)
@@ -45,10 +46,10 @@ export default function Exploded() {
     };
 
     mm.add(`${MQ.motion} and ${MQ.wide}`, () => {
-      build({ trigger: q(".lp-exploded-stage")[0], start: "top top", end: "+=130%", scrub: variant === "bold" ? 0.6 : true, pin: true, anticipatePin: 1 });
+      build({ trigger: q(".lp-exploded-stage")[0], start: "top top", end: "+=130%", scrub: variant === "bold" ? 0.6 : true, pin: true, anticipatePin: 1 }, true);
     });
     mm.add(`${MQ.motion} and (max-width: 899.98px)`, () => {
-      build({ trigger: q(".lp-anat")[0], start: "top 75%", end: "bottom 45%", scrub: true });
+      build({ trigger: q(".lp-anat")[0], start: "top 75%", end: "bottom 45%", scrub: true }, false);
     });
 
     // Bold, fine pointers: layers lean a few pixels towards the pointer (no tilt).

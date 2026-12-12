@@ -354,6 +354,7 @@ html:has(.lp) body { margin: 0; }
 .lp-chart .lp-ghost path { stroke-width: 1.4; stroke-dasharray: 4 5; opacity: 0.45; }
 .lp-chart .lp-dot-nut { fill: var(--lp-nut); }
 .lp-chart .lp-end { font-weight: 640; font-size: 12.5px; }
+.lp-chart .lp-end-sub { font-weight: 500; }
 .lp-chart .lp-t-nut { fill: var(--lp-nut); }
 .lp-chart .lp-t-niv { fill: var(--lp-niv-text); }
 .lp-forecast-text { grid-column: 8 / -1; padding-left: clamp(0px, 2vw, 32px); display: grid; gap: 16px; padding-top: 52px; }

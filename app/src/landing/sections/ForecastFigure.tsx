@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import { fill } from "../../i18n";
 import BeforeAfter from "../motion/BeforeAfter";
 import { gsap, MQ, useGSAP } from "../motion/gsap";
@@ -8,31 +8,43 @@ import { DEMO, DEMO_PROV } from "../sources";
 import { useS } from "../strings";
 
 // Chance of having reached each threshold (1 - survival) on one calendar axis: months since visit 1.
-const W = 640, H = 340, M = { l: 52, r: 140, t: 22, b: 48 };
+// Two geometries: on phones the viewBox is about the rendered width, so labels stay readable.
 const MAXD = 730;
-const x = (d: number) => M.l + (Math.min(d, MAXD) / MAXD) * (W - M.l - M.r);
-const y = (p: number) => M.t + (1 - p) * (H - M.t - M.b);
 const MONTH = 30.44;
+interface Geo { W: number; H: number; M: { l: number; r: number; t: number; b: number }; x: (d: number) => number; y: (p: number) => number }
+function geo(narrow: boolean): Geo {
+  const W = narrow ? 350 : 640, H = narrow ? 290 : 340;
+  const M = narrow ? { l: 38, r: 14, t: 20, b: 44 } : { l: 52, r: 28, t: 22, b: 48 };
+  return { W, H, M,
+    x: (d) => M.l + (Math.min(d, MAXD) / MAXD) * (W - M.l - M.r),
+    y: (p) => M.t + (1 - p) * (H - M.t - M.b) };
+}
+function useNarrow() {
+  const q = "(max-width: 640px)";
+  return useSyncExternalStore((cb) => { const m = window.matchMedia(q); m.addEventListener("change", cb); return () => m.removeEventListener("change", cb); },
+    () => window.matchMedia(q).matches, () => false);
+}
 
 const v1 = DEMO.forecasts.visit1, v3 = DEMO.forecasts.visit3;
 
-function path(curve: [number, number][], shift: number) {
+function path(g: Geo, curve: [number, number][], shift: number) {
   const pts = curve.map(([d, s]) => [d + shift, 1 - s] as const).filter(([d]) => d <= MAXD + 30);
-  return pts.map(([d, p], i) => `${i ? "L" : "M"}${x(d).toFixed(1)} ${y(p).toFixed(1)}`).join(" ");
+  return pts.map(([d, p], i) => `${i ? "L" : "M"}${g.x(d).toFixed(1)} ${g.y(p).toFixed(1)}`).join(" ");
 }
-const at = (curve: [number, number][], shift: number) => {
+const at = (g: Geo, curve: [number, number][], shift: number) => {
   const last = curve.filter(([d]) => d + shift <= MAXD).at(-1)!;
-  return { cx: x(last[0] + shift), cy: y(1 - last[1]) };
+  return { cx: g.x(last[0] + shift), cy: g.y(1 - last[1]) };
 };
 
-function Axes() {
+function Axes({ g }: { g: Geo }) {
   const s = useS();
+  const { W, H, M, x, y } = g;
   return (
     <g className="lp-axes">
       {[0, 0.25, 0.5, 0.75, 1].map((p) => (
         <g key={p}>
           <line x1={M.l} x2={W - M.r} y1={y(p)} y2={y(p)} className={p === 0 ? "lp-axis" : "lp-grid-line"} />
-          <text x={M.l - 10} y={y(p) + 4} textAnchor="end">{Math.round(p * 100)}%</text>
+          <text x={M.l - 8} y={y(p) + 4} textAnchor="end">{Math.round(p * 100)}%</text>
         </g>
       ))}
       {[0, 6, 12, 18, 24].map((m) => (
@@ -49,51 +61,57 @@ function Axes() {
   );
 }
 
-function Visit1({ ghost = false }: { ghost?: boolean }) {
+// Direct labels sit just inside the plot at each line's end (right-aligned), so nothing spills out of the clip.
+function Visit1({ g, ghost = false }: { g: Geo; ghost?: boolean }) {
   const s = useS();
-  const n = at(v1.nutrition.curve, 0), b = at(v1.niv.curve, 0);
+  const n = at(g, v1.nutrition.curve, 0), b = at(g, v1.niv.curve, 0);
   return (
     <g className={ghost ? "lp-ghost" : "lp-curves"}>
-      <path className="lp-c-nut" d={path(v1.nutrition.curve, 0)} pathLength={1} />
-      <path className="lp-c-niv" d={path(v1.niv.curve, 0)} pathLength={1} />
+      <path className="lp-c-nut" d={path(g, v1.nutrition.curve, 0)} pathLength={1} />
+      <path className="lp-c-niv" d={path(g, v1.niv.curve, 0)} pathLength={1} />
       {!ghost && <>
-        <text className="lp-end lp-t-nut" x={n.cx + 8} y={n.cy - 4}>{s("nutritionLine")}</text>
-        <text className="lp-end lp-t-niv" x={b.cx + 8} y={b.cy + 14}>{s("nivLine")}</text>
+        <text className="lp-end lp-t-nut" x={n.cx - 4} y={n.cy - 10} textAnchor="end">{s("nutritionLine")}</text>
+        <text className="lp-end lp-t-niv" x={b.cx - 4} y={b.cy + 20} textAnchor="end">{s("nivLine")}</text>
       </>}
     </g>
   );
 }
 
-function Visit3() {
+function Visit3({ g }: { g: Geo }) {
   const s = useS();
-  const b = at(v3.niv.curve, 180);
+  const { x, y } = g;
+  // Label the visit-3 breathing curve where it crosses 50%, to the right of the line.
+  const half = v3.niv.curve.find(([, sv]) => 1 - sv >= 0.5) ?? v3.niv.curve.at(-1)!;
+  const b = { cx: x(half[0] + 180), cy: y(1 - half[1]) };
   return (
     <g>
-      <Visit1 ghost />
+      <Visit1 g={g} ghost />
       <g className="lp-curves">
-        <path className="lp-c-niv" d={path(v3.niv.curve, 180)} pathLength={1} />
+        <path className="lp-c-niv" d={path(g, v3.niv.curve, 180)} pathLength={1} />
         <line className="lp-c-nut" x1={x(180)} x2={x(180)} y1={y(0)} y2={y(1)} />
         <circle className="lp-dot-nut" cx={x(180)} cy={y(1)} r={5} />
-        <text className="lp-end lp-t-nut" x={x(180) + 10} y={y(1) + 5}>{s("nutritionLine")}: {s("reachedAt")}</text>
-        <text className="lp-end lp-t-niv" x={b.cx + 8} y={b.cy + 4}>{s("nivLine")}</text>
+        <text className="lp-end lp-t-nut" x={x(180) + 10} y={y(1) + 16}>{s("nutritionLine")}</text>
+        <text className="lp-end lp-t-nut lp-end-sub" x={x(180) + 10} y={y(1) + 31}>{s("reachedAt")}</text>
+        <text className="lp-end lp-t-niv" x={b.cx + 10} y={b.cy + 4}>{s("nivLine")}</text>
       </g>
     </g>
   );
 }
 
-function Chart({ which }: { which: 1 | 3 }) {
+function Chart({ which, g }: { which: 1 | 3; g: Geo }) {
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="lp-chart" aria-hidden="true">
-      <Axes />
-      {which === 1 ? <Visit1 /> : <Visit3 />}
+    <svg viewBox={`0 0 ${g.W} ${g.H}`} className="lp-chart" aria-hidden="true">
+      <Axes g={g} />
+      {which === 1 ? <Visit1 g={g} /> : <Visit3 g={g} />}
     </svg>
   );
 }
 
 export default function ForecastFigure() {
   const s = useS();
-  const { variant } = useMotion();
+  const { variant, reduced } = useMotion();
   const [pos, setPos] = useState(50);
+  const g = geo(useNarrow());
   const root = useRef<HTMLElement>(null);
   const mo = (d: number) => Math.round(d / MONTH);
   const i1 = v1.inputs, i3 = v3.inputs;
@@ -123,8 +141,8 @@ export default function ForecastFigure() {
             <div className="lp-ba-labels" aria-hidden="true">
               <span>{s("visit1")}</span><span>{s("visit3")}</span>
             </div>
-            <BeforeAfter before={<Chart which={1} />} after={<Chart which={3} />} label={s("sliderLabel")}
-              hint={variant === "bold"} onChange={setPos}
+            <BeforeAfter before={<Chart which={1} g={g} />} after={<Chart which={3} g={g} />} label={s("sliderLabel")}
+              hint={variant === "bold" && !reduced} onChange={setPos}
               valueText={(p) => `${s("visit1")}: ${Math.round(p)}%. ${s("visit3")}: ${100 - Math.round(p)}%.`} />
             <p className="lp-hint-static">{s("sliderHint")}</p>
             <p className="lp-source">
