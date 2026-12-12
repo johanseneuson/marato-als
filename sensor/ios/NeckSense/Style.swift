@@ -59,18 +59,23 @@ extension View {
 struct Countdown: View {
     let remaining: Int
     let total: Int
+    @State private var start = Date()  // the view appears when its measurement window starts
 
     var body: some View {
         VStack(spacing: 6) {
             Text("Segons restants").font(.footnote).foregroundStyle(Color.dim)
             Text("\(remaining)").font(.system(size: 56, weight: .bold).monospacedDigit()).foregroundStyle(Color.ink)
-            GeometryReader { geo in
-                ZStack(alignment: .leading) {
-                    Rectangle().fill(Color.line)
-                    Rectangle().fill(Color.blue_).frame(width: total > 0 ? geo.size.width * CGFloat(remaining) / CGFloat(total) : 0)
+            // The bar empties every frame; the number above steps once a second.
+            TimelineView(.animation) { timeline in
+                let left = total > 0 ? min(1, max(0, 1 - timeline.date.timeIntervalSince(start) / Double(total))) : 0
+                GeometryReader { geo in
+                    ZStack(alignment: .leading) {
+                        Capsule().fill(Color.line)
+                        Capsule().fill(Color.blue_).frame(width: geo.size.width * left)
+                    }
                 }
             }
-            .frame(height: 4)
+            .frame(height: 6)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Queden \(remaining) segons")

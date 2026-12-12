@@ -124,7 +124,7 @@ struct ContentView: View {
         }
         if step == .holding {
             let upright = abs(rec.live.pitch) <= 10 && abs(rec.live.roll) <= 10
-            Label(upright ? "Cap recte" : "Aixeca el cap", systemImage: upright ? "checkmark.circle" : "arrow.up.circle")
+            Label(upright ? "Cap recte" : "Intenta mantenir el cap recte", systemImage: upright ? "checkmark.circle" : "exclamationmark.circle")
                 .font(.title3.weight(.semibold)).foregroundStyle(upright ? Color.green_ : Color.red_)
         }
         if step == .speaking {
