@@ -6,7 +6,7 @@ struct ContentView: View {
     @StateObject private var rec = MotionRecorder()
     @StateObject private var voice = VoiceGuide()
     @AppStorage("apiBase") private var apiBase = "http://192.168.1.10:8000"
-    @AppStorage("patientCode") private var patientCode = ""  // from the doctor; empty = not connected
+    @State private var patientCode = ""  // from the doctor; asked again each time the app is opened, never stored
     @AppStorage("moveSeconds") private var seconds = 15.0
     private let holdSeconds = 20.0
     @State private var plane: TaskPlane = .pitch  // the movement being done: nod first, then turn
@@ -59,7 +59,7 @@ struct ContentView: View {
                 WelcomeView {
                     withAnimation(.easeInOut(duration: 0.3)) {
                         welcomed = true
-                        askingCode = patientCode.isEmpty
+                        askingCode = true
                     }
                 }
                 .transition(.move(edge: .leading))
