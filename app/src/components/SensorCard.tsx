@@ -91,7 +91,7 @@ export default function SensorCard({ patientId, sensor, onReading }: {
       )}
 
       {has ? (
-        <dl className="sensor-values">
+        <dl className="sensor-values" aria-live="polite">
           {FIELDS.map((f) => (
             <div key={f.key}>
               <dt>{t(f.label)}</dt>

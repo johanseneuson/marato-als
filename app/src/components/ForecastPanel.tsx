@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { MONTH, NIV, NUTRITION } from "../format";
 import { monthsIn, useLang, useT, type Key } from "../i18n";
 import type { EventForecast, Forecast } from "../types";
@@ -55,10 +55,19 @@ export default function ForecastPanel({ forecast, previous }: { forecast: Foreca
   const resp = Math.round(forecast.p_resp_first * 100);
   const act = forecast.act_before_day;
   const anyMet = open.length < events.length;
+  // The numbers animate between visits, so screen readers get one sentence once they settle, not every frame.
+  const spoken = events.map((e) => `${t(NAME[e.name])}: ${met(e.f) ? t("alreadyMet") : months(e.f.median_days)}`)
+    .concat(`${t("actBefore")}: ${act > 0 ? months(act) : t("now")}`).join(". ");
+  const [say, setSay] = useState("");
+  useEffect(() => {
+    const id = window.setTimeout(() => setSay(spoken), 900);
+    return () => window.clearTimeout(id);
+  }, [spoken]);
 
   return (
     <section className="card">
       <h2>{t("forecastFrom")}</h2>
+      <p className="sr-only" aria-live="polite">{say}</p>
       <div className="stats">
         <Stat series={NUTRITION} f={forecast.nutrition} />
         <Stat series={NIV} f={forecast.niv} />
@@ -77,7 +86,7 @@ export default function ForecastPanel({ forecast, previous }: { forecast: Foreca
             {open.map((e) => (
               <span key={e.name}><i style={{ background: e.color }} />{t(NAME[e.name])}</span>
             ))}
-            <span className="readout">
+            <span className="readout" aria-live="polite">
               {hover !== null &&
                 `in ${months(hover)}: ` +
                   open
@@ -91,7 +100,17 @@ export default function ForecastPanel({ forecast, previous }: { forecast: Foreca
           <svg
             viewBox={`0 0 ${W} ${H}`}
             role="img"
-            aria-label="Chance that each criterion has been reached, over the months ahead"
+            aria-label={"Chance that each criterion has been reached, over the months ahead. " +
+              open.map((e) => `${t(NAME[e.name])}: median ${months(e.f.median_days)}, 80% range ${months(e.f.p10_days)} to ${months(e.f.p90_days)}`).join("; ") +
+              ". Use left and right arrow keys to move one month."}
+            tabIndex={0}
+            onKeyDown={(e) => {
+              if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+              e.preventDefault();
+              const step = e.key === "ArrowRight" ? MONTH : -MONTH;
+              setHover((h) => Math.min(xMax, Math.max(0, (h ?? 0) + step)));
+            }}
+            onBlur={() => setHover(null)}
             onMouseMove={(e) => {
               const box = e.currentTarget.getBoundingClientRect();
               const px = ((e.clientX - box.left) / box.width) * W;

@@ -25,6 +25,20 @@ export default function LineChart({ title, unit = "", series, yDomain, xMax, thr
   const y = (v: number) => T + (1 - (v - yDomain[0]) / (yDomain[1] - yDomain[0])) * (H - T - B);
   const fmt = format ?? ((v: number) => `${v}${unit}`);
   const ticks = [yDomain[0], (yDomain[0] + yDomain[1]) / 2, yDomain[1]];
+  // Screen readers get the first and last measured value of each series; arrow keys step through the visits.
+  const summary = series.map((s) => {
+    const pts = s.points.filter((p) => p.y !== null);
+    if (!pts.length) return `${s.name}: not measured`;
+    const a = pts[0], b = pts[pts.length - 1];
+    return `${s.name}: ${fmt(a.y as number)} at first visit, ${fmt(b.y as number)} at month ${Math.round(b.x / 30.44)}`;
+  }).join("; ");
+  const onKey = (e: React.KeyboardEvent) => {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight" && e.key !== "Home" && e.key !== "End") return;
+    e.preventDefault();
+    const last = days.length - 1;
+    setHover((h) => e.key === "Home" ? 0 : e.key === "End" ? last
+      : Math.min(last, Math.max(0, (h ?? last) + (e.key === "ArrowRight" ? 1 : -1))));
+  };
 
   const nearest = (clientX: number, box: DOMRect) => {
     const at = ((clientX - box.left) / box.width) * W;
@@ -37,7 +51,7 @@ export default function LineChart({ title, unit = "", series, yDomain, xMax, thr
     <figure className="chart">
       <figcaption>
         <span>{title}</span>
-        <span className="readout">
+        <span className="readout" aria-live="polite">
           {hover !== null &&
             `month ${Math.round(days[hover] / 30.44)} · ` +
               series
@@ -58,7 +72,11 @@ export default function LineChart({ title, unit = "", series, yDomain, xMax, thr
       <svg
         viewBox={`0 0 ${W} ${H}`}
         role="img"
-        aria-label={title}
+        aria-label={`${title}. ${summary}. Use left and right arrow keys to read each visit.`}
+        tabIndex={0}
+        onKeyDown={onKey}
+        onFocus={() => setHover((h) => h ?? days.length - 1)}
+        onBlur={() => setHover(null)}
         onMouseMove={(e) => setHover(nearest(e.clientX, e.currentTarget.getBoundingClientRect()))}
         onMouseLeave={() => setHover(null)}
       >
