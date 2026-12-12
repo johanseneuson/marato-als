@@ -99,7 +99,29 @@ if (forecasts.length >= 2) {
   });
 }
 
-// 5. sensor reading → attaches to the latest visit
+// 4b. the notes follow the UI language (CA/ES/EN switch)
+if (visits?.length) {
+  await check("notes in ca / es differ from en", async () => {
+    const notes = {};
+    for (const lang of ["en", "es", "ca"]) {
+      const r = await req(`/api/forecast?lang=${lang}`, { visits });
+      must(r.status === 200, `${lang}: HTTP ${r.status}`);
+      notes[lang] = [r.data.summary_clinician, r.data.summary_family];
+    }
+    const same = ["es", "ca"].filter((l) => notes[l][0] === notes.en[0] || notes[l][1] === notes.en[1]);
+    must(!same.length, `${same.join(", ")} notes identical to English`);
+    return { note: `ca: "${notes.ca[1].slice(0, 40)}…"` };
+  });
+}
+
+// 5. live sensor loop: the dashboard polls GET /api/sensor and refreshes when seq goes up
+const seq0 = await check("GET /api/sensor (live poll)", async () => {
+  const r = await req("/api/sensor");
+  must(r.status === 200 && isNum(r.data.seq), `HTTP ${r.status}${r.status === 404 ? " (API older than #69?)" : ""}`);
+  return { value: r.data.seq, note: `seq ${r.data.seq}, patient ${r.data.patient_id}` };
+});
+
+// 5b. sensor reading → attaches to the latest visit
 if (write && pid) {
   await check("POST /api/sensor → latest visit", async () => {
     const sensor = { neck_peak_vel_dps: 150.5, neck_smoothness: -18.2, neck_offplane_ratio: 0.11, hold_s: 19.5 };
@@ -110,6 +132,15 @@ if (write && pid) {
     must(last.sensor && last.sensor.neck_peak_vel_dps === sensor.neck_peak_vel_dps, "reading not on the latest visit");
     return { note: "attached (restart the API to clear it)" };
   });
+  if (isNum(seq0)) {
+    await check("poll sees the new reading (seq + 1)", async () => {
+      const r = await req("/api/sensor");
+      must(r.data.seq === seq0 + 1, `seq ${seq0} → ${r.data.seq}, expected ${seq0 + 1}`);
+      must(r.data.patient_id === pid, `reading went to ${r.data.patient_id}, dashboard shows ${pid}`);
+      must(r.data.sensor?.neck_peak_vel_dps === 150.5, "polled sensor values differ from the POST");
+      return { note: `seq ${r.data.seq}, ${r.data.received_at}` };
+    });
+  }
 } else rows.push({ name: "POST /api/sensor", result: "SKIP", note: "--no-write", ms: 0 });
 
 // 6. model card
@@ -121,6 +152,16 @@ await check("GET /api/model (validation page)", async () => {
   must(fig.status === 200, `calibration figure HTTP ${fig.status}`);
   const c = r.data.metrics.nutrition.c_index;
   return r.data.synthetic ? { warn: `SYNTHETIC metrics shown (C ${c.toFixed(2)})` } : { note: `real PRO-ACT, C-index ${c.toFixed(2)}` };
+});
+
+// 6b. figures the demo and Q&A may open (served by the API from paper/figures)
+await check("paper figures via /api/model/figure", async () => {
+  const names = ["calibration_proact.png", "baseline_vs_dynamic_proact.png", "subgroups_proact.png",
+    "order_calibration_proact.png", "flow_proact.png", "km_events_proact.png", "vocals_voc_als.png"];
+  const missing = [];
+  for (const n of names) if ((await req(`/api/model/figure/${n}`)).status !== 200) missing.push(n);
+  must(missing.length < names.length, "no figure served (API older than #70?)");
+  return missing.length ? { warn: `missing: ${missing.join(", ")}` } : { note: `${names.length} figures` };
 });
 
 // 7. NeckSense page through the app proxy
