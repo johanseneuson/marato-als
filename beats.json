@@ -10,10 +10,10 @@
  "Gussem · marato-als": {
   "who": "Gussem (claude 1)",
   "lane": "marato-als",
-  "ticket": null,
-  "branch": "",
-  "text": "ToolSearch",
-  "at": "2026-12-12T22:48:52.902Z"
+  "ticket": 298,
+  "branch": "gussem/t298-clinic-page-title-overview-not",
+  "text": "claimed #298",
+  "at": "2026-12-12T22:51:31.986Z"
  },
  "Joan · marato-als": {
   "who": "Joan (claude 1)",
