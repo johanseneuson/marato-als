@@ -51,6 +51,13 @@ class SensorIn(BaseModel):
     neck_smoothness: num(-100, 100) | None = None
     neck_offplane_ratio: num(0, 10) | None = None
     hold_s: num(0, 600) | None = None
+    # Optional (older clients do not send them): left-right movement, same definitions as the neck_* fields, and the
+    # pa-ta-ka voice test as in core/vocals.py (syllables per second; SD / mean of the gaps between syllables).
+    turn_peak_vel_dps: num(0, 2000) | None = None
+    turn_smoothness: num(-100, 100) | None = None
+    turn_offplane_ratio: num(0, 10) | None = None
+    ddk_rate: num(0, 20) | None = None
+    ddk_irregularity: num(0, 5) | None = None
 
 
 class VisitIn(BaseModel):

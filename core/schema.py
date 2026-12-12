@@ -16,6 +16,13 @@ class Sensor:
     neck_smoothness: float | None = None
     neck_offplane_ratio: float | None = None
     hold_s: float | None = None
+    # Left-right head movement and the pa-ta-ka voice test, from the NeckSense phone app (CONTRACT.md). Optional and
+    # not model inputs, so SENSOR_FIELDS (the flat synthetic columns) stays at the four neck fields above.
+    turn_peak_vel_dps: float | None = None
+    turn_smoothness: float | None = None
+    turn_offplane_ratio: float | None = None
+    ddk_rate: float | None = None
+    ddk_irregularity: float | None = None
 
 
 @dataclass
@@ -35,7 +42,10 @@ class Visit:
     sensor: Sensor | None = None
 
     def to_dict(self) -> dict:
-        return asdict(self)
+        d = asdict(self)
+        if d.get("sensor"):  # the optional phone-app measures are left out when not measured, as in older records
+            d["sensor"] = {k: v for k, v in d["sensor"].items() if k in SENSOR_FIELDS or v is not None}
+        return d
 
     @classmethod
     def from_dict(cls, d: dict) -> Visit:

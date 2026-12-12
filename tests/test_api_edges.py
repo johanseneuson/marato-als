@@ -106,7 +106,7 @@ def test_sensor_bad_posts(c):
     # nothing bad was stored: the poll still serialises
     assert c.get("/api/sensor").status_code == 200
     assert c.post("/api/sensor", json=READING).json() == {"ok": True}
-    assert c.get("/api/sensor").json()["sensor"] == READING
+    assert {k: v for k, v in c.get("/api/sensor").json()["sensor"].items() if v is not None} == READING
 
 
 def test_summary_bad_forecasts(c):

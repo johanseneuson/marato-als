@@ -8,12 +8,24 @@ import "./SensorCard.css";
 const NECKSENSE_URL = (import.meta.env.VITE_NECKSENSE_URL as string | undefined) ?? "/necksense/";
 const POLL_MS = 3000;
 
-const FIELDS: { key: keyof Sensor; label: Key; format: (x: number) => string }[] = [
+type Field = { key: keyof Sensor; label: Key; format: (x: number) => string };
+const FIELDS: Field[] = [
   { key: "neck_peak_vel_dps", label: "peakSpeed", format: (x) => `${Math.round(x)} °/s` },
   { key: "neck_smoothness", label: "smoothness", format: (x) => x.toFixed(1) },
   { key: "neck_offplane_ratio", label: "wobble", format: (x) => x.toFixed(2) },
   { key: "hold_s", label: "headHeld", format: (x) => `${x.toFixed(1)} s` },
 ];
+// Research measures from the phone app: shown only when the reading carries them.
+const TURN_FIELDS: Field[] = [
+  { key: "turn_peak_vel_dps", label: "turnPeak", format: (x) => `${Math.round(x)} °/s` },
+  { key: "turn_smoothness", label: "turnSmooth", format: (x) => x.toFixed(1) },
+  { key: "turn_offplane_ratio", label: "turnWobble", format: (x) => x.toFixed(2) },
+];
+const VOICE_FIELDS: Field[] = [
+  { key: "ddk_rate", label: "ddkRate", format: (x) => `${x.toFixed(1)} /s` },
+  { key: "ddk_irregularity", label: "ddkIrreg", format: (x) => x.toFixed(2) },
+];
+const measured = (s: Sensor | null | undefined, fields: Field[]) => !!s && fields.some((f) => s[f.key] != null);
 
 /** Live neck test loop: open NeckSense on a phone, the dashboard polls the API and refreshes when a reading lands. */
 export default function SensorCard({ patientId, sensor, onReading }: {
@@ -61,7 +73,23 @@ export default function SensorCard({ patientId, sensor, onReading }: {
     return () => window.clearTimeout(id);
   }, [fresh]);
 
-  const has = sensor && FIELDS.some((f) => sensor[f.key] !== null);
+  const hasNeck = measured(sensor, FIELDS);
+  const hasTurn = measured(sensor, TURN_FIELDS);
+  const hasVoice = measured(sensor, VOICE_FIELDS);
+  const has = hasNeck || hasTurn || hasVoice;
+  const values = (fields: Field[], label?: Key) => (
+    <>
+      {label && <h3 className="sensor-group">{t(label)}</h3>}
+      <dl className="sensor-values" aria-live="polite">
+        {fields.map((f) => (
+          <div key={f.key}>
+            <dt>{t(f.label)}</dt>
+            <dd>{sensor![f.key] == null ? "–" : f.format(sensor![f.key] as number)}</dd>
+          </div>
+        ))}
+      </dl>
+    </>
+  );
   const time = received && new Date(received).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
 
   return (
@@ -91,14 +119,12 @@ export default function SensorCard({ patientId, sensor, onReading }: {
       )}
 
       {has ? (
-        <dl className="sensor-values" aria-live="polite">
-          {FIELDS.map((f) => (
-            <div key={f.key}>
-              <dt>{t(f.label)}</dt>
-              <dd>{sensor![f.key] === null ? "–" : f.format(sensor![f.key] as number)}</dd>
-            </div>
-          ))}
-        </dl>
+        <>
+          {hasNeck && values(FIELDS)}
+          {hasTurn && values(TURN_FIELDS, "turnGroup")}
+          {hasVoice && values(VOICE_FIELDS, "voiceGroup")}
+          {(hasTurn || hasVoice) && <p className="muted small">{t("researchMeasures")}</p>}
+        </>
       ) : (
         <p className="muted">{t("noNeckTest")}</p>
       )}
