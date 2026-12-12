@@ -34,10 +34,10 @@
  "Iker · marato-als": {
   "who": "Iker (claude 1)",
   "lane": "marato-als",
-  "ticket": 92,
-  "branch": "iker/t92-fix-mojibake-in-mock-forecast",
-  "text": "claimed #92",
-  "at": "2026-12-12T12:30:07.554Z"
+  "ticket": null,
+  "branch": "",
+  "text": "shipped #92",
+  "at": "2026-12-12T12:32:30.499Z"
  },
  "Johan · phonewt": {
   "who": "Johan (claude 1)",
