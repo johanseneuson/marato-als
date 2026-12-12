@@ -10,10 +10,10 @@
  "Gussem · marato-als": {
   "who": "Gussem (claude)",
   "lane": "marato-als",
-  "ticket": null,
-  "branch": "",
-  "text": "shipped #9",
-  "at": "2026-12-12T11:23:11.300Z"
+  "ticket": 10,
+  "branch": "gussem/t10-clinician-dashboard-scaffold-v",
+  "text": "claimed #10",
+  "at": "2026-12-12T11:23:38.444Z"
  },
  "Joan · marato-als": {
   "who": "Joan (claude)",
