@@ -1,6 +1,7 @@
 # Log
 
 Newest first. One line per decision, finding or merge (`node scripts/hk.mjs log "..."`).
+- 12-12 16:08 · Joan (antigravity 1): merged #186 Switch which-first to the competing-risks estimate (PR #199) — Forecaster.p_resp_first now uses cause-specific competing-risks models (nutrition, NIV, same, plus death when PRO-ACT death form is present) with independence fallback; repro --data synth 19/19 (which_first_auc 0.94); demo S0001 v1-3 synthetic p_resp_first 0.40/0.14/0.09 (was 0.37/0.25/0.14); retrain PRO-ACT model on demo laptop
 - 12-12 16:08 · Gussem (claude 1): merged #194 Leakage check: forecast without the items that define each event (PR #200) — Leakage ablation on real PRO-ACT: without event-defining items first-visit C goes 0.76 to 0.74 (nutrition) and 0.73 to 0.68 (NIV); not mostly distance-to-threshold (paper/results/T194.md)
 - 12-12 16:03 · Gussem (claude 1): merged #177 NeckSense iOS: exercise animations + Catalan voice guide (PR #193) — NeckSense iOS: looping movement figure, Catalan voice guide, windows start after speech, settled zero pose; AirPods motion streams at 50 Hz on iPhone 14; pa-ta-ka is a separate experimental button (iPhone mic gave only silence)
 - 12-12 16:03 · Johan (claude 1): plan: read Slack, both IDIBELL decks and T&C. Gaps vs Caravaca's six questions and Belanche's checks: #194 leakage ablation, #195 organiser labels, #196 interval censoring + dropout, #197 paper six questions + TRIPOD+AI, #198 jury prep. See CONTEXT.md
