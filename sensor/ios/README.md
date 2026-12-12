@@ -30,19 +30,16 @@ No XcodeGen? Make a new Xcode project (iOS App, SwiftUI, name NeckSense), delete
 1. On the laptop, start the API (port 8000) and find its LAN IP (`ipconfig` on Windows, `ipconfig getifaddr en0` on a Mac).
    In the app, set **API base URL** to `http://<that IP>:8000`. Phone and laptop must be on the same Wi-Fi
    (the eduroam network often blocks device-to-device traffic, so use a phone hotspot instead).
-2. Sit upright and press **Start test**. The app speaks each instruction in Catalan (Spanish if the phone has no Catalan
-   voice, and it says so) while a figure shows the movement. The zero pose is taken after "sit still and look ahead":
-   the first readings from the AirPods can be tens of degrees off, so they are not used.
-3. Nod (or turn) for 15 s, then hold your head upright in silence for 20 s.
-   **Voice test (experimental)** is a separate button: /pa/, /ta/ and /ka/ for 6 s each, as fast and steadily as you can
-   (the browser voice test's rounds). On the one iPhone tried it recorded only silence, probably while the screen was
-   mirrored to the Mac but not confirmed; use the browser voice test (`sensor/web/voice.html`) instead. The syllable rate is computed on the phone with the
-   same algorithm as `core/vocals.py` and shown next to the VOC-ALS figures; it is not sent to the API, and the audio is
-   never written to a file. It is
-   recorded with the AirPods microphone (the phone's if there are none).
-   Each window starts only after its instruction has finished. **Voice** mutes and **Repeat** says the instruction again. The phrases are placeholders
+2. Sit upright and press **Start test**. Each step has its own screen: the figure, the spoken instruction in Catalan
+   (Spanish if the phone has no Catalan voice; Settings says so), a countdown and the step number. The zero pose is taken
+   after "sit still and look ahead": the first readings from the AirPods can be tens of degrees off, so they are not used.
+3. Nod (or turn) for 15 s, hold your head upright in silence for 20 s, then say /pa/, /ta/ and /ka/ for 6 s each, as fast
+   and steadily as you can (the browser voice test's rounds). The AirPods microphone is used; the syllable rate is
+   computed on the phone with the same algorithm as `core/vocals.py`, shown next to the VOC-ALS figures, not sent to the
+   API, and the audio is never written to a file. **Voice test only** runs just this step. Do not mirror the iPhone to a
+   Mac while testing: the app then records silence. **Repeat** says the instruction again. The phrases are placeholders
    in `VoiceGuide.swift`, not a validated speech test.
-4. Check the features, then press **Send to ALS Compass**. Use **Export raw samples (CSV)** for the paper's feasibility data.
+4. Check the results, then press **Send to ALS Compass**. Use **Export raw samples (CSV)** for the paper's feasibility data.
 
 ## Features (must match the webcam test, sensor/web)
 Orientation relative to the start pose, in degrees, unwrapped and smoothed with a 3-sample moving average, then velocity by central differences.
@@ -54,6 +51,8 @@ Orientation relative to the start pose, in degrees, unwrapped and smoothed with 
 | `hold_s` | longest continuous time pitch and roll stay within 10° of upright during the hold step, in seconds |
 
 The app's source files:
+- `ContentView.swift`: the guided test and its screens
+- `ResultsView.swift`, `SettingsView.swift`, `Style.swift`: results, settings (server, movement, diagnostics), colours
 - `VoiceGuide.swift`: the spoken instructions and their text
 - `MicRecorder.swift`, `Syllables.swift`: the pa-ta-ka recording and its syllable rate
 - `ExerciseAnimation.swift`: the figure showing each movement

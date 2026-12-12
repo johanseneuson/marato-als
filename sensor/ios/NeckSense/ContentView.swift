@@ -19,119 +19,168 @@ struct ContentView: View {
     @State private var mic = MicRecorder()
     private let syllableSeconds = 6.0
     @State private var micLevel = 0.0
+    @State private var showSettings = false
+    @State private var speakingSyllable = ""
 
     private var running: Bool { step != .idle && step != .finished }
 
     var body: some View {
         NavigationStack {
-            Form {
-                Section("Test") {
-                    ExerciseAnimation(movement: movement).frame(maxWidth: .infinity)
-                    if !voice.text.isEmpty { Text(voice.text).font(.title3.weight(.semibold)) }
-                    if step == .speaking {
-                        Text("Speak now").font(.headline).foregroundStyle(.red).frame(maxWidth: .infinity)
-                        ProgressView(value: min(micLevel * 3, 1)) { Text("Microphone level").font(.caption) }
-                    }
-                    if step == .moving || step == .holding || step == .speaking {
-                        Text("\(remaining) s").font(.system(size: 44, weight: .bold).monospacedDigit())
-                            .frame(maxWidth: .infinity)
-                    }
-                    if step == .connecting { Text("Waiting for the AirPods…").foregroundStyle(.secondary) }
-                    if voice.usesFallback {
-                        Text("No Catalan voice on this phone: using Spanish.").font(.footnote).foregroundStyle(.orange)
-                    }
-                    HStack {
-                        Button { voice.muted.toggle() } label: {
-                            Label(voice.muted ? "Voice off" : "Voice on", systemImage: voice.muted ? "speaker.slash" : "speaker.wave.2")
-                        }
-                        Spacer()
-                        Button { voice.repeatLast() } label: { Label("Repeat", systemImage: "arrow.counterclockwise") }
-                            .disabled(voice.text.isEmpty || step == .speaking)  // it would be recorded
-                    }
-                    .buttonStyle(.borderless)
-                }
-
-                Section {
-                    if running {
-                        Button("Stop", role: .destructive) { stop() }
-                    } else {
-                        Button("Start test (sit still, look ahead)") { start() }
-                        Button("Voice test (pa-ta-ka, experimental)") { startVoiceOnly() }
+            ScrollView {
+                VStack(spacing: 20) {
+                    switch step {
+                    case .idle: startScreen
+                    case .finished: resultsScreen
+                    default: stepScreen
                     }
                 }
-
+                .padding(20)
+                .frame(maxWidth: 560)
+                .frame(maxWidth: .infinity)
+            }
+            .background(Color.canvas.ignoresSafeArea())
+            .safeAreaInset(edge: .bottom) { actions }
+            .navigationTitle("NeckSense")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
                 if !running {
-                    Section("Settings") {
-                        Picker("Movement", selection: $plane) {
-                            ForEach(TaskPlane.allCases) { Text($0.label).tag($0) }
-                        }
-                        Stepper("Movement step: \(Int(seconds)) s, then hold \(Int(holdSeconds)) s", value: $seconds, in: 10...60, step: 5)
-                    }
-                }
-
-                if !rounds.isEmpty || !voiceStatus.isEmpty {
-                    Section("Voice: pa-ta-ka") {
-                        ForEach(rounds, id: \.syllable) { round in
-                            LabeledContent("/\(round.syllable)/, \(round.result.syllables) heard",
-                                           value: round.result.rate.map { String(format: "%.2f /s", $0) } ?? "too few")
-                        }
-                        if let rate = syllableRate {
-                            LabeledContent("Syllable rate", value: String(format: "%.2f /s", rate)).font(.headline)
-                            ForEach(Syllables.reference, id: \.group) { r in
-                                LabeledContent(r.group, value: String(format: "%.1f (%.1f–%.1f)", r.median, r.q25, r.q75))
-                                    .font(.footnote)
-                            }
-                            Text("Real VOC-ALS recordings, median (middle half). Italian, one phone (not AirPods), apparently paced, so faster is expected here. Indicative only, not a diagnosis; not used by the forecast.")
-                                .font(.footnote).foregroundStyle(.secondary)
-                        }
-                        if !voiceStatus.isEmpty { Text(voiceStatus).font(.footnote) }
-                    }
-                }
-
-                Section("AirPods") {
-                    LabeledContent("Head motion", value: rec.available ? "available" : "not available")
-                    LabeledContent("Connected", value: rec.connected ? "yes" : (rec.state == .waitingForAirPods ? "waiting… put both AirPods in" : "press Start test"))
-                    LabeledContent("Motion permission", value: rec.permission)
-                    LabeledContent("Samples", value: "\(rec.samples.count)")
-                    if rec.state == .waitingForAirPods && !rec.hint.isEmpty {
-                        Text(rec.hint).font(.footnote).foregroundStyle(.orange)
-                    }
-                    LabeledContent("Pitch / Yaw / Roll",
-                                   value: String(format: "%.0f° / %.0f° / %.0f°", rec.live.pitch, rec.live.yaw, rec.live.roll))
-                    if case .error(let msg) = rec.state { Text(msg).foregroundStyle(.red) }
-                }
-
-                if features == nil && !sendStatus.isEmpty {
-                    Section { Text(sendStatus).font(.footnote) }
-                }
-
-                if let f = features {
-                    Section("Features") {
-                        LabeledContent("Peak velocity", value: String(format: "%.1f °/s", f.neck_peak_vel_dps))
-                        LabeledContent("Smoothness (LDLJ)", value: String(format: "%.2f", f.neck_smoothness))
-                        LabeledContent("Off-plane ratio", value: String(format: "%.2f", f.neck_offplane_ratio))
-                        LabeledContent("Held upright", value: String(format: "%.1f s", f.hold_s))
-                        Button("Send to ALS Compass") { Task { await send(f) } }
-                        if !sendStatus.isEmpty { Text(sendStatus).font(.footnote) }
-                        ShareLink(item: rec.csv(), preview: SharePreview("necksense_raw.csv")) {
-                            Label("Export raw samples (CSV)", systemImage: "square.and.arrow.up")
-                        }
-                    }
-                }
-
-                Section("Server") {
-                    TextField("API base URL", text: $apiBase)
-                        .keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
-                    Text("The laptop running the API, same Wi-Fi. Research prototype, not a medical device.")
-                        .font(.footnote).foregroundStyle(.secondary)
-                }
-
-                if !running {
-                    Section("Team") { NavigationLink("Background and battery measurements") { SpikeView() } }
+                    Button { showSettings = true } label: { Image(systemName: "gearshape") }
+                        .accessibilityLabel("Settings")
                 }
             }
-            .navigationTitle("NeckSense")
+            .sheet(isPresented: $showSettings) {
+                SettingsView(rec: rec, voice: voice, plane: $plane, seconds: $seconds, apiBase: $apiBase, holdSeconds: holdSeconds)
+            }
         }
+        .tint(.blue_)
+    }
+
+    // MARK: screens
+
+    @ViewBuilder private var startScreen: some View {
+        ExerciseAnimation(movement: movement).frame(height: 130)
+        VStack(spacing: 8) {
+            Text("Neck and voice check").font(.largeTitle.weight(.bold))
+            Text("About a minute and a half, sitting down.").font(.title3).foregroundStyle(.secondary)
+        }
+        .multilineTextAlignment(.center)
+        Card {
+            numbered(1, plane == .pitch ? "Nod down and up" : "Turn left and right", "\(Int(seconds)) seconds")
+            Divider()
+            numbered(2, "Hold your head upright", "\(Int(holdSeconds)) seconds")
+            Divider()
+            numbered(3, "Say pa, ta, ka", "3 × \(Int(syllableSeconds)) seconds")
+        }
+        Text("Put both AirPods in and turn the volume up.").font(.body)
+        if case .error(let message) = rec.state { Text(message).foregroundStyle(Color.red_) }
+        if !sendStatus.isEmpty { Text(sendStatus).foregroundStyle(Color.red_) }
+        if !voiceStatus.isEmpty { Text(voiceStatus).foregroundStyle(Color.red_) }
+        footer
+    }
+
+    @ViewBuilder private var stepScreen: some View {
+        progress
+        ExerciseAnimation(movement: movement).frame(height: 220)
+        if step == .connecting {
+            ProgressView().controlSize(.large)
+            Text("Waiting for the AirPods…").font(.title2.weight(.semibold))
+            if !rec.hint.isEmpty { Text(rec.hint).font(.callout).foregroundStyle(.secondary) }
+        } else {
+            Text(voice.text).font(.title2.weight(.semibold)).multilineTextAlignment(.center)
+        }
+        if step == .speaking {
+            Text(speakingSyllable).font(.system(size: 44, weight: .bold)).foregroundStyle(Color.blue_)
+                .accessibilityLabel("Say \(speakingSyllable) now")
+        }
+        if step == .moving || step == .holding || step == .speaking {
+            Countdown(remaining: remaining, total: Int(step == .moving ? seconds : step == .holding ? holdSeconds : syllableSeconds))
+        }
+        if step == .moving {
+            Text(String(format: "%.0f°", plane == .pitch ? rec.live.pitch : rec.live.yaw))
+                .font(.title3.monospacedDigit()).foregroundStyle(.secondary)
+                .accessibilityLabel("Head angle")
+        }
+        if step == .holding {
+            let upright = abs(rec.live.pitch) <= 10 && abs(rec.live.roll) <= 10
+            Label(upright ? "Upright" : "Lift your head back", systemImage: upright ? "checkmark.circle" : "arrow.up.circle")
+                .font(.title3.weight(.semibold)).foregroundStyle(upright ? Color.green_ : Color.red_)
+        }
+        if step == .speaking {
+            ProgressView(value: min(micLevel * 3, 1)) { Text("Microphone level").font(.footnote) }
+        }
+    }
+
+    @ViewBuilder private var resultsScreen: some View {
+        Text("Results").font(.largeTitle.weight(.bold)).frame(maxWidth: .infinity, alignment: .leading)
+        if let f = features { NeckResults(features: f) }
+        if !rounds.isEmpty { VoiceResults(rounds: rounds, rate: syllableRate) }
+        if !voiceStatus.isEmpty { Text(voiceStatus).foregroundStyle(Color.red_) }
+        if let f = features {
+            Button("Send to ALS Compass") { Task { await send(f) } }.buttonStyle(BigButton())
+            ShareLink(item: rec.csv(), preview: SharePreview("necksense_raw.csv")) {
+                Label("Export raw samples (CSV)", systemImage: "square.and.arrow.up")
+            }
+            .buttonStyle(BigButton(filled: false))
+        }
+        if !sendStatus.isEmpty { Text(sendStatus) }
+        footer
+    }
+
+    /// The buttons that stay at the bottom of the screen.
+    private var actions: some View {
+        VStack(spacing: 10) {
+            switch step {
+            case .idle:
+                Button("Start test") { start() }.buttonStyle(BigButton())
+                Button("Voice test only") { startVoiceOnly() }.buttonStyle(BigButton(filled: false))
+            case .finished:
+                Button("New test") { reset() }.buttonStyle(BigButton(filled: false))
+            default:
+                HStack(spacing: 10) {
+                    Button { voice.repeatLast() } label: { Label("Repeat", systemImage: "arrow.counterclockwise") }
+                        .buttonStyle(BigButton(filled: false))
+                        .disabled(voice.text.isEmpty || step == .speaking)  // it would be recorded
+                    Button { voice.muted.toggle() } label: {
+                        Label(voice.muted ? "Voice off" : "Voice on", systemImage: voice.muted ? "speaker.slash" : "speaker.wave.2")
+                    }
+                    .buttonStyle(BigButton(filled: false))
+                }
+                Button(features == nil ? "Stop test" : "Skip voice and see results") { stop() }
+                    .font(.body.weight(.semibold)).foregroundStyle(Color.red_).frame(minHeight: 44)
+            }
+        }
+        .padding(.horizontal, 20)
+        .padding(.vertical, 12)
+        .frame(maxWidth: 560)
+        .frame(maxWidth: .infinity)
+        .background(.bar)
+    }
+
+    private var progress: some View {
+        let stage = [Step.moveIntro, .moving].contains(step) ? 1 : [.holdIntro, .holding].contains(step) ? 2
+            : [.voiceIntro, .speaking].contains(step) ? 3 : 0
+        return VStack(spacing: 8) {
+            HStack(spacing: 6) {
+                ForEach(1...3, id: \.self) { Capsule().fill($0 <= stage ? Color.blue_ : Color.line).frame(height: 6) }
+            }
+            Text(stage == 0 ? "Getting ready" : "Step \(stage) of 3").font(.footnote).foregroundStyle(.secondary)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func numbered(_ n: Int, _ title: String, _ detail: String) -> some View {
+        HStack(spacing: 14) {
+            Text("\(n)").font(.title3.weight(.bold).monospacedDigit()).foregroundStyle(Color.blue_)
+            VStack(alignment: .leading) {
+                Text(title).font(.title3)
+                Text(detail).font(.footnote).foregroundStyle(.secondary)
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private var footer: some View {
+        Text("Research prototype, not a medical device.").font(.footnote).foregroundStyle(.secondary)
     }
 
     private var movement: ExerciseAnimation.Movement {
@@ -142,6 +191,12 @@ struct ContentView: View {
     private var syllableRate: Double? {
         let rates = rounds.compactMap { $0.result.rate }
         return rates.isEmpty ? nil : rates.reduce(0, +) / Double(rates.count)
+    }
+
+    private func reset() {
+        step = .idle
+        sendStatus = ""
+        voiceStatus = ""
     }
 
     private func start() {
@@ -161,6 +216,7 @@ struct ContentView: View {
         step = .voiceIntro
         UIApplication.shared.isIdleTimerDisabled = true
         test = Task { @MainActor in
+            features = nil
             guard await MicRecorder.allowed() else {
                 voiceStatus = "Microphone not allowed: Settings → NeckSense → Microphone."
                 return end(.idle)
@@ -171,13 +227,18 @@ struct ContentView: View {
         }
     }
 
+    /// Stop button. Whatever was measured before is kept and shown.
     private func stop() {
         test?.cancel()
         mic.disconnect()  // drops any half recording
         voice.stop()
         rec.stop()
-        end(.idle)
-        sendStatus = features == nil ? "Test stopped: no result." : ""
+        if features != nil || !rounds.isEmpty {
+            end(.finished)
+        } else {
+            end(.idle)
+            sendStatus = "Test stopped: no result."
+        }
     }
 
     private func end(_ to: Step) {
@@ -187,6 +248,7 @@ struct ContentView: View {
 
     /// The guided test. Each measurement window starts only after its spoken instruction has finished.
     @MainActor private func run() async {
+        let micAllowed = await MicRecorder.allowed()  // asked first, so the prompt never interrupts a step
         rec.start(seconds: 600)
         while rec.state == .waitingForAirPods { if await pause(0.1) == false { return } }
         guard rec.state == .recording else { return end(.idle) }
@@ -227,6 +289,11 @@ struct ContentView: View {
             sendStatus = "Recording too short: finish both steps."
         }
 
+        if micAllowed {
+            guard await syllableTest() else { return }
+        } else {
+            voiceStatus = "Microphone not allowed: Settings → NeckSense → Microphone."
+        }
         end(.finished)
         await voice.say(voice.phrases.done)
     }
@@ -243,6 +310,7 @@ struct ContentView: View {
         await voice.say(voice.phrases.voiceIntro)
         for s in ["pa", "ta", "ka"] {
             guard !Task.isCancelled else { return false }
+            speakingSyllable = "\(s) \(s) \(s)"
             step = .voiceIntro
             await voice.say(voice.phrases.syllable(s))
             guard !Task.isCancelled, await pause(0.3) else { return false }  // let the voice die away

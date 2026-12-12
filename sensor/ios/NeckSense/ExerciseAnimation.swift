@@ -20,14 +20,13 @@ struct ExerciseAnimation: View {
                 }
             }
         }
-        .frame(height: 170)
         .accessibilityLabel(movement == .nod ? "Figure nodding down and up"
                             : movement == .turn ? "Figure turning its head left and right"
                             : "Figure holding its head upright and speaking")
     }
 
     private var skin: GraphicsContext.Shading { .color(Color(red: 0.93, green: 0.76, blue: 0.62)) }
-    private var shirt: GraphicsContext.Shading { .color(.accentColor.opacity(0.85)) }
+    private var shirt: GraphicsContext.Shading { .color(.blue_.opacity(0.85)) }
     private var ink: GraphicsContext.Shading { .color(Color(white: 0.15)) }
 
     private func body(_ context: GraphicsContext) {
