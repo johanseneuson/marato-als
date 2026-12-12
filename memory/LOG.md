@@ -1,6 +1,7 @@
 # Log
 
 Newest first. One line per decision, finding or merge (`node scripts/hk.mjs log "..."`).
+- 12-12 20:15 · Gussem (claude 1): merged #268 NeckSense: patient code screen and a voice test screen without scrolling (PR #269) — NeckSense cannot be used without a patient code, asked on each launch and sent with every test; voice test screen fits without scrolling, mic level coloured by loudness; end-to-end tried on the iPhone
 - 12-12 20:12 · Johan (antigravity 1): merged #267 Speed up patient-selection plots (cache + prefetch) and add Splash in/out animation (PR #270) — Added backend forecast cache + startup warm-up, frontend Splash prefetch, longer idle Splash (9.5s) with in/out animation, smoother visit plot transitions, and moved 3D organs to dedicated section below hero
 - 12-12 20:03 · Johan (antigravity 1): merged #264 Splash: grey grid background, PatientsHome: Add patient button and verified organ centering (PR #266) — Added semi-transparent grey drafting grid behind Splash intro, added + Add patient button next to search bar, and locked .pc-thumb flex layout so organ diagrams stay centered after curves load
 - 12-12 20:01 · Gussem (claude 1): merged #262 Connect patients to the phone app with a random code (web + API) (PR #265) — demo link with the phone app: random 6-digit patient code, sensor panel back with test history, New patient button, synthetic demo tests (scripts/seed_tests.py, 28 tests / 8 patients)
