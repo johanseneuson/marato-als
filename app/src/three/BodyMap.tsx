@@ -1,6 +1,6 @@
 import { ContactShadows, Environment, OrbitControls, useGLTF } from "@react-three/drei";
-import { Canvas, type ThreeEvent, useFrame } from "@react-three/fiber";
-import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { Canvas, useFrame } from "@react-three/fiber";
+import { Suspense, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { fill, type Key, useT } from "../i18n";
 import type { Visit } from "../types";
@@ -52,97 +52,131 @@ const LABELS: Record<Region, Key> = {
   gross: "domGross",
 };
 
-/** Classify a vertex on Blender-baked body_posed.glb (centered at y = -0.90 .. +0.90m). */
-function classifyVertex(x: number, y: number): Region | null {
-  const ax = Math.abs(x);
-  if (y > 0.64) return "bulbar";
-  if (y > 0.52 && ax < 0.14) return "neck";
-  if (ax > 0.22 && y > -0.15) return "fine";
-  if (y >= 0.18 && y <= 0.54 && ax <= 0.22) return "respiratory";
-  if (y < 0.06) return "gross";
-  return null;
+const REGIONS: Region[] = ["bulbar", "neck", "respiratory", "fine", "gross"];
+
+function RegionMesh({
+  geometry,
+  region,
+  color,
+  worse,
+  hovered,
+  dimmed,
+  onHover,
+}: {
+  geometry: THREE.BufferGeometry;
+  region: Region;
+  color: THREE.Color;
+  worse: boolean;
+  hovered: boolean;
+  dimmed: boolean;
+  onHover: (r: Region | null) => void;
+}) {
+  const meshRef = useRef<THREE.Mesh>(null);
+  const targetColor = useMemo(() => new THREE.Color(), []);
+  const dimColor = useMemo(() => new THREE.Color("#b8c0cc"), []);
+
+  useFrame(({ clock }, dt) => {
+    const m = meshRef.current?.material as THREE.MeshStandardMaterial | undefined;
+    if (!m) return;
+    targetColor.copy(color);
+    if (dimmed) targetColor.lerp(dimColor, 0.65);
+    m.color.lerp(targetColor, Math.min(1, dt * 6));
+    const pulse = worse ? 0.16 + 0.12 * Math.sin(clock.elapsedTime * 3.2) : 0;
+    m.emissive.copy(m.color).multiplyScalar(hovered ? 0.28 : pulse);
+
+    // Subtle breathing motion on the real lungs/airways
+    if (region === "respiratory" && meshRef.current) {
+      const s = 1 + 0.018 * Math.sin(clock.elapsedTime * 1.6);
+      meshRef.current.scale.set(s, s, s);
+    }
+  });
+
+  return (
+    <mesh
+      ref={meshRef}
+      geometry={geometry}
+      onPointerOver={(e) => {
+        e.stopPropagation();
+        onHover(region);
+      }}
+      onPointerOut={() => onHover(null)}
+    >
+      <meshStandardMaterial color={color} roughness={0.55} metalness={0.04} />
+    </mesh>
+  );
 }
 
-function BlenderBodyModel({
+/** Real Z-Anatomy / BodyParts3D internal organs + translucent skeletal frame (CC BY-SA 4.0). */
+function RealAnatomyModel({
   colors,
+  states,
   hover,
   onHover,
 }: {
   colors: Record<Region, THREE.Color>;
+  states: Record<Region, RegionState>;
   hover: Region | null;
   onHover: (r: Region | null) => void;
 }) {
-  const { nodes } = useGLTF("/models/body_posed.glb") as unknown as {
+  const { nodes } = useGLTF("/models/anatomy_body.glb") as unknown as {
     nodes: Record<string, THREE.Mesh>;
   };
 
-  const geometry = useMemo(() => {
-    const mesh = Object.values(nodes).find((n) => n.isMesh && n.geometry);
-    if (!mesh) return null;
-    const g = mesh.geometry.clone();
-    g.computeVertexNormals();
-    return g;
+  const parts = useMemo(() => {
+    const find = (name: string) => (nodes[name]?.isMesh ? nodes[name].geometry : null);
+    return {
+      frame: find("Region_frame"),
+      bulbar: find("Region_bulbar"),
+      respiratory: find("Region_respiratory"),
+      neck: find("Region_neck"),
+      fine: find("Region_fine"),
+      gross: find("Region_gross"),
+    };
   }, [nodes]);
 
-  const neutral = useMemo(() => new THREE.Color("#d0d7e2"), []);
-  const dim = useMemo(() => new THREE.Color("#b4bcc8"), []);
-
-  useEffect(() => {
-    if (!geometry) return;
-    const pos = geometry.attributes.position;
-    if (!pos) return;
-    const tmp = new THREE.Color();
-    const arr = new Float32Array(pos.count * 3);
-    for (let i = 0; i < pos.count; i++) {
-      const reg = classifyVertex(pos.getX(i), pos.getY(i));
-      if (reg) {
-        tmp.copy(colors[reg]);
-        if (hover && hover !== reg) tmp.lerp(dim, 0.6);
-      } else {
-        tmp.copy(neutral);
-      }
-      arr[i * 3] = tmp.r;
-      arr[i * 3 + 1] = tmp.g;
-      arr[i * 3 + 2] = tmp.b;
-    }
-    geometry.setAttribute("color", new THREE.BufferAttribute(arr, 3));
-    geometry.attributes.color.needsUpdate = true;
-  }, [geometry, colors, hover, neutral, dim]);
-
   const groupRef = useRef<THREE.Group>(null);
-  const meshRef = useRef<THREE.Mesh>(null);
   useFrame(({ clock }) => {
     if (!groupRef.current || hover !== null) return;
-    groupRef.current.rotation.y = Math.sin(clock.elapsedTime * 0.35) * 0.35;
+    groupRef.current.rotation.y = Math.sin(clock.elapsedTime * 0.32) * 0.38;
   });
-
-  if (!geometry) return null;
-
-  const handleMove = (e: ThreeEvent<PointerEvent>) => {
-    e.stopPropagation();
-    if (!meshRef.current) return;
-    const local = meshRef.current.worldToLocal(e.point.clone());
-    onHover(classifyVertex(local.x, local.y));
-  };
 
   return (
     <group ref={groupRef}>
-      <mesh
-        ref={meshRef}
-        geometry={geometry}
-        castShadow
-        receiveShadow
-        onPointerMove={handleMove}
-        onPointerOut={() => onHover(null)}
-      >
-        <meshStandardMaterial vertexColors roughness={0.72} metalness={0.04} side={THREE.DoubleSide} />
-      </mesh>
-      <ContactShadows position={[0, -0.91, 0]} opacity={0.24} scale={2.6} blur={2.4} far={2.4} />
+      {/* Translucent skull, ribcage & spine so internal lungs, trachea, pharynx & oesophagus read clearly */}
+      {parts.frame && (
+        <mesh geometry={parts.frame}>
+          <meshStandardMaterial
+            color="#cfd6df"
+            roughness={0.78}
+            metalness={0.02}
+            transparent
+            opacity={0.28}
+            depthWrite={false}
+          />
+        </mesh>
+      )}
+      {REGIONS.map((r) => {
+        const geo = parts[r];
+        if (!geo) return null;
+        return (
+          <RegionMesh
+            key={r}
+            geometry={geo}
+            region={r}
+            color={colors[r]}
+            worse={states[r].worse}
+            hovered={hover === r}
+            dimmed={hover !== null && hover !== r}
+            onHover={onHover}
+          />
+        );
+      })}
+      <ContactShadows position={[0, -0.92, 0]} opacity={0.22} scale={2.4} blur={2.4} far={2.4} />
     </group>
   );
 }
 
-useGLTF.preload("/models/body_posed.glb");
+useGLTF.preload("/models/anatomy_body.glb");
 
 export default function BodyMap({ shown }: { shown: Visit[] }) {
   const [hover, setHover] = useState<Region | null>(null);
@@ -155,15 +189,15 @@ export default function BodyMap({ shown }: { shown: Visit[] }) {
 
   return (
     <div className="three-panel">
-      <div className="three-canvas" aria-label="3D body coloured by ALSFRS-R domain">
-        <Canvas camera={{ position: [0, 0.02, 3.3], fov: 36 }} dpr={[1, 2]}>
+      <div className="three-canvas" aria-label="3D internal anatomy coloured by ALSFRS-R domain">
+        <Canvas camera={{ position: [0, 0.04, 2.75], fov: 36 }} dpr={[1, 2]}>
           <color attach="background" args={["#f6f6f5"]} />
-          <ambientLight intensity={0.55} />
-          <directionalLight position={[2.5, 4.5, 4]} intensity={1.2} />
-          <directionalLight position={[-3, 2, -3]} intensity={0.5} color="#dbe8f8" />
+          <ambientLight intensity={0.6} />
+          <directionalLight position={[2.5, 4.5, 4]} intensity={1.25} />
+          <directionalLight position={[-3, 2, -3]} intensity={0.55} color="#dbe8f8" />
           <Suspense fallback={null}>
             <Environment preset="studio" environmentIntensity={0.4} />
-            <BlenderBodyModel colors={colors} hover={hover} onHover={setHover} />
+            <RealAnatomyModel colors={colors} states={states} hover={hover} onHover={setHover} />
           </Suspense>
           <OrbitControls
             target={[0, 0, 0]}
@@ -189,6 +223,9 @@ export default function BodyMap({ shown }: { shown: Visit[] }) {
         <span>{t("lostFunction")}</span>
         <span className="pulse-note">{t("pulsingNote")}</span>
       </div>
+      <p className="small muted" style={{ margin: 0 }}>
+        Anatomy meshes: Z-Anatomy / BodyParts3D (CC BY-SA 4.0).
+      </p>
     </div>
   );
 }
