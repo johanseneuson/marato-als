@@ -18,6 +18,8 @@ recordings a 20-second 'pa-ta-ka' tracked swallowing. Research prototype, not a 
 | Lizio-style model vs ours, same 6-month task | AUC 0.80 vs 0.82 at first visit, 0.80 vs 0.86 at 6 months | T167 |
 | which-first with death as a competing risk | same AUC 0.80; calibration error 0.055 vs 0.087 for independence (now the forecaster default; retrain on demo laptop) | T168 |
 | real tube marker: proxy at or before the first visit with a tube | 94% (median 98 days earlier); C-index 0.79 from visit 1 | T169 |
+| our proxy against the organisers' labels (BiPAP use q12 ≤ 3, tube need q3 ≤ 1) | proxy fires a median 43 days before BiPAP use and 92 days before tube need; forecast C-index at the first visit 0.67 (BiPAP) and 0.82 (tube) | T195 |
+| original ALSFRS visits (no q12) | 29,894 of 84,890 visits; 3,607 of 9,751 patients never answer q12; left empty, never imputed as 0 | T195 |
 | leakage check: without event-defining items, first-visit C-index | 0.74 vs 0.76 (tube, -0.02), 0.68 vs 0.73 (breathing, -0.06) | T194 |
 | updating vs once, follow-up visits, C-index | 0.81 vs 0.71 (tube), 0.78 vs 0.70 (breathing) | T8 |
 | at the first visit | equal (0.76 / 0.73 both) | T8 |
@@ -75,6 +77,15 @@ recordings a 20-second 'pa-ta-ka' tracked swallowing. Research prototype, not a 
 16. **"How do your proxies compare with real tubes?"** PRO-ACT marks a questionnaire version "with gastrostomy". Among
     1,431 patients first seen with it during follow-up, the proxy fired at or before that visit in 94%, a median of 98
     days earlier. It is not specific: only 28% of those reaching the proxy had a tube recorded (T169).
+17. **"How do your proxies compare with the organisers' labels?"** Their labels are BiPAP use (respiratory
+    insufficiency item q12 ≤ 3) and tube need (swallowing item q3 ≤ 1). Our proxies are looser, so they fire first: a
+    median 43 days before BiPAP use and 92 days before tube need, in patients whose label appears after their first
+    visit. Without retraining, the forecast ranks who reaches tube need well (C-index 0.82 from the first visit) and who
+    reaches BiPAP use only moderately (0.67). BiPAP use also depends on local practice and access, which the model
+    never sees (T195).
+18. **"How do you handle the original ALSFRS visits, which have no q12?"** We never fill them in. 29,894 of 84,890 visits
+    use the original scale, so q11 and q12 stay empty there, not 0 and not imputed. 3,607 of 9,751 patients never answer
+    q12: they are left out of the BiPAP label check, and for them the NIV proxy can fire only through FVC (T195).
 
 ## Six questions (IDIBELL) and Belanche's four
 
@@ -88,13 +99,18 @@ recordings a 20-second 'pa-ta-ka' tracked swallowing. Research prototype, not a 
    external validation on a clinic cohort — forecasts are likely too late for unselected clinic patients.
 3. **Censoring and competing risks:** Individual survival curves assume non-informative right censoring; which-first
    uses cause-specific competing-risks models with death where recorded (same AUC 0.80, decile error 0.055 vs 0.087;
-   351 of 1,476 test patients have a recorded death date, 160 death-first rows of 8,898, T168). **Not solved:** interval
-   censoring (events dated at the qualifying visit rather than between visits) and informative dropout (#196 not yet
-   run), and incomplete death capture across trials.
+   351 of 1,476 test patients have a recorded death date, 160 death-first rows of 8,898, T168). Interval
+   censoring (events dated at the qualifying visit rather than between visits) is negligible: dating at the midpoint or
+   fitting an interval-censored model changes the C-index by 0.001 or less. Informative dropout is real but mild:
+   patients who leave early decline faster (nutrition slope -0.98 vs -0.52 points/month), and treating the steepest
+   fifth as events lowers the C-index by 0.015 (nutrition) and 0.006 (NIV), so our forecasts are, if anything, slightly
+   low-risk (T196). **Not solved:** incomplete death capture across trials; the dropout rule is assumed.
 4. **Need vs decision:** The nutrition proxy tracks clinical *need* (weight loss ≥ 10% or swallowing ≤ 2) and fired at
    or before a recorded tube visit (`Q5b`) in 94% of 1,431 patients (median 98 days earlier), though only 28.2% of
    proxy-positive patients had a tube recorded (T169). The NIV proxy mixes *need* (FVC < 50%, orthopnea ≤ 3) with
-   *decision* (`q12_resp_insufficiency` ≤ 3, reflecting BiPAP use); **not solved:** real procedure dates (absent from
+   *decision* (`q12_resp_insufficiency` ≤ 3, reflecting BiPAP use). Against the organisers' labels, our proxy fires a
+   median 43 days before BiPAP use and 92 days before tube need (swallowing ≤ 1), with first-visit C-index 0.67 and 0.82;
+   original-ALSFRS visits have no q12 and stay empty, never 0 (29,894 visits, 3,607 patients, T195). **Not solved:** real procedure dates (absent from
    PRO-ACT).
 5. **Split by patient and no future info:** Strict patient-level 80/20 split (seed 2026: 7,801 train / 1,950 test, T78),
    and every landmark feature uses only that visit and earlier visits (T7, T166). One minor optimism disclosed in T7:
