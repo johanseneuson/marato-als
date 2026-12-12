@@ -58,10 +58,10 @@
  "Iker · marato-als-lane2": {
   "who": "Iker (claude 2)",
   "lane": "marato-als-lane2",
-  "ticket": null,
-  "branch": "",
-  "text": "shipped #214",
-  "at": "2026-12-12T16:09:08.074Z"
+  "ticket": 215,
+  "branch": "iker/t215-paper-v6-fill-t195-organiser-l",
+  "text": "claimed #215",
+  "at": "2026-12-12T16:09:45.763Z"
  },
  "Johan · marato-als-lane3": {
   "who": "Johan (claude 3)",
