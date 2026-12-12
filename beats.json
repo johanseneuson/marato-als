@@ -58,9 +58,9 @@
  "Iker · marato-als-lane2": {
   "who": "Iker (claude 2)",
   "lane": "marato-als-lane2",
-  "ticket": 114,
-  "branch": "iker/t114-keyboard-and-screen-reader-pas",
-  "text": "Debounced live region for forecast",
-  "at": "2026-12-12T13:08:57.160Z"
+  "ticket": null,
+  "branch": "",
+  "text": "shipped #114",
+  "at": "2026-12-12T13:10:59.040Z"
  }
 }
