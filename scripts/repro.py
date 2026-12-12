@@ -3,6 +3,10 @@
     python scripts/repro.py                  # real data: PRO-ACT, and VOC-ALS if present (several minutes)
     python scripts/repro.py --data synth     # smoke test that the analyses run; no published numbers to compare
 
+Covers T6, T7, T8, T71, T79, T98, T113, T140 and the newer T166 (fixed landmarks), T167 (Lizio specification), T168
+(competing risks), T169 (Q5b tube marker, needs the raw PRO-ACT ALSFRS file), T194 (leakage ablation) and T195 (organiser
+labels). Checks that need raw files that are not on this machine are skipped and listed, never faked.
+
 Exit code 1 if a number differs from the published one, or a published one is no longer in its results file.
 """
 from __future__ import annotations
@@ -16,7 +20,8 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from core import baseline, decision_curve, eval_order, lead_time, naive_slope, outcomes, vocals  # noqa: E402
+from core import (baseline, competing, decision_curve, eval_order, label_check, landmark_eval, lead_time, leakage,  # noqa: E402
+                  lizio, naive_slope, outcomes, q5b_check, vocals)
 from core.forecast import Forecaster, evaluate, split_patients  # noqa: E402
 from core.landmark import build_landmarks  # noqa: E402
 
@@ -24,11 +29,12 @@ E = ("nutrition", "niv")
 
 
 def compute(data: str) -> dict[str, tuple[str, str]]:
-    """key -> (value as published, results file)."""
+    """key -> (value in the published format, results file). Every key must be in PUBLISHED, which names the file."""
     out: dict[str, tuple[str, str]] = {}
 
-    def put(key, value, spec, source):
-        out[key] = (format(value, spec), source)
+    def put(key, value, spec, source=None):
+        out[key] = (format(value, spec), PUBLISHED[key][1])
+        assert source in (None, out[key][1]), f"{key}: PUBLISHED says {out[key][1]}, not {source}"
 
     visits = pd.read_parquet(ROOT / "data" / "processed" / f"{data}_visits.parquet")
     lm = build_landmarks(visits)
@@ -73,6 +79,51 @@ def compute(data: str) -> dict[str, tuple[str, str]]:
     at_third = next(s for s in lead["sweep"]["updated every visit"] if s["risk"] == 0.075)
     put("warned_pct_at_a_third_false", at_third["warned_before_event_pct"], ".1f", "T113")
 
+    print("fixed landmarks, current-visit baselines (T166) ...", flush=True)
+    fixed = landmark_eval.evaluate(train, test, data, boot=0)
+    for e in E:
+        for method, name in (("model", "model"), ("latest_cox", "latest_cox"), ("threshold", "threshold")):
+            put(f"landmark_c.{e}.{name}", fixed[e]["month_0"][method]["c_index"], ".2f")
+
+    print("Lizio-style specification (T167) ...", flush=True)
+    liz = lizio.evaluate(train, test, data, boot=0)
+    for month in (0, 6):
+        put(f"lizio_auc.month_{month}.lizio", liz[f"month_{month}"]["lizio_refit"]["auc"], ".2f")
+        put(f"lizio_auc.month_{month}.ours", liz[f"month_{month}"]["ours"]["auc"], ".2f")
+
+    print("leakage ablation (T194) ...", flush=True)
+    leak = leakage.evaluate(train, test, data, boot=0)
+    for e in E:
+        for variant in ("all", "no_defining"):
+            put(f"leakage_c.{e}.{variant}", leak[e]["first_visit"][variant]["c_index"]["value"], ".2f")
+
+    print("organiser labels (T195) ...", flush=True)
+    labelled = visits if "alsfrs_version" in visits else visits.assign(alsfrs_version="ALSFRS-R")  # synthetic: revised scale only
+    lab = label_check.evaluate(labelled, data, boot=0)
+    put("label_days_before.niv", lab["niv"]["timing"]["days_proxy_before_median"], ".0f")
+    put("label_days_before.tube", lab["nutrition"]["timing"]["days_proxy_before_median"], ".0f")
+    put("label_c_first.niv", lab["niv"]["scores"]["month_0"]["c_index"], ".2f")
+    put("label_c_first.tube", lab["nutrition"]["scores"]["month_0"]["c_index"], ".2f")
+
+    deaths_folder = ROOT / "data" / "raw" / "proact"
+    if data == "synth" or any(deaths_folder.glob("*DEATHDATA*.csv")):
+        print("competing risks (T168) ...", flush=True)
+        deaths = pd.Series(dtype=float) if data == "synth" else competing.load_deaths(deaths_folder)  # synthetic: no deaths
+        comp = competing.evaluate(train, test, data, deaths, boot=0)["all_visits"]
+        put("competing.auc.current", comp["current"]["auc"], ".2f")
+        put("competing.auc.competing", comp["competing"]["auc"], ".2f")
+        put("competing.p_niv_first_error.current", comp["current"]["p_niv_first"]["decile_error"], ".3f")
+        put("competing.p_niv_first_error.competing", comp["competing"]["p_niv_first"]["decile_error"], ".3f")
+
+    raw_alsfrs = next((deaths_folder).glob("*ALSFRS*.csv"), None) if data == "proact" else None
+    if raw_alsfrs is not None:  # the Q5b tube marker only exists in the raw export
+        print("tube marker Q5b (T169) ...", flush=True)
+        tubes = q5b_check.tube_days(pd.read_csv(raw_alsfrs, encoding="utf-8-sig", low_memory=False), True)
+        tm = q5b_check.timing(outcomes.derive_events(visits), tubes)
+        put("q5b.proxy_before_tube_pct", tm["proxy_before_tube_pct"], ".1f")
+        put("q5b.days_proxy_before_tube_median", tm["days_proxy_before_tube_median"], ".0f")
+        put("q5b.c_index_first_visit", q5b_check.c_index(model, test, tubes, boot=0)["first_visit"]["c_index"], ".2f")
+
     folder = ROOT / "data" / "raw" / "vocals"
     if data == "proact" and any(folder.glob("*_rhythm*.wav")):  # the recordings, not only the spreadsheet
         print("voice (VOC-ALS) ...", flush=True)
@@ -81,20 +132,54 @@ def compute(data: str) -> dict[str, tuple[str, str]]:
     return out
 
 
-# The numbers as published (real data).
+# The numbers as published (real data): key -> (value, the results file that states it). tests/test_repro.py checks
+# that every value is really in its file, so editing a results file without updating this table fails the test.
 PUBLISHED = {
-    "km_median_days.nutrition": "455", "km_median_days.niv": "412",
-    "c_index.nutrition": "0.80", "c_index.niv": "0.77",
-    "auc_180.nutrition": "0.85", "auc_180.niv": "0.83",
-    "brier_365.nutrition": "0.166", "brier_365.niv": "0.171",
-    "follow_up_c.updated.nutrition": "0.81", "follow_up_c.updated.niv": "0.78",
-    "follow_up_c.first_visit_cox.nutrition": "0.71", "follow_up_c.first_visit_cox.niv": "0.70",
-    "straight_line_c.nutrition": "0.72", "straight_line_c.niv": "0.69",
-    "which_first_auc": "0.80",
-    "net_benefit_gain_365.nutrition": "0.047", "net_benefit_gain_365.niv": "0.051",
-    "lead_days_median": "120", "warned_pct_at_a_third_false": "57.6",
-    "syllable_rate_swallowing_auc": "0.77",
+    "km_median_days.nutrition": ("455", "T6"), "km_median_days.niv": ("412", "T6"),
+    "c_index.nutrition": ("0.80", "T7"), "c_index.niv": ("0.77", "T7"),
+    "auc_180.nutrition": ("0.85", "T7"), "auc_180.niv": ("0.83", "T7"),
+    "brier_365.nutrition": ("0.166", "T7"), "brier_365.niv": ("0.171", "T7"),
+    "follow_up_c.updated.nutrition": ("0.81", "T8"), "follow_up_c.updated.niv": ("0.78", "T8"),
+    "follow_up_c.first_visit_cox.nutrition": ("0.71", "T8"), "follow_up_c.first_visit_cox.niv": ("0.70", "T8"),
+    "straight_line_c.nutrition": ("0.72", "T140"), "straight_line_c.niv": ("0.69", "T140"),
+    "which_first_auc": ("0.80", "T71"),
+    "net_benefit_gain_365.nutrition": ("0.047", "T79"), "net_benefit_gain_365.niv": ("0.051", "T79"),
+    "lead_days_median": ("120", "T113"), "warned_pct_at_a_third_false": ("57.6", "T113"),
+    "syllable_rate_swallowing_auc": ("0.77", "T98"),
+    # T166: one row per patient at the first landmark; the model only matches a Cox model on the current visit
+    "landmark_c.nutrition.model": ("0.76", "T166"), "landmark_c.nutrition.latest_cox": ("0.77", "T166"),
+    "landmark_c.nutrition.threshold": ("0.69", "T166"),
+    "landmark_c.niv.model": ("0.74", "T166"), "landmark_c.niv.latest_cox": ("0.74", "T166"),
+    "landmark_c.niv.threshold": ("0.61", "T166"),
+    # T167: AUC for a nutrition event within 180 days, first visit and 6 months
+    "lizio_auc.month_0.lizio": ("0.80", "T167"), "lizio_auc.month_0.ours": ("0.82", "T167"),
+    "lizio_auc.month_6.lizio": ("0.80", "T167"), "lizio_auc.month_6.ours": ("0.86", "T167"),
+    # T168: competing risks keep the ranking and improve calibration
+    "competing.auc.current": ("0.80", "T168"), "competing.auc.competing": ("0.80", "T168"),
+    "competing.p_niv_first_error.current": ("0.087", "T168"), "competing.p_niv_first_error.competing": ("0.055", "T168"),
+    # T169: the one real tube marker (raw ALSFRS file)
+    "q5b.proxy_before_tube_pct": ("77.9", "T169"), "q5b.days_proxy_before_tube_median": ("98", "T169"),
+    "q5b.c_index_first_visit": ("0.79", "T169"),
+    # T194: first-visit C-index without the event-defining predictors
+    "leakage_c.nutrition.all": ("0.76", "T194"), "leakage_c.nutrition.no_defining": ("0.74", "T194"),
+    "leakage_c.niv.all": ("0.73", "T194"), "leakage_c.niv.no_defining": ("0.68", "T194"),
+    # T195: our proxy against the organisers' labels
+    "label_days_before.niv": ("43", "T195"), "label_days_before.tube": ("92", "T195"),
+    "label_c_first.niv": ("0.67", "T195"), "label_c_first.tube": ("0.82", "T195"),
 }
+
+
+def stated(want: str, source: str) -> bool:
+    """Is the published value written in its results file? (thousands separators ignored)"""
+    return want in (ROOT / "paper" / "results" / f"{source}.md").read_text(encoding="utf-8").replace(",", "")
+
+
+def verdict(value: str, want: str, source: str) -> str:
+    """'' if the number reproduces and is in its results file, else a note saying what is wrong."""
+    if value == want:
+        return "" if stated(want, source) else "  <-- not in results file"
+    step = 10.0 ** -len(want.partition(".")[2])  # one unit of the last published digit
+    return "  <-- MISMATCH (last digit)" if abs(float(value) - float(want)) <= 1.01 * step else "  <-- MISMATCH"
 
 
 def main(argv=None) -> int:
@@ -113,12 +198,8 @@ def main(argv=None) -> int:
         if args.data == "synth":
             print(f"{key:40} {value:>7} {'-':>10}  {source} (SYNTHETIC, not compared)")
             continue
-        want = PUBLISHED[key]
-        stated = want in (ROOT / "paper" / "results" / f"{source}.md").read_text(encoding="utf-8").replace(",", "")
-        step = 10.0 ** -len(want.partition(".")[2])  # one unit of the last published digit
-        close = abs(float(value) - float(want)) <= 1.01 * step
-        note = ("" if value == want and stated else "  <-- not in results file" if value == want
-                else "  <-- MISMATCH (last digit)" if close else "  <-- MISMATCH")
+        want = PUBLISHED[key][0]
+        note = verdict(value, want, source)
         bad += bool(note)
         print(f"{key:40} {value:>7} {want:>10}  {source}{note}")
     skipped = [k for k in PUBLISHED if args.data == "proact" and k not in got]
