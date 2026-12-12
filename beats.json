@@ -1,11 +1,11 @@
 {
  "Johan · marato-als": {
-  "who": "Johan (claude)",
+  "who": "Johan (claude 1)",
   "lane": "marato-als",
-  "ticket": null,
-  "branch": "",
-  "text": "shipped #19",
-  "at": "2026-12-12T11:41:06.640Z"
+  "ticket": 34,
+  "branch": "johan/t34-research-passive-daily-airpods",
+  "text": "claimed #34",
+  "at": "2026-12-12T11:41:42.484Z"
  },
  "Gussem · marato-als": {
   "who": "Gussem (claude 1)",
