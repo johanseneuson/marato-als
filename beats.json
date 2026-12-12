@@ -8,12 +8,12 @@
   "at": "2026-12-12T11:37:43.346Z"
  },
  "Gussem · marato-als": {
-  "who": "Gussem (claude)",
+  "who": "Gussem (claude 1)",
   "lane": "marato-als",
-  "ticket": null,
-  "branch": "",
-  "text": "Commit and ship ticket 17",
-  "at": "2026-12-12T11:39:49.885Z"
+  "ticket": 52,
+  "branch": "gussem/t52-paper-methods-results-discussi",
+  "text": "claimed #52",
+  "at": "2026-12-12T11:40:42.697Z"
  },
  "Joan · marato-als": {
   "who": "Joan (claude)",
