@@ -51,11 +51,11 @@ final class MotionRecorder: NSObject, ObservableObject, CMHeadphoneMotionManager
     func start(seconds: Double) {
         log("start \(Int(seconds)) s: available=\(mgr.isDeviceMotionAvailable) permission=\(permission)")
         guard mgr.isDeviceMotionAvailable else {
-            state = .error("Head motion not available. Use AirPods Pro, Max, or 3rd gen or later, connected to this iPhone.")
+            state = .error("AirPods no detectats! Revisa la connexió Bluetooth. Calen uns AirPods Pro, Max o de 3a generació o posteriors.")
             return
         }
         if CMHeadphoneMotionManager.authorizationStatus() == .denied {
-            state = .error("Motion access denied. Settings → Privacy & Security → Motion & Fitness → NeckSense.")
+            state = .error("Falta permís de moviment: Configuració → Privacitat i seguretat → Moviment i forma física → NeckSense.")
             return
         }
         duration = seconds
@@ -72,9 +72,7 @@ final class MotionRecorder: NSObject, ObservableObject, CMHeadphoneMotionManager
         DispatchQueue.main.asyncAfter(deadline: .now() + 4) { [weak self] in
             guard let self, self.attempt == this, self.state == .waitingForAirPods else { return }
             log("no sample 4 s after start: permission=\(self.permission) active=\(self.active)")
-            self.hint = "No data from the AirPods yet (permission \(self.permission), updates \(self.active ? "on" : "off")). "
-                + "Put both AirPods in, select them as the audio output on this iPhone (not the Mac), then press Stop and Start again. "
-                + "If permission is denied or not asked, check Settings → Privacy & Security → Motion & Fitness → Fitness Tracking."
+            self.hint = "AirPods no detectats! Revisa la connexió Bluetooth: posa-te'ls tots dos i tria'ls en aquest iPhone."
         }
         mgr.startDeviceMotionUpdates(to: .main) { [weak self] motion, error in
             guard let self else { return }
@@ -150,7 +148,7 @@ final class MotionRecorder: NSObject, ObservableObject, CMHeadphoneMotionManager
         log("AirPods disconnected")
         DispatchQueue.main.async {
             self.connected = false
-            if self.state == .recording { self.fail("AirPods disconnected during the test.") }
+            if self.state == .recording { self.fail("AirPods no detectats! Revisa la connexió Bluetooth. S'han desconnectat durant la prova.") }
         }
     }
 }

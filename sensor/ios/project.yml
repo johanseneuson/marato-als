@@ -8,7 +8,10 @@ targets:
   NeckSense:
     type: application
     platform: iOS
-    sources: [NeckSense]
+    sources:
+      - NeckSense
+      - path: ../../app/public/models/head_airpods.glb  # the dashboard's head model, one copy for both
+        buildPhase: resources
     configFiles:
       Debug: Signing.xcconfig
       Release: Signing.xcconfig
@@ -23,9 +26,10 @@ targets:
       properties:
         CFBundleDisplayName: NeckSense
         UILaunchScreen: {}
-        NSMotionUsageDescription: NeckSense reads AirPods head motion to measure neck movement speed and smoothness.
-        NSMicrophoneUsageDescription: NeckSense listens while you repeat pa, ta, ka to count syllables. The audio is not saved or sent.
-        NSLocalNetworkUsageDescription: NeckSense sends the test results to the ALS Compass server on your Wi-Fi.
+        UIBackgroundModes: [audio]  # only for the measurement screen (SpikeView)
+        NSMotionUsageDescription: NeckSense llegeix el moviment del cap dels AirPods per mesurar la velocitat i la fluïdesa del coll.
+        NSMicrophoneUsageDescription: NeckSense escolta mentre repeteixes pa, ta, ka per comptar les síl·labes. L'àudio no es desa ni s'envia.
+        NSLocalNetworkUsageDescription: NeckSense envia els resultats al servidor d'ALS Compass de la teva Wi-Fi.
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
           NSAllowsArbitraryLoads: true
