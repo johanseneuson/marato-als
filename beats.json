@@ -60,8 +60,8 @@
   "lane": "marato-als-lane2",
   "ticket": null,
   "branch": "",
-  "text": "Wait for ship 235",
-  "at": "2026-12-12T16:38:28.898Z"
+  "text": "List the claimable and open tickets",
+  "at": "2026-12-12T17:04:25.332Z"
  },
  "Johan · marato-als-lane3": {
   "who": "Johan (claude 3)",
