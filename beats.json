@@ -14,5 +14,13 @@
   "branch": "gussem/t7-dynamic-two-outcome-forecast-m",
   "text": "Fix, test and train the forecast on both datasets",
   "at": "2026-12-12T11:15:09.991Z"
+ },
+ "Joan · marato-als": {
+  "who": "Joan (claude)",
+  "lane": "marato-als",
+  "ticket": null,
+  "branch": "main",
+  "text": "Skill",
+  "at": "2026-12-12T11:18:27.823Z"
  }
 }
