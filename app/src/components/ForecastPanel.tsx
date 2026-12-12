@@ -3,10 +3,11 @@ import { MONTH, NIV, NUTRITION } from "../format";
 import { monthsIn, useLang, useT, type Key } from "../i18n";
 import type { EventForecast, Forecast } from "../types";
 
-const W = 680, H = 280, L = 38, R = 96, T = 18, PLOT = 208;
+const W = 780, H = 340, L = 38, R = 108, T = 18, PLOT = 274;
 
 const met = (f: EventForecast) => f.p90_days === 0;
-const NAME: Record<string, Key> = { [NUTRITION.name]: "nutrition", [NIV.name]: "niv" };
+const SHORT: Record<string, Key> = { [NUTRITION.name]: "nutritionShort", [NIV.name]: "breathingShort" };
+const FULL: Record<string, Key> = { [NUTRITION.name]: "nutrition", [NIV.name]: "niv" };
 
 function at(curve: number[][], day: number) {
   if (day <= curve[0][0]) return curve[0][1];
@@ -35,8 +36,30 @@ export default function ForecastPanel({ forecast, previous }: { forecast: Foreca
   const resp = Math.round(forecast.p_resp_first * 100);
   const act = forecast.act_before_day;
 
+  // Compute non-overlapping Y positions for end-of-line labels (min 18px vertical separation)
+  const endLabels = events
+    .map((e) => {
+      const isMet = met(e.f) || e.f.curve.length <= 1;
+      const lastPt = e.f.curve[e.f.curve.length - 1];
+      const risk = isMet ? 1 : 1 - lastPt[1];
+      const pct = Math.round(risk * 100);
+      return {
+        name: e.name,
+        color: e.color,
+        text: `${t(SHORT[e.name])} ${pct}%`,
+        y: y(risk),
+      };
+    })
+    .sort((a, b) => a.y - b.y);
+  const MIN_GAP = 18;
+  for (let i = 1; i < endLabels.length; i++) {
+    if (endLabels[i].y - endLabels[i - 1].y < MIN_GAP) {
+      endLabels[i].y = Math.min(T + PLOT, endLabels[i - 1].y + MIN_GAP);
+    }
+  }
+
   const spoken = events
-    .map((e) => `${t(NAME[e.name])}: ${met(e.f) ? t("alreadyMet") : months(e.f.median_days)}`)
+    .map((e) => `${t(FULL[e.name])}: ${met(e.f) ? t("alreadyMet") : months(e.f.median_days)}`)
     .concat(`${t("actBefore")}: ${act > 0 ? months(act) : t("now")}`)
     .join(". ");
   const [say, setSay] = useState("");
@@ -60,10 +83,10 @@ export default function ForecastPanel({ forecast, previous }: { forecast: Foreca
 
         <div className="fc-rows">
           {events.map((e) => (
-            <div key={e.name} className="fc-row" title={`${e.name} · median and 80% range`}>
+            <div key={e.name} className="fc-row" title={`${t(FULL[e.name])} · median and 80% range`}>
               <span className="fc-row-label">
                 <i style={{ background: e.color }} />
-                {t(NAME[e.name])}
+                {t(SHORT[e.name])}
               </span>
               {met(e.f) ? (
                 <strong className="fc-row-val">{t("alreadyMet")}</strong>
@@ -97,127 +120,136 @@ export default function ForecastPanel({ forecast, previous }: { forecast: Foreca
 
       <figure className="fc-chart-wrap">
         <figcaption className="fc-chart-bar">
-          <span className="pv-k" style={{ margin: 0 }}>
-            Chance of reaching threshold
-          </span>
           <span className="readout" aria-live="polite">
             {hover !== null
-              ? `in ${months(hover)}: ` +
+              ? `${months(hover)}: ` +
                 open
                   .map((e) => {
                     const s = at(e.f.curve, hover);
-                    return `${e === open[0] ? "" : " · "}${t(NAME[e.name]).split(" ")[0]} ${s === null ? "n/a" : Math.round((1 - s) * 100) + "%"}`;
+                    return `${e === open[0] ? "" : " · "}${t(SHORT[e.name])} ${s === null ? "n/a" : Math.round((1 - s) * 100) + "%"}`;
                   })
                   .join("")
               : ""}
           </span>
         </figcaption>
 
-        {open.length > 0 && (
-          <svg
-            viewBox={`0 0 ${W} ${H}`}
-            role="img"
-            aria-label={
-              "Chance that each criterion has been reached, over the months ahead. " +
-              open
-                .map(
-                  (e) =>
-                    `${t(NAME[e.name])}: median ${months(e.f.median_days)}, 80% range ${months(e.f.p10_days)} to ${months(e.f.p90_days)}`,
-                )
-                .join("; ")
-            }
-            tabIndex={0}
-            onKeyDown={(e) => {
-              if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
-              e.preventDefault();
-              const delta = e.key === "ArrowRight" ? MONTH : -MONTH;
-              setHover((h) => Math.min(xMax, Math.max(0, (h ?? 0) + delta)));
-            }}
-            onBlur={() => setHover(null)}
-            onMouseMove={(e) => {
-              const box = e.currentTarget.getBoundingClientRect();
-              const px = ((e.clientX - box.left) / box.width) * W;
-              setHover(px < L || px > W - R ? null : ((px - L) / (W - L - R)) * xMax);
-            }}
-            onMouseLeave={() => setHover(null)}
-          >
-            {[0, 0.25, 0.5, 0.75, 1].map((r) => (
-              <g key={r}>
-                <line className="grid" x1={L} y1={y(r)} x2={W - R} y2={y(r)} />
-                <text className="tick" x={L - 8} y={y(r) + 3.5} textAnchor="end">
-                  {Math.round(r * 100)}%
-                </text>
-              </g>
-            ))}
-
-            {ticks.map((m) => (
-              <text key={m} className="tick" x={x(m * MONTH)} y={T + PLOT + 18} textAnchor="middle">
-                {m === 0 ? "Now" : `${m}m`}
+        <svg
+          viewBox={`0 0 ${W} ${H}`}
+          role="img"
+          aria-label={
+            "Chance that each criterion has been reached, over the months ahead. " +
+            events
+              .map((e) =>
+                met(e.f)
+                  ? `${t(FULL[e.name])}: ${t("alreadyMet")}`
+                  : `${t(FULL[e.name])}: median ${months(e.f.median_days)}, 80% range ${months(e.f.p10_days)} to ${months(e.f.p90_days)}`,
+              )
+              .join("; ")
+          }
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+            e.preventDefault();
+            const delta = e.key === "ArrowRight" ? MONTH : -MONTH;
+            setHover((h) => Math.min(xMax, Math.max(0, (h ?? 0) + delta)));
+          }}
+          onBlur={() => setHover(null)}
+          onMouseMove={(e) => {
+            const box = e.currentTarget.getBoundingClientRect();
+            const px = ((e.clientX - box.left) / box.width) * W;
+            setHover(px < L || px > W - R ? null : ((px - L) / (W - L - R)) * xMax);
+          }}
+          onMouseLeave={() => setHover(null)}
+        >
+          {[0, 0.25, 0.5, 0.75, 1].map((r) => (
+            <g key={r}>
+              <line className="grid" x1={L} y1={y(r)} x2={W - R} y2={y(r)} />
+              <text className="tick" x={L - 8} y={y(r) + 3.5} textAnchor="end">
+                {Math.round(r * 100)}%
               </text>
-            ))}
+            </g>
+          ))}
 
-            {act > 0 && act <= xMax && (
-              <>
-                <rect className="act-window" x={L} y={T} width={x(act) - L} height={PLOT} />
-                <line className="threshold" x1={x(act)} y1={T} x2={x(act)} y2={T + PLOT} />
-                <text className="act-label" x={x(act) + 5} y={T + 12}>
-                  act before ({months(act)})
-                </text>
-              </>
-            )}
+          {ticks.map((m) => (
+            <text key={m} className="tick" x={x(m * MONTH)} y={T + PLOT + 18} textAnchor="middle">
+              {m === 0 ? "0" : `${m}m`}
+            </text>
+          ))}
 
-            {open.map(
-              (e) =>
-                e.before &&
-                !met(e.before) && (
-                  <polyline
-                    key={`${e.name}-prev`}
-                    fill="none"
-                    stroke={e.color}
-                    strokeWidth="1.2"
-                    strokeDasharray="4 4"
-                    opacity="0.3"
-                    points={e.before.curve.map(([d, s]) => `${x(d)},${y(1 - s)}`).join(" ")}
-                  />
-                ),
-            )}
+          {act > 0 && act <= xMax && (
+            <>
+              <rect className="act-window" x={L} y={T} width={x(act) - L} height={PLOT} />
+              <line className="threshold" x1={x(act)} y1={T} x2={x(act)} y2={T + PLOT} />
+              <text className="act-label" x={x(act) + 5} y={T + 12}>
+                {t("actBefore")} ({months(act)})
+              </text>
+            </>
+          )}
 
-            {open.map((e) => {
-              const pts = e.f.curve.map(([d, s]) => `${x(d)},${y(1 - s)}`).join(" ");
-              const lastPt = e.f.curve[e.f.curve.length - 1];
-              const endY = y(1 - lastPt[1]);
+          {open.map(
+            (e) =>
+              e.before &&
+              !met(e.before) && (
+                <polyline
+                  key={`${e.name}-prev`}
+                  fill="none"
+                  stroke={e.color}
+                  strokeWidth="1.2"
+                  strokeDasharray="4 4"
+                  opacity="0.28"
+                  points={e.before.curve.map(([d, s]) => `${x(d)},${y(1 - s)}`).join(" ")}
+                />
+              ),
+          )}
+
+          {events.map((e, idx) => {
+            const isMet = met(e.f) || e.f.curve.length <= 1;
+            if (isMet) {
+              const bothMet = events.every((ev) => met(ev.f) || ev.f.curve.length <= 1);
+              const ym = y(1) + (bothMet && idx === 1 ? 3 : 0);
               return (
                 <g key={e.name}>
-                  <polyline fill="none" stroke={e.color} strokeWidth="2" points={pts} />
-                  {e.f.median_days <= xMax && <circle cx={x(e.f.median_days)} cy={y(0.5)} r="3.5" fill={e.color} />}
-                  <text className="line-label" x={W - R + 8} y={endY + 4} fill={e.color}>
-                    {t(NAME[e.name]).split(" ")[0]} {Math.round((1 - lastPt[1]) * 100)}%
-                  </text>
+                  <line x1={L} y1={ym} x2={W - R} y2={ym} stroke={e.color} strokeWidth="2" strokeDasharray="5 4" />
+                  <circle cx={L} cy={ym} r="3.5" fill={e.color} />
                 </g>
               );
-            })}
-
-            {hover !== null && (
-              <g>
-                <line className="crosshair" x1={x(hover)} y1={T} x2={x(hover)} y2={T + PLOT} />
-                {open.map((e) => {
-                  const s = at(e.f.curve, hover);
-                  return s === null ? null : (
-                    <circle
-                      key={e.name}
-                      cx={x(hover)}
-                      cy={y(1 - s)}
-                      r="4"
-                      fill={e.color}
-                      stroke="#fff"
-                      strokeWidth="1.5"
-                    />
-                  );
-                })}
+            }
+            const pts = e.f.curve.map(([d, s]) => `${x(d)},${y(1 - s)}`).join(" ");
+            return (
+              <g key={e.name}>
+                <polyline fill="none" stroke={e.color} strokeWidth="2" points={pts} />
+                {e.f.median_days <= xMax && <circle cx={x(e.f.median_days)} cy={y(0.5)} r="3.5" fill={e.color} />}
               </g>
-            )}
-          </svg>
-        )}
+            );
+          })}
+
+          {/* Collision-free direct end-of-line labels */}
+          {endLabels.map((lbl) => (
+            <text key={lbl.name} className="line-label" x={W - R + 8} y={lbl.y + 4} fill={lbl.color}>
+              {lbl.text}
+            </text>
+          ))}
+
+          {hover !== null && (
+            <g>
+              <line className="crosshair" x1={x(hover)} y1={T} x2={x(hover)} y2={T + PLOT} />
+              {open.map((e) => {
+                const s = at(e.f.curve, hover);
+                return s === null ? null : (
+                  <circle
+                    key={e.name}
+                    cx={x(hover)}
+                    cy={y(1 - s)}
+                    r="4"
+                    fill={e.color}
+                    stroke="#fff"
+                    strokeWidth="1.5"
+                  />
+                );
+              })}
+            </g>
+          )}
+        </svg>
       </figure>
     </section>
   );

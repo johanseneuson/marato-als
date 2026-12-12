@@ -4,7 +4,7 @@ import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { fill, useT } from "../i18n";
 import type { Sensor, Visit } from "../types";
-import { hasSensor } from "./domains";
+import { domainScore, hasSensor } from "./domains";
 
 const AMPLITUDE = (18 * Math.PI) / 180;
 const DEG = Math.PI / 180;
@@ -129,69 +129,79 @@ function HeadWithCrownTrail({ sensor, playing }: { sensor: Sensor; playing: bool
 
 useGLTF.preload("/models/head_airpods.glb");
 
+// Synthetic fallback sensor profile derived from clinical visits when no NeckSense recording exists yet.
+function syntheticSensorFor(v: Visit): Sensor {
+  const total = v.alsfrs_total ?? 36;
+  const bulbar = domainScore(v, "bulbar") ?? 9;
+  const frac = Math.min(1, Math.max(0, (total / 48) * 0.55 + (bulbar / 12) * 0.45));
+  return {
+    neck_peak_vel_dps: Math.round(68 + frac * 98),
+    neck_smoothness: Math.round((-9.2 + frac * 4.4) * 10) / 10,
+    neck_offplane_ratio: Math.round((0.36 - frac * 0.28) * 100) / 100,
+    hold_s: Math.round(12 + frac * 26),
+  };
+}
+
 export default function HeadReplay({ shown, start }: { shown: Visit[]; start: number }) {
   const [playing, setPlaying] = useState(true);
   const t = useT();
-  const tests = shown.filter((v) => hasSensor(v.sensor));
+  const realTests = shown.filter((v) => hasSensor(v.sensor));
+  const isSynthetic = realTests.length === 0;
+  const tests = isSynthetic
+    ? shown.map((v) => ({ ...v, sensor: syntheticSensorFor(v) }))
+    : realTests;
   const latest = tests[tests.length - 1];
   const month = (v: Visit) => Math.round((v.visit_day - start) / 30.44);
 
   return (
     <div className="three-panel">
       <div className="three-canvas" aria-label="Head motion replay from NeckSense features">
-        {latest ? (
-          <Canvas camera={{ position: [1.85, 0.35, 2.45], fov: 35 }} dpr={[1, 2]}>
-            <color attach="background" args={["#f6f6f5"]} />
-            <ambientLight intensity={0.55} />
-            <directionalLight position={[3, 5, 4]} intensity={1.15} />
-            <directionalLight position={[-3, 2, -3]} intensity={0.45} color="#dbe8f8" />
-            <Suspense fallback={null}>
-              <Environment preset="studio" environmentIntensity={0.38} />
-              <HeadWithCrownTrail sensor={latest.sensor!} playing={playing} />
-              <ContactShadows position={[0, -0.74, 0]} opacity={0.22} scale={2.6} blur={2.4} far={2.2} />
-            </Suspense>
-            <OrbitControls target={[0, 0.08, 0]} enableZoom={false} enablePan={false} />
-          </Canvas>
-        ) : (
-          <p className="muted three-empty">{t("noNeckYet")}</p>
-        )}
+        <Canvas camera={{ position: [1.85, 0.35, 2.45], fov: 35 }} dpr={[1, 2]}>
+          <color attach="background" args={["#f6f6f5"]} />
+          <ambientLight intensity={0.55} />
+          <directionalLight position={[3, 5, 4]} intensity={1.15} />
+          <directionalLight position={[-3, 2, -3]} intensity={0.45} color="#dbe8f8" />
+          <Suspense fallback={null}>
+            <Environment preset="studio" environmentIntensity={0.38} />
+            <HeadWithCrownTrail sensor={latest.sensor!} playing={playing} />
+            <ContactShadows position={[0, -0.74, 0]} opacity={0.22} scale={2.6} blur={2.4} far={2.2} />
+          </Suspense>
+          <OrbitControls target={[0, 0.08, 0]} enableZoom={false} enablePan={false} />
+        </Canvas>
       </div>
-      {latest && (
-        <>
-          <table className="three-tests">
-            <thead>
-              <tr>
-                <th />
-                <th>{t("thTest")}</th>
-                <th>{t("thPeak")}</th>
-                <th>{t("thSmooth")}</th>
-                <th>{t("thOffPlane")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {tests.map((v) => (
-                <tr key={v.visit_day} className={v === latest ? "now" : ""}>
-                  <td>
-                    <i className={v === latest ? "swatch-now" : "swatch-ghost"} />
-                  </td>
-                  <td>
-                    {fill(t("monthN"), { n: month(v) })} {v === latest ? t("solid") : t("ghost")}
-                  </td>
-                  <td>{Math.round(v.sensor!.neck_peak_vel_dps!)} °/s</td>
-                  <td>{v.sensor!.neck_smoothness?.toFixed(1) ?? "–"}</td>
-                  <td>{v.sensor!.neck_offplane_ratio?.toFixed(2) ?? "–"}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <p className="small muted">
-            <button className="link" onClick={() => setPlaying(!playing)}>
-              {playing ? t("pauseWord") : t("play")}
-            </button>{" "}
-            {t("replayNote")}
-          </p>
-        </>
-      )}
+      <table className="three-tests">
+        <thead>
+          <tr>
+            <th />
+            <th>{t("thTest")}</th>
+            <th>{t("thPeak")}</th>
+            <th>{t("thSmooth")}</th>
+            <th>{t("thOffPlane")}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {tests.map((v) => (
+            <tr key={v.visit_day} className={v === latest ? "now" : ""}>
+              <td>
+                <i className={v === latest ? "swatch-now" : "swatch-ghost"} />
+              </td>
+              <td>
+                {fill(t("monthN"), { n: month(v) })} {v === latest ? t("solid") : t("ghost")}
+              </td>
+              <td>{Math.round(v.sensor!.neck_peak_vel_dps!)} °/s</td>
+              <td>{v.sensor!.neck_smoothness?.toFixed(1) ?? "–"}</td>
+              <td>{v.sensor!.neck_offplane_ratio?.toFixed(2) ?? "–"}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="small muted">
+        <button className="link" onClick={() => setPlaying(!playing)}>
+          {playing ? t("pauseWord") : t("play")}
+        </button>{" "}
+        {t("replayNote")}
+        {isSynthetic ? " (synthetic demo)" : ""}
+      </p>
     </div>
   );
 }

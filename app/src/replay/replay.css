@@ -4,8 +4,7 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 10px 16px;
-  padding-bottom: 14px;
-  border-bottom: 1px solid var(--line);
+  padding: 12px 0 20px;
 }
 
 .replay-controls {
@@ -41,6 +40,7 @@
 
 .replay-seg {
   display: inline-flex;
+  flex-wrap: wrap;
   border: 1px solid var(--line);
   border-radius: var(--r);
   overflow: hidden;

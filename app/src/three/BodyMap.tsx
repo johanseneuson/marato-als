@@ -114,18 +114,16 @@ function OrganMesh({
   );
 }
 
-/** Bone-free Z-Anatomy / BodyParts3D respiratory & digestive organs + optional muscle layer (CC BY-SA 4.0). */
+/** Bone-free Z-Anatomy / BodyParts3D respiratory & digestive organs (CC BY-SA 4.0). */
 function OrgansModel({
   colors,
   states,
   hover,
-  showMuscles,
   onHover,
 }: {
   colors: Record<Region, THREE.Color>;
   states: Record<Region, RegionState>;
   hover: Region | null;
-  showMuscles: boolean;
   onHover: (r: Region | null) => void;
 }) {
   const { nodes } = useGLTF("/models/anatomy_body.glb") as unknown as {
@@ -137,8 +135,6 @@ function OrgansModel({
     return {
       bulbar: find("Region_bulbar"),
       respiratory: find("Region_respiratory"),
-      neck: find("Region_neck"),
-      muscles: find("Region_muscles"),
     };
   }, [nodes]);
 
@@ -174,32 +170,6 @@ function OrgansModel({
           onHover={onHover}
         />
       )}
-      {/* Optional muscle layer: diaphragm dome, intercostals, pharyngeal constrictors & neck muscles */}
-      {showMuscles && parts.neck && (
-        <OrganMesh
-          geometry={parts.neck}
-          region="neck"
-          color={colors.neck}
-          worse={states.neck.worse}
-          hovered={hover === "neck"}
-          dimmed={hover !== null && hover !== "neck"}
-          transparent
-          opacity={0.48}
-          onHover={onHover}
-        />
-      )}
-      {showMuscles && parts.muscles && (
-        <mesh geometry={parts.muscles}>
-          <meshStandardMaterial
-            color="#c47a72"
-            roughness={0.62}
-            metalness={0.02}
-            transparent
-            opacity={0.34}
-            depthWrite={false}
-          />
-        </mesh>
-      )}
       <ContactShadows position={[0, -0.62, 0]} opacity={0.2} scale={1.8} blur={2.4} far={1.8} />
     </group>
   );
@@ -209,7 +179,6 @@ useGLTF.preload("/models/anatomy_body.glb");
 
 export default function BodyMap({ shown }: { shown: Visit[] }) {
   const [hover, setHover] = useState<Region | null>(null);
-  const [showMuscles, setShowMuscles] = useState(false);
   const t = useT();
   const states = useMemo(() => regionStates(shown, t), [shown, t]);
   const colors = useMemo(
@@ -231,7 +200,6 @@ export default function BodyMap({ shown }: { shown: Visit[] }) {
               colors={colors}
               states={states}
               hover={hover}
-              showMuscles={showMuscles}
               onHover={setHover}
             />
           </Suspense>
@@ -245,14 +213,6 @@ export default function BodyMap({ shown }: { shown: Visit[] }) {
             maxPolarAngle={(2 * Math.PI) / 3}
           />
         </Canvas>
-        <div className="three-mode" role="group" aria-label="Anatomy layer">
-          <button type="button" className={!showMuscles ? "on" : ""} onClick={() => setShowMuscles(false)}>
-            Organs
-          </button>
-          <button type="button" className={showMuscles ? "on" : ""} onClick={() => setShowMuscles(true)}>
-            + Muscles
-          </button>
-        </div>
       </div>
       <ul className="three-legend">
         {(Object.keys(LABELS) as Region[]).map((r) => (
