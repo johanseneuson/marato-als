@@ -4,6 +4,7 @@ Rule: a number may enter the paper only if it is listed here with a source. A so
 command in this repo) or a verified reference (`memory/LITERATURE.md`, `paper/refs.bib`). Method parameters we chose
 are marked *design*. Last full check: #105 (paper v4), 12 Dec 2026, 181 numeric tokens extracted from main.tex (156 in
 v3 plus 25 new, all from T98 or the verified VOC-ALS descriptor) and all accounted for below.
+#106 (a duplicate ticket for the same VOC-ALS section) was checked against this state: nothing missing.
 
 ## Abstract
 | number(s) | claim | source |
