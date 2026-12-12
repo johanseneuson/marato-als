@@ -16,7 +16,7 @@ In amyotrophic lateral sclerosis (ALS), the timing of gastrostomy depends on bot
 We forecast two proxy outcomes, a nutritional threshold and criteria for non-invasive ventilation (NIV), and update the
 forecast at every visit. Landmark Weibull models were developed on PRO-ACT clinical-trial records (9{,}751 patients)
 and evaluated on held-out patients. The time-dependent AUC at 180 days was 0.85 for nutrition and 0.83 for NIV.
-At follow-up visits the updated forecast had a C-index of 0.81 and 0.78, against 0.72 and 0.70 for a Cox model that
+At follow-up visits the updated forecast had a C-index of 0.81 and 0.78, against 0.71 and 0.70 for a Cox model that
 predicts once at the first visit; at the first visit itself the two were equivalent. The advantage held under all 7 outcome
 definitions we tried. The gain therefore comes from
 updating, and discrimination rose as visits accumulated. The probability that NIV criteria come first separated the
@@ -183,7 +183,7 @@ Updated model & 0.76 & 0.73 \\
 \midrule
 \multicolumn{3}{l}{\emph{Follow-up visits}}\\
 Progression-rate rule & 0.56 & 0.56 \\
-First-visit Cox & 0.72 & 0.70 \\
+First-visit Cox & 0.71 & 0.70 \\
 Updated model & \textbf{0.81} & \textbf{0.78} \\
 \bottomrule
 \end{tabular}
@@ -213,11 +213,11 @@ and 0.69 for NIV, against 0.80 and 0.77 for the model (gain 0.08 for both; 95\% 
 of 0.77 and 0.72 against 0.85 and 0.83. A variant using the slope from the first visit did worse (0.69 and 0.64).
 
 \textbf{Act-before threshold and warning time.} At 365 days the model's net benefit exceeded both default strategies for
-thresholds from 8\% (nutrition) and 7\% (NIV) up to 50\%; at 25\% the gain over the better default was 0.047 (95\% CI
-0.032--0.059) and 0.050 (0.037--0.063). At 180 days it was 0.130 and 0.121. The visit-to-visit warning is a stricter
+thresholds from 10\% (nutrition) and 7\% (NIV) up to 50\%; at 25\% the gain over the better default was 0.047 (95\% CI
+0.032--0.059) and 0.051 (0.038--0.064). At 180 days it was 0.130 and 0.121. The visit-to-visit warning is a stricter
 use of the same threshold: it flagged 18.8\% of the 874 patients who reached a proxy before they did (8.9\% false
 warnings among 717 who never did), a median of 120 days ahead. At about one false warning in three, updating warned
-57.7\% of patients before their first proxy, against 29.5\% for the once-only Cox model.
+57.6\% of patients before their first proxy, against 29.5\% for the once-only Cox model.
 
 \begin{figure}[t]
 \centering

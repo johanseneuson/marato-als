@@ -52,7 +52,7 @@ predicts tube placement within 6 months, once, from 263 patients.
 |---|---|---|
 | C-index, all visits | 0.80 | 0.77 |
 | AUC at 180 days | 0.85 | 0.83 |
-| Follow-up visits, C-index: updated every visit vs first-visit model | **0.81 vs 0.72** | **0.78 vs 0.70** |
+| Follow-up visits, C-index: updated every visit vs first-visit model | **0.81 vs 0.71** | **0.78 vs 0.70** |
 | C-index at visit 1 → visit 3 and later | 0.76 → 0.82 | 0.73 → 0.79 |
 
 - **Which comes first:** AUC 0.80 (95% CI 0.77–0.83), 52.0% predicted vs 54.2% observed NIV-first; for bulbar onset

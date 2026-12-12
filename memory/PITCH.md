@@ -14,13 +14,13 @@ recordings a 20-second 'pa-ta-ka' tracked swallowing. Research prototype, not a 
 | say | number | source |
 |---|---|---|
 | patients in PRO-ACT | 9,751 | T5 |
-| updating vs once, follow-up visits, C-index | 0.81 vs 0.72 (tube), 0.78 vs 0.70 (breathing) | T8 |
+| updating vs once, follow-up visits, C-index | 0.81 vs 0.71 (tube), 0.78 vs 0.70 (breathing) | T8 |
 | at the first visit | equal (0.76 / 0.73 both) | T8 |
 | gets better with visits, C-index visit 1 → 3+ | 0.76 → 0.82 (tube), 0.73 → 0.79 (breathing) | T72 |
 | which comes first, AUC | 0.80 (95% CI 0.77–0.83); 52.0% predicted vs 54.2% observed | T71 |
 | beats a straight-line extrapolation of each patient's decline, C-index | +0.08 for both outcomes (0.80 vs 0.72 tube, 0.77 vs 0.69 breathing) | T140 |
 | how much warning, when it warns | median 120 days (IQR 70–188) before the first proxy | T113 |
-| warned before the event at ~1 in 3 false warnings | 57.7% updated vs 29.5% once-only | T113 |
+| warned before the event at ~1 in 3 false warnings | 57.6% updated vs 29.5% once-only | T113 |
 | 25% threshold, decision curve at 365 days | beats act-for-all and act-for-none from 8% (tube) / 7% (breathing) to 50%; gain at 25% about 0.05 | T79 |
 | holds under other outcome definitions | all 7 tried; follow-up gain +0.06 to +0.16 C-index | T77 |
 | tube proxy reached sooner with bulbar onset | median 210 vs 552 days | T78 |
@@ -29,7 +29,7 @@ recordings a 20-second 'pa-ta-ka' tracked swallowing. Research prototype, not a 
 
 ## Hard questions
 1. **"How do you know it works?"** Held-out PRO-ACT patients the model never saw. Updating beats a once-only model at
-   follow-up (0.81 vs 0.72) and ties it at the first visit, so the gain is the updating itself (T8).
+   follow-up (0.81 vs 0.71) and ties it at the first visit, so the gain is the updating itself (T8).
 2. **"PRO-ACT has no tube dates. What are you predicting?"** Proxies: weight loss ≥ 10% or swallowing score ≤ 2; FVC
    < 50% or orthopnea / respiratory insufficiency ≤ 3. Weight and FVC thresholds come from the literature; item cut-offs
    are ours, and the main result holds under all 7 definitions we tried (T6, T77).
@@ -53,7 +53,7 @@ recordings a 20-second 'pa-ta-ka' tracked swallowing. Research prototype, not a 
     straight line to the threshold. The model ranks patients better, C-index 0.80 vs 0.72 (tube) and 0.77 vs 0.69
     (breathing), +0.08 (95% CI 0.07–0.10) for both, and gives a probability, which a line can't (T140).
 11. **"How much warning does it give?"** When it warns, a median of 120 days (about 4 months, IQR 70–188) before the
-    first proxy event. At about 1 false warning in 3 event-free patients, the updated forecast warns 57.7% of
+    first proxy event. At about 1 false warning in 3 event-free patients, the updated forecast warns 57.6% of
     patients in time against 29.5% for a once-only forecast (T113).
 12. **"Privacy?"** The demo uses only synthetic patients, always labelled. PRO-ACT stays on one laptop, never in git.
     Audio and video in the phone tests never leave the browser except four summary numbers for the neck test.
