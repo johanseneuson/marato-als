@@ -30,6 +30,8 @@ Roles are suggestions. **Driver** = hands on the laptop. **Voice** = talks. **Mo
 
 **Over time?** Cut the 3D sentence at 1:25 and the ghost heads. Never cut the validation numbers or the caveat.
 
+**Where method answers live (IDIBELL's 6 questions + Belanche's 4 pitfalls):** in the app, sidebar **Model validation** shows the patient split, calibration plot, outcome definitions and limitations, while **Replay** shows landmark time-zero updating and competing-risks which-first; full numbers and caveats live in `paper/main.tex`, `paper/results/` (T5, T7, T71, T72, T78, T79, T166, T168, T169, T194) and one-line jury answers in [PITCH.md](PITCH.md).
+
 ## Likely jury questions
 - **"How good is it?"** Held-out PRO-ACT: C-index 0.80 (nutrition) and 0.77 (NIV); AUC at 180 days 0.85 and 0.83;
   Brier at 365 days 0.166 vs 0.249 with no model (T7). It gets better with each visit: C-index 0.76 → 0.82 (nutrition)
