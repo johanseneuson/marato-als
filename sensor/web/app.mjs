@@ -31,7 +31,7 @@ async function init() {
       baseOptions: { modelAssetPath: MODEL, delegate: "GPU" },
       runningMode: "VIDEO", numFaces: 1, outputFacialTransformationMatrixes: true,
     });
-    video.srcObject = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 }, audio: false });
+    video.srcObject = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
     await video.play();
     $("status").textContent = "Ready.";
     $("start").disabled = false;

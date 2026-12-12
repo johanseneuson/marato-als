@@ -30,7 +30,14 @@
   .feat span { color:var(--mut); font-size:12px; }
   input { background:#0e1116; color:var(--fg); border:1px solid #30363d; border-radius:6px; padding:7px 9px; width:240px; }
   #status, #sendStatus { color:var(--mut); font-size:13px; }
-  @media (max-width: 800px) { main { grid-template-columns: 1fr; } }
+  @media (max-width: 800px) {
+    main { grid-template-columns: 1fr; padding:12px; gap:12px; }
+    header { padding:12px; flex-wrap:wrap; gap:4px 12px; }
+    .stage { aspect-ratio: 3/4; max-height: 62vh; margin: 0 auto; }
+    #prompt { font-size:19px; padding:12px; }
+    input { width:100%; }
+    button { padding:12px 16px; }
+  }
 </style>
 </head>
 <body>

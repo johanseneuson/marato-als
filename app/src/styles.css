@@ -59,8 +59,26 @@ svg .act-label { fill: var(--accent); }
 table { border-collapse: collapse; font-size: 13px; margin-top: 10px; font-variant-numeric: tabular-nums; }
 th, td { border-bottom: 1px solid var(--line); padding: 4px 14px 4px 0; text-align: right; }
 summary { cursor: pointer; font-size: 13px; color: var(--accent); margin-top: 8px; }
+.sidebar .drawer-toggle { display: none; }
 @media (max-width: 900px) {
-  .shell { grid-template-columns: 1fr; }
-  .sidebar { position: static; height: auto; max-height: 240px; }
+  .shell { grid-template-columns: minmax(0, 1fr); }
+  .sidebar { position: sticky; top: 0; z-index: 20; height: auto; padding: 10px 12px; border-right: 0; border-bottom: 1px solid var(--line); }
+  .sidebar-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .brand { margin-bottom: 0; font-size: 16px; }
+  .sidebar .drawer-toggle { display: inline-flex; flex-direction: row; width: auto; align-items: center; gap: 6px; font: inherit; font-size: 14px; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--page); cursor: pointer; }
+  .sidebar .drawer { display: none; max-height: 60vh; overflow-y: auto; padding-top: 10px; }
+  .sidebar.open .drawer { display: block; }
   .columns, .stats, .timelines { grid-template-columns: 1fr; }
+  main { padding: 12px; }
+  .card { padding: 12px 14px; border-radius: 12px; }
+  .patient-head { flex-wrap: wrap; gap: 8px; }
+  h1 { font-size: 19px; }
+  .stats { gap: 8px; }
+  .stat.act { border-left: 0; padding-left: 0; border-top: 1px solid var(--line); padding-top: 8px; }
+  details { overflow-x: auto; }
+  .three-canvas { height: 260px; }
+  .passive-controls { flex-wrap: wrap; }
+  svg .tick, svg .act-label { font-size: 15px; }
+  .passive-controls input { order: 3; flex-basis: 100%; }
 }
+html, body { overflow-x: hidden; }
