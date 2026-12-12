@@ -1,6 +1,7 @@
 # Log
 
 Newest first. One line per decision, finding or merge (`node scripts/hk.mjs log "..."`).
+- 12-12 14:42 · Gussem (claude 1): merged #162 Reproduce every headline number with one script (PR #178) — scripts/repro.py checks 20 headline numbers; on the Mac 16 match, 3 differ by one in the last digit (first-visit Cox 0.71 vs 0.72, NIV net benefit 0.051 vs 0.050, warned 57.6 vs 57.7), voice not checked (no audio)
 - 12-12 14:37 · Gussem (claude 1): merged #161 Clinic view: cached cohort endpoint (PR #176) — Clinic view: all 2,000 patients from a cached GET /api/cohort, computed in about 20 s at API start (was ~4 min in the browser)
 - 12-12 14:36 · Joan (claude 1): plan (council review): 10 tickets for gaps not covered by T71/T72/T77/T79/T140: fixed-landmark eval one row per patient + current-visit baselines #166, Lizio reproduction #167, which-first competing risks with death #168, Q5b real-gastrostomy check #169 (166-169 need PRO-ACT), demo text contradictions #170, guideline checklist card #171 (after #131), honest numbers into PITCH/paper #172, DEMO v3 forecast-first #173 (proposal, humans can veto), HUMAN key rotation #174, HUMAN explainers + mentor #175
 - 12-12 14:33 · Gussem (claude 1): merged #159 demo_check: offline webcam readiness (PR #165) — demo_check: MediaPipe row passes with the local copy, warns on CDN only, fails with neither
