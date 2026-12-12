@@ -14,14 +14,20 @@ neurology unit at Bellvitge would actually use, and read like a careful paper, n
   hover or tap it to see where it came from and on what data (real PRO-ACT vs synthetic).
 - Motion for its own sake. Things move only to show change: a forecast moving after a visit, a threshold being crossed.
 
-## Visual system (tokens live in `app/src/styles.css`; the explainer and NeckSense reuse the same values)
-- Paper, not app chrome: background `#f6f5f1`, surfaces `#ffffff`, hairlines `#e2e0d8`, ink `#141414`, ink-2 `#55534d`.
-- One accent per meaning, used sparingly: nutrition / swallowing `#2a6fbf` (blue), breathing / NIV `#d4572a` (orange),
-  alert `#b42318`, synthetic data `#8a6d00` on `#fbf3d4`. Nothing else is coloured.
-- Type: one sans for UI (`Inter`, fallback system-ui), one serif for explainer prose and figure titles (`Source Serif 4`,
-  fallback Georgia). Scale 12 / 14 / 16 / 20 / 28 / 40. Tabular figures for all numbers. Sentence case everywhere.
-- Spacing on a 4 px grid; generous whitespace; max text width 68ch. Radius 6 px (not 14). Borders 1 px hairlines,
-  no shadows except a single subtle one on floating panels.
+## Visual system (aligned with Sindri — `2chaynz/Junction-2K26`; tokens live in `app/src/styles.css`)
+- Clean drafting-sheet grammar, not heavy app chrome: primary surface `#ffffff`, canvas `#f6f6f5`, hairlines `#e5e5e5`
+  (`--line-strong: #cfcfcf`), ink `#1a1a1a`, dim `#737373`.
+- Sharp semantic accents, used sparingly: nutrition / swallowing `#2a6fbf` (blue), breathing / NIV `#d92d20` (red-orange),
+  ok `#1a7f37`, synthetic data `#8a6d00` on `#fbf3d4`. Nothing else is coloured.
+- Shell & navigation (like Sindri `shell.css`): 2-row top bar — Row 1: wordmark + context/breadcrumb (`48px`), Row 2:
+  horizontal tabs (`38px`) with a `2px` bottom indicator on the active tab. No heavy sidebar chrome or pill nav buttons.
+- High-density structure without card clutter: hairline-divided tables, key-value metadata strips (`10px` uppercase mono
+  keys + crisp values), numbered `01–04` criteria grids, and side-by-side comparison columns (`two`).
+- Type: `Inter` for UI, `JetBrains Mono` for numbers, indices, codes, and metadata keys, `Source Serif 4` for `/how`
+  explainer prose and figure titles. Scale 12 / 14 / 16 / 20 / 28 / 40. Tabular figures for all numbers. Sentence case
+  for headings and labels (only `10px` mono metadata keys use uppercase tracking).
+- Spacing on a 4 px grid; generous whitespace; max text width 68ch. Radius `4px` (`--r: 4px`, not 14). Borders `1px`
+  hairlines, no shadows except a single subtle one (`0 3px 12px #0002`) on floating menus.
 - Charts: thin lines (1.5 px), direct labels at line ends instead of legends where possible, light grid, uncertainty as a
   soft band, thresholds as dashed lines with a text label. Axis text 11 px muted.
 - Figures (explainer): framed card with "Fig. N" + title in serif, one-line hint ("drag the slider to move through 24
@@ -35,8 +41,10 @@ neurology unit at Bellvitge would actually use, and read like a careful paper, n
 - Label synthetic data every time it appears, in the same place and style.
 
 ## The explainer page (`/how`)
-A single scrolling page that explains the whole project, in the spirit of Anima/Anatomy figures (an object you can
-operate, sourced numbers) and SeeCode diagrams (a system that builds itself, hover to trace a path). Sections:
+A single scrolling page that explains the whole project, structured like Sindri's `HowItWorks.tsx` (crisp lede, interactive
+flow, side-by-side comparison, `01–04` criteria grid) and built using the **`wheresryan22/anatomy`** and **`Garinmckayl/anima`**
+skills and isometric SVG kits (`kit/iso-kit.ts`, `kit/iso.css`, `kit/react/draw.tsx`, `kit/blob.mjs`, `kit/branch.mjs`,
+four-tone shading, painter's order, framed `Fig. N` cards with live readouts and cited sources). Sections:
 1. **The problem**: an anatomical figure (head, neck, chest; tongue, pharynx, oesophagus, diaphragm, lungs) where
    swallowing and breathing weaken over months; a time slider; bulbar vs spinal onset toggle. Driven by the synthetic
    cohort's decline model; thresholds light up when crossed. Cite the clinical thresholds (memory/LITERATURE.md).
