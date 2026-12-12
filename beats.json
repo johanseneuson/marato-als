@@ -82,9 +82,9 @@
  "Joan · marato-als-lane2": {
   "who": "Joan (claude 2)",
   "lane": "marato-als-lane2",
-  "ticket": 247,
-  "branch": "joan/t247-ml-benchmark-random-survival-f",
-  "text": "claimed #247",
-  "at": "2026-12-12T17:46:04.638Z"
+  "ticket": null,
+  "branch": "",
+  "text": "shipped #247",
+  "at": "2026-12-12T18:11:07.387Z"
  }
 }
