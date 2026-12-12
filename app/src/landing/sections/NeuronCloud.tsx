@@ -162,7 +162,7 @@ export const phaseAt = (t: number): Phase =>
 const vert = /* glsl */ `
   attribute float aLife; attribute float aAlong; attribute float aSize; attribute float aTone; attribute float aKind;
   uniform float uProgress; uniform float uCycle; uniform float uPulse; uniform float uPx;
-  varying float vAlpha; varying float vTone;
+  varying float vAlpha; varying float vTone; varying float vSig;
   // Event envelope: smooth attack, exponential decay, zero before the event (nothing pops).
   float burst(float age, float rise, float fall) {
     if (age <= 0.0) return 0.0;
@@ -195,20 +195,23 @@ const vert = /* glsl */ `
       sig = burst(t - ${(ARRIVE + 0.22).toFixed(3)}, 0.06, 0.45);
     }
     sig *= uPulse * alive; // dead points carry nothing
-    if (aKind < -0.5) a = 0.22;
+    if (aKind < -0.5) a = 0.1;
     vAlpha = a * (0.55 + 0.45 * aTone) + sig * 1.1;
-    vTone = aTone + sig;
+    vTone = aTone;
+    vSig = clamp(sig, 0.0, 1.0);
     gl_PointSize = aSize * uPx * (34.0 / -mv.z) * (1.0 + min(sig, 1.5) * 0.9);
   }
 `;
 const frag = /* glsl */ `
-  varying float vAlpha; varying float vTone;
+  varying float vAlpha; varying float vTone; varying float vSig;
   void main() {
     float d = length(gl_PointCoord - 0.5);
     float disc = smoothstep(0.5, 0.15, d);
-    vec3 cool = vec3(0.80, 0.82, 0.86);
-    vec3 warm = vec3(0.98, 0.97, 0.95);
-    gl_FragColor = vec4(mix(cool, warm, clamp(vTone, 0.0, 1.0)), disc * vAlpha * 0.42);
+    // Ink on paper: faint graphite for thin structures, near-black where the tone is high; the impulse is ink.
+    vec3 lead = vec3(0.56, 0.56, 0.55);
+    vec3 ink = vec3(0.16, 0.16, 0.16);
+    vec3 col = mix(mix(lead, ink, clamp(vTone, 0.0, 1.0)), vec3(0.03), vSig);
+    gl_FragColor = vec4(col, disc * min(1.0, vAlpha * 0.5));
   }
 `;
 
@@ -230,7 +233,7 @@ function Points({ drive, still }: { drive: CloudDrive; still: boolean }) {
   const group = useRef<THREE.Group>(null);
   const { size, gl, invalidate } = useThree();
   const mat = useMemo(() => new THREE.ShaderMaterial({
-    vertexShader: vert, fragmentShader: frag, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    vertexShader: vert, fragmentShader: frag, transparent: true, depthWrite: false, blending: THREE.NormalBlending,
     uniforms: { uProgress: { value: drive.progress.current }, uCycle: { value: 0 }, uPulse: { value: drive.pulse }, uPx: { value: 1 } },
   }), [drive]);
   const geo = useMemo(() => {
@@ -249,8 +252,9 @@ function Points({ drive, still }: { drive: CloudDrive; still: boolean }) {
   const aspect = size.width / Math.max(1, size.height);
   // Narrow screens give the canvas its own box above the text (see landing.css), so centre it there.
   const wide = aspect > 1.25;
-  const scale = wide ? Math.min(1.08, 0.62 + aspect * 0.22) : Math.min(0.7, 0.36 + aspect * 0.3);
-  const offset: [number, number, number] = wide ? [1.7 + (aspect - 1.6) * 1.6, -0.2, 0] : [-0.45, 0.35, 0];
+  const scale = wide ? Math.min(1.08, 0.5 + aspect * 0.27) : Math.min(0.7, 0.36 + aspect * 0.3);
+  // Wide: right of the headline; between 1.25 and 1.6 the copy column is relatively wider, so move further right.
+  const offset: [number, number, number] = wide ? [1.7 + (aspect - 1.6) * 1.6 + Math.max(0, 1.6 - aspect) * 2.2, -0.2, 0] : [-0.45, 0.35, 0];
   useEffect(() => { invalidate(); }, [size, invalidate]);
 
   const cycle = useRef({ t: 0, phase: "" as Phase | "" });

@@ -1,12 +1,13 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { MONTH, NIV, NUTRITION } from "../format";
 import { monthsIn, useLang, useT, type Key } from "../i18n";
 import type { EventForecast, Forecast } from "../types";
 
-const W = 680, H = 280, L = 38, R = 96, T = 18, PLOT = 208;
+const H = 300, L = 44, T = 16, PLOT = 240;
 
 const met = (f: EventForecast) => f.p90_days === 0;
 const NAME: Record<string, Key> = { [NUTRITION.name]: "nutrition", [NIV.name]: "niv" };
+const SHORT: Record<string, Key> = { [NUTRITION.name]: "nutritionShort", [NIV.name]: "breathingShort" };
 
 function at(curve: number[][], day: number) {
   if (day <= curve[0][0]) return curve[0][1];
@@ -19,6 +20,17 @@ function at(curve: number[][], day: number) {
 
 export default function ForecastPanel({ forecast, previous }: { forecast: Forecast; previous?: Forecast | null }) {
   const [hover, setHover] = useState<number | null>(null);
+  // The chart is drawn at the figure's real width, so its 11px labels stay 11px on a phone.
+  const box = useRef<HTMLElement>(null);
+  const [W, setW] = useState(1000);
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([e]) => setW(Math.max(300, Math.round(e.contentRect.width))));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const R = W < 600 ? 84 : 112;
   const lang = useLang();
   const t = useT();
   const months = (d: number) => monthsIn(lang, d);
@@ -46,67 +58,47 @@ export default function ForecastPanel({ forecast, previous }: { forecast: Foreca
   }, [spoken]);
 
   return (
-    <section className="fc-stage" aria-label={t("forecastFrom")}>
+    <section className="fc" aria-label={t("forecastFrom")}>
       <p className="sr-only" aria-live="polite">
         {say}
       </p>
 
-      <div className="fc-facts">
-        <div className="fc-act" title={`act_before_day · model ${forecast.model}`}>
-          <span className="pv-k">{t("actBefore")}</span>
-          <strong className="fc-act-num">{act > 0 ? months(act) : t("now")}</strong>
-          <span className="muted small">{act > 0 ? t("actChance") : t("criterionMet")}</span>
+      <div className="kpis">
+        <div className="kpi kpi-ink" title={`act_before_day · model ${forecast.model}`}>
+          <span className="kpi-label">{t("actBefore")}</span>
+          <strong className="kpi-value">{act > 0 ? months(act) : t("now")}</strong>
+          <span className="kpi-sub">{act > 0 ? t("actChance") : t("criterionMet")}</span>
         </div>
-
-        <div className="fc-rows">
-          {events.map((e) => (
-            <div key={e.name} className="fc-row" title={`${e.name} · median and 80% range`}>
-              <span className="fc-row-label">
-                <i style={{ background: e.color }} />
-                {t(NAME[e.name])}
-              </span>
-              {met(e.f) ? (
-                <strong className="fc-row-val">{t("alreadyMet")}</strong>
-              ) : (
-                <strong className="fc-row-val">
-                  {months(e.f.median_days)}
-                  <span className="fc-row-range">
-                    ({months(e.f.p10_days)}–{months(e.f.p90_days)})
-                  </span>
-                </strong>
-              )}
-            </div>
-          ))}
-        </div>
-
-        <div className="fc-first" title={`p_resp_first = ${forecast.p_resp_first}`}>
-          <div className="fc-first-head">
-            <span>
-              {t("nutritionShort")} <strong>{100 - resp}%</strong>
-            </span>
-            <span>
-              {t("breathingShort")} <strong>{resp}%</strong>
+        {events.map((e) => (
+          <div key={e.name} className={`kpi ${e.name === NUTRITION.name ? "kpi-nut" : "kpi-niv"}`} title={`${e.name} · median and 80% range`}>
+            <span className="kpi-label">{t(NAME[e.name])}</span>
+            <strong className="kpi-value">{met(e.f) ? t("alreadyMet") : months(e.f.median_days)}</strong>
+            <span className="kpi-sub">
+              {met(e.f) ? "" : `${t("range80")}: ${months(e.f.p10_days)}–${months(e.f.p90_days)}`}
             </span>
           </div>
-          <div className="meter" role="img" aria-label={`${100 - resp}% nutrition first, ${resp}% breathing first`}>
+        ))}
+        <div className="kpi kpi-ink" title={`p_resp_first = ${forecast.p_resp_first}`}>
+          <span className="kpi-label">{t("whatFirst")}</span>
+          <strong className="kpi-value">{Math.max(resp, 100 - resp)}%</strong>
+          <span className="kpi-sub">{resp >= 50 ? t("respFirst") : t("nutFirst")}</span>
+          <div className="meter fc-meter" role="img" aria-label={`${100 - resp}% ${t("nutFirst")}, ${resp}% ${t("respFirst")}`}>
             <i style={{ width: `${100 - resp}%`, background: "var(--nutrition)" }} />
             <i style={{ width: `${resp}%`, background: "var(--niv)" }} />
           </div>
         </div>
       </div>
 
-      <figure className="fc-chart-wrap">
-        <figcaption className="fc-chart-bar">
-          <span className="pv-k" style={{ margin: 0 }}>
-            Chance of reaching threshold
-          </span>
+      <figure className="chart fc-chart" ref={box}>
+        <figcaption>
+          <span>{t("chanceTitle")}</span>
           <span className="readout" aria-live="polite">
             {hover !== null
-              ? `in ${months(hover)}: ` +
+              ? `${months(hover)}: ` +
                 open
                   .map((e) => {
                     const s = at(e.f.curve, hover);
-                    return `${e === open[0] ? "" : " · "}${t(NAME[e.name]).split(" ")[0]} ${s === null ? "n/a" : Math.round((1 - s) * 100) + "%"}`;
+                    return `${e === open[0] ? "" : "   "}${t(SHORT[e.name])} ${s === null ? "–" : Math.round((1 - s) * 100) + "%"}`;
                   })
                   .join("")
               : ""}
@@ -141,9 +133,9 @@ export default function ForecastPanel({ forecast, previous }: { forecast: Foreca
             }}
             onMouseLeave={() => setHover(null)}
           >
-            {[0, 0.25, 0.5, 0.75, 1].map((r) => (
+            {[0, 0.5, 1].map((r) => (
               <g key={r}>
-                <line className="grid" x1={L} y1={y(r)} x2={W - R} y2={y(r)} />
+                <line className={r === 0 ? "axis" : "grid"} x1={L} y1={y(r)} x2={W - R} y2={y(r)} />
                 <text className="tick" x={L - 8} y={y(r) + 3.5} textAnchor="end">
                   {Math.round(r * 100)}%
                 </text>
@@ -152,7 +144,7 @@ export default function ForecastPanel({ forecast, previous }: { forecast: Foreca
 
             {ticks.map((m) => (
               <text key={m} className="tick" x={x(m * MONTH)} y={T + PLOT + 18} textAnchor="middle">
-                {m === 0 ? "Now" : `${m}m`}
+                {m === 0 ? t("tickNow") : `${m} m`}
               </text>
             ))}
 
@@ -160,8 +152,8 @@ export default function ForecastPanel({ forecast, previous }: { forecast: Foreca
               <>
                 <rect className="act-window" x={L} y={T} width={x(act) - L} height={PLOT} />
                 <line className="threshold" x1={x(act)} y1={T} x2={x(act)} y2={T + PLOT} />
-                <text className="act-label" x={x(act) + 5} y={T + 12}>
-                  act before ({months(act)})
+                <text className="act-label" x={x(act) + 6} y={T + 12}>
+                  {t("actBeforeShort")} {months(act)}
                 </text>
               </>
             )}
@@ -190,8 +182,8 @@ export default function ForecastPanel({ forecast, previous }: { forecast: Foreca
                 <g key={e.name}>
                   <polyline fill="none" stroke={e.color} strokeWidth="2" points={pts} />
                   {e.f.median_days <= xMax && <circle cx={x(e.f.median_days)} cy={y(0.5)} r="3.5" fill={e.color} />}
-                  <text className="line-label" x={W - R + 8} y={endY + 4} fill={e.color}>
-                    {t(NAME[e.name]).split(" ")[0]} {Math.round((1 - lastPt[1]) * 100)}%
+                  <text className="line-label" x={W - R + 10} y={endY + 4} fill={e.color}>
+                    {t(SHORT[e.name])} {Math.round((1 - lastPt[1]) * 100)}%
                   </text>
                 </g>
               );

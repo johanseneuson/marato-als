@@ -99,7 +99,7 @@ export default function Evidence() {
             <Provenance prov={WHICH_FIRST.prov} label={`AUC ${num(WHICH_FIRST.auc)}`}>AUC {num(WHICH_FIRST.auc)} ({num(WHICH_FIRST.lo)}–{num(WHICH_FIRST.hi)})</Provenance>
           </p>
         </div>
-        <p className="lp-note lp-evidence-foot">{s("evidenceCaveat")} {s("seeValidation")} <a className="lp-link" href="/">{s("openDashboard")}</a></p>
+        <p className="lp-note lp-evidence-foot">{s("evidenceCaveat")} {s("seeValidation")} <a className="lp-link" href="/#tauler">{s("openDashboard")}</a></p>
       </div>
     </section>
   );

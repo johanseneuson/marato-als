@@ -85,7 +85,8 @@ export default function PatientView({ id, tab, onOffline }: Props) {
     [visits.length],
   );
 
-  if (!visits.length) return <p className="muted">{error ?? t("loading")}</p>;
+  if (!visits.length)
+    return error ? <p className="error">{error}</p> : <span className="loading-line" role="status" aria-label={t("loading")} />;
 
   const shown = visits.slice(0, upTo + 1);
   const last = shown[shown.length - 1];
@@ -110,8 +111,8 @@ export default function PatientView({ id, tab, onOffline }: Props) {
             <>
               <ForecastPanel forecast={moving ?? forecast} previous={previous} />
               <div className="pv-bottom">
-                <section>
-                  <span className="pv-k">{t("whatChanged")}</span>
+                <section className="panel">
+                  <h2>{t("whatChanged")}</h2>
                   {forecast.drivers.length ? (
                     <ul className="drivers" key={forecast.as_of_day}>
                       {forecast.drivers.map((d) => (
@@ -125,28 +126,26 @@ export default function PatientView({ id, tab, onOffline }: Props) {
                       ))}
                     </ul>
                   ) : (
-                    <p className="muted small">{upTo === 0 ? t("firstVisit") : t("noChange")}</p>
+                    <p className="muted">{upTo === 0 ? t("firstVisit") : t("noChange")}</p>
                   )}
                 </section>
-                <section>
-                  <div className="pv-note-head">
-                    <span className="pv-k" style={{ margin: 0 }}>
-                      {noteRole === "clinician" ? t("forNeurologist") : t("forFamily")}
-                    </span>
-                    <div className="pv-note-toggle" role="group" aria-label="Summary audience">
+                <section className="panel">
+                  <div className="panel-head">
+                    <h2>{noteRole === "clinician" ? t("forNeurologist") : t("forFamily")}</h2>
+                    <div className="seg" role="group" aria-label={t("summaryAudience")}>
                       <button
                         type="button"
                         className={noteRole === "clinician" ? "on" : ""}
                         onClick={() => setNoteRole("clinician")}
                       >
-                        Neurologist
+                        {t("neurologist")}
                       </button>
                       <button
                         type="button"
                         className={noteRole === "family" ? "on" : ""}
                         onClick={() => setNoteRole("family")}
                       >
-                        Family
+                        {t("family")}
                       </button>
                     </div>
                   </div>
@@ -162,54 +161,51 @@ export default function PatientView({ id, tab, onOffline }: Props) {
 
       {tab === "measurements" && (
         <section>
-          <span className="pv-k" style={{ marginBottom: 12 }}>
-            {t("measurementsUpTo")} {upTo + 1}
-          </span>
           <div className="timelines">
             <LineChart
-              title="ALSFRS-R total (0 to 48)"
+              title={t("chartTotal")}
               xMax={xMax}
               yDomain={[0, 48]}
-              series={[{ name: "Total", color: "var(--nutrition)", points: line((v) => v.alsfrs_total) }]}
+              series={[{ name: t("total"), color: "var(--ink)", points: line((v) => v.alsfrs_total) }]}
             />
             <LineChart
-              title="Subscores (0 to 12)"
+              title={t("chartSub")}
               xMax={xMax}
               yDomain={[0, 12]}
               series={[
-                { name: "Bulbar", color: "var(--nutrition)", points: line((v) => sum(v, BULBAR)) },
-                { name: "Respiratory", color: "var(--niv)", points: line((v) => sum(v, RESPIRATORY)) },
+                { name: t("bulbar"), color: "var(--nutrition)", points: line((v) => sum(v, BULBAR)) },
+                { name: t("respiratory"), color: "var(--niv)", points: line((v) => sum(v, RESPIRATORY)) },
               ]}
             />
             <LineChart
-              title="Weight change from baseline"
+              title={t("chartWeight")}
               unit="%"
               xMax={xMax}
               yDomain={[lowestWeight, 5]}
-              threshold={{ y: -10, label: "−10% threshold" }}
-              series={[{ name: "Weight", color: "var(--nutrition)", points: line(weightChange) }]}
+              threshold={{ y: -10, label: t("thrWeight") }}
+              series={[{ name: t("weight"), color: "var(--nutrition)", points: line(weightChange) }]}
             />
             <LineChart
-              title="FVC, % of predicted"
+              title={t("chartFvc")}
               unit="%"
               xMax={xMax}
               yDomain={[0, 120]}
-              threshold={{ y: 50, label: "50% NIV threshold" }}
+              threshold={{ y: 50, label: t("thrFvc") }}
               series={[{ name: "FVC", color: "var(--niv)", points: line((v) => v.fvc_pct_pred) }]}
             />
           </div>
-          <details open>
-            <summary>{t("tableView")}</summary>
+          <section className="panel">
+            <h2>{t("tableView")}</h2>
             <table>
               <thead>
                 <tr>
-                  <th>Visit</th>
-                  <th>Day</th>
+                  <th>{t("colVisit")}</th>
+                  <th>{t("colDay")}</th>
                   <th>ALSFRS-R</th>
-                  <th>Bulbar</th>
-                  <th>Respiratory</th>
-                  <th>Weight (kg)</th>
-                  <th>FVC %</th>
+                  <th>{t("bulbar")}</th>
+                  <th>{t("respiratory")}</th>
+                  <th>{t("colWeight")}</th>
+                  <th>{t("colFvc")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -226,7 +222,7 @@ export default function PatientView({ id, tab, onOffline }: Props) {
                 ))}
               </tbody>
             </table>
-          </details>
+          </section>
         </section>
       )}
 
@@ -243,19 +239,18 @@ export default function PatientView({ id, tab, onOffline }: Props) {
         </section>
       )}
 
-      <p className="pv-foot">
-        {(last.synthetic || forecast?.synthetic_data) && "Synthetic demo patient · "}
-        {t("disclaimer")}
-        {forecast && ` · ${t("model")}: ${forecast.model}.`}
+      <footer className="pv-foot">
+        <p>
+          {(last.synthetic || forecast?.synthetic_data) && <span className="badge">{t("syntheticPatient")}</span>}{" "}
+          {t("disclaimer")}
+          {forecast && ` ${t("model")}: ${forecast.model}.`}
+        </p>
         {forecast && (
-          <>
-            {" · "}
-            <button type="button" className="pv-print-btn" onClick={() => window.print()}>
-              {reportLabel(lang)}
-            </button>
-          </>
+          <button type="button" className="pv-print-btn" onClick={() => window.print()}>
+            {reportLabel(lang)}
+          </button>
         )}
-      </p>
+      </footer>
     </div>
   );
 }

@@ -141,16 +141,16 @@ export default function CohortView({ patients, onOpen }: { patients: PatientRow[
       </div>
       <p className="muted">{t("sub")}</p>
 
-      <section className="card">
-        <div className="cohort-counts">
-          {URGENCIES.map((u) => (
-            <div key={u} className={`cohort-count u-${u}`}>
-              <strong>{counts[u].toLocaleString(localeOf(lang))}</strong>
-              <span>{t(u)}</span>
-            </div>
-          ))}
-        </div>
-        <p className="small muted cohort-progress" aria-live="polite">
+      <div className="kpis">
+        {URGENCIES.map((u) => (
+          <div key={u} className={`kpi u-${u}`}>
+            <span className="kpi-label">{t(u)}</span>
+            <strong className="kpi-value">{counts[u].toLocaleString(localeOf(lang))}</strong>
+          </div>
+        ))}
+      </div>
+      <div className="cohort-status">
+        <p aria-live="polite">
           {loading
             ? fill(t("progress"), { n: (rows.length + failed).toLocaleString(localeOf(lang)), m: total.toLocaleString(localeOf(lang)) })
             : fill(t("done"), { m: rows.length.toLocaleString(localeOf(lang)) })}
@@ -164,13 +164,13 @@ export default function CohortView({ patients, onOpen }: { patients: PatientRow[
               </button>
             </>
           )}
+          {offline && ` ${t("offline")}`}
         </p>
-        <label className="small cohort-hide">
+        <label className="cohort-hide">
           <input type="checkbox" checked={hideMet} onChange={(e) => setHideMet(e.target.checked)} /> {t("hideMet")}
         </label>
-        {loading && <div className="cohort-bar"><i style={{ width: `${(100 * (rows.length + failed)) / Math.max(total, 1)}%` }} /></div>}
-        {offline && <p className="offline">{t("offline")}</p>}
-      </section>
+      </div>
+      {loading && <div className="cohort-bar"><i style={{ width: `${(100 * (rows.length + failed)) / Math.max(total, 1)}%` }} /></div>}
 
       <section className="card cohort-table-card">
         <table className="cohort-table">
@@ -208,7 +208,7 @@ export default function CohortView({ patients, onOpen }: { patients: PatientRow[
           </button>
         )}
       </section>
-      <p className="muted small">{t("note")}</p>
+      <p className="foot">{t("note")}</p>
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { fill, useT } from "../i18n";
 
 export interface Series {
   name: string;
@@ -16,10 +17,12 @@ interface Props {
   format?: (y: number) => string;
 }
 
-const W = 540, H = 170, L = 30, R = 10, T = 8, B = 20;
+const W = 540, H = 180, L = 32, R = 8, T = 10, B = 22;
 
 export default function LineChart({ title, unit = "", series, yDomain, xMax, threshold, format }: Props) {
   const [hover, setHover] = useState<number | null>(null);
+  const t = useT();
+  const monthOf = (d: number) => fill(t("tickMonth"), { n: Math.round(d / 30.44) });
   const days = series[0].points.map((p) => p.x);
   const x = (d: number) => L + (d / Math.max(xMax, 1)) * (W - L - R);
   const y = (v: number) => T + (1 - (v - yDomain[0]) / (yDomain[1] - yDomain[0])) * (H - T - B);
@@ -53,13 +56,13 @@ export default function LineChart({ title, unit = "", series, yDomain, xMax, thr
         <span>{title}</span>
         <span className="readout" aria-live="polite">
           {hover !== null &&
-            `month ${Math.round(days[hover] / 30.44)} · ` +
+            `${monthOf(days[hover])}: ` +
               series
                 .map((s) => {
                   const v = s.points[hover]?.y;
-                  return `${series.length > 1 ? s.name + " " : ""}${v === null || v === undefined ? "not measured" : fmt(v)}`;
+                  return `${series.length > 1 ? s.name + " " : ""}${v === null || v === undefined ? "–" : fmt(v)}`;
                 })
-                .join(" · ")}
+                .join("   ")}
         </span>
       </figcaption>
       {series.length > 1 && (
@@ -80,14 +83,14 @@ export default function LineChart({ title, unit = "", series, yDomain, xMax, thr
         onMouseMove={(e) => setHover(nearest(e.clientX, e.currentTarget.getBoundingClientRect()))}
         onMouseLeave={() => setHover(null)}
       >
-        {ticks.map((t) => (
-          <g key={t}>
-            <line className="grid" x1={L} x2={W - R} y1={y(t)} y2={y(t)} />
-            <text className="tick" x={L - 5} y={y(t) + 3} textAnchor="end">{Math.round(t)}</text>
+        {ticks.map((tk) => (
+          <g key={tk}>
+            <line className={tk === yDomain[0] ? "axis" : "grid"} x1={L} x2={W - R} y1={y(tk)} y2={y(tk)} />
+            <text className="tick" x={L - 6} y={y(tk) + 3.5} textAnchor="end">{Math.round(tk)}</text>
           </g>
         ))}
-        <text className="tick" x={L} y={H - 5}>first visit</text>
-        <text className="tick" x={W - R} y={H - 5} textAnchor="end">month {Math.round(xMax / 30.44)}</text>
+        <text className="tick" x={L} y={H - 5}>{t("tickFirst")}</text>
+        <text className="tick" x={W - R} y={H - 5} textAnchor="end">{monthOf(xMax)}</text>
         {threshold && (
           <g>
             <line className="threshold" x1={L} x2={W - R} y1={y(threshold.y)} y2={y(threshold.y)} />

@@ -28,7 +28,7 @@ export default function Limits() {
             <p>{s("proto")}.</p>
           </div>
           <ul className="lp-foot-links">
-            <li><a className="lp-link" href="/">{s("openDashboard")}</a></li>
+            <li><a className="lp-link" href="/#tauler">{s("openDashboard")}</a></li>
             <li><a className="lp-link" href="/necksense/">{s("tryNeck")}</a></li>
           </ul>
         </div>

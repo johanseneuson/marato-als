@@ -13,8 +13,7 @@
 .three-canvas {
   height: 350px;
   border-radius: var(--r);
-  border: 1px solid var(--line);
-  background: var(--canvas);
+  background: var(--bg);
   position: relative;
   cursor: grab;
   overflow: hidden;
@@ -39,7 +38,7 @@
   border: 0;
   background: transparent;
   padding: 4px 9px;
-  font-size: 11.5px;
+  font-size: var(--fs-s);
   color: var(--dim);
   cursor: pointer;
 }
@@ -67,8 +66,7 @@
   list-style: none;
   margin: 0;
   padding: 0;
-  font-size: 13px;
-  border-top: 1px solid var(--line);
+  font-size: var(--fs-s);
 }
 
 .three-legend li {
@@ -76,12 +74,11 @@
   grid-template-columns: 16px 1fr auto;
   align-items: center;
   gap: 6px;
-  padding: 6px 6px;
-  border-bottom: 1px solid var(--line);
+  padding: 6px 8px;
 }
 
 .three-legend li.on {
-  background: var(--canvas);
+  background: var(--bg);
 }
 
 .three-legend strong {
@@ -109,14 +106,13 @@
 .three-tests {
   width: 100%;
   border-collapse: collapse;
-  font-size: 13px;
+  font-size: var(--fs-s);
 }
 
 .three-tests th,
 .three-tests td {
   text-align: left;
-  padding: 5px 6px;
-  border-bottom: 1px solid var(--line);
+  padding: 6px 8px 6px 0;
 }
 
 .three-tests tr.now td {
@@ -137,7 +133,7 @@ button.link {
   background: none;
   border: 0;
   padding: 0;
-  color: var(--nutrition);
+  color: var(--ink);
   font: inherit;
   cursor: pointer;
   text-decoration: underline;
@@ -149,5 +145,5 @@ button.link {
   }
 }
 
-.three-credit { grid-column: 1 / -1; margin: 0; font-size: 11px; color: var(--muted, #6b6962); }
+.three-credit { grid-column: 1 / -1; margin: 0; font-size: var(--fs-s); color: var(--ink-2); }
 .three-credit a { color: inherit; text-decoration: underline; }

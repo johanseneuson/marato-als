@@ -4,7 +4,7 @@
 
 :root {
   /* Same sheet as the dashboard (app/src/styles.css): white surfaces, #f6f6f5 canvas, #e5e5e5 hairlines,
-     4px radius, blue for nutrition and red for breathing. The hero is the one dark moment. */
+     4px radius, blue for nutrition and red for breathing. The neuron is drawn in ink on white. */
   --lp-paper: #ffffff;
   --lp-paper-2: #f6f6f5;
   --lp-surface: #ffffff;
@@ -14,10 +14,12 @@
   --lp-line: #e5e5e5;
   --lp-line-2: #efefee;
   --lp-line-strong: #cfcfcf;
-  --lp-night: #141414;
-  --lp-night-ink: #f5f5f4;
-  --lp-night-ink-2: #a8a8a6;
-  --lp-night-line: rgb(255 255 255 / 0.14);
+  /* The hero and footer used to be dark; they now sit on the same white sheet as the dashboard.
+     The night tokens are kept as names so those rules stay readable. */
+  --lp-night: #ffffff;
+  --lp-night-ink: #161616;
+  --lp-night-ink-2: #595959;
+  --lp-night-line: #e5e5e5;
   --lp-nut: #1d4ed8;
   --lp-niv: #d92d20;
   --lp-niv-text: #d92d20;
@@ -157,6 +159,9 @@ html:has(.lp) body { margin: 0; }
   isolation: isolate;
 }
 .lp-cloud { position: absolute !important; inset: 0; z-index: -1; }
+/* Entering the dashboard, this canvas shrinks into the brand mark (view-transition-name in styles.css). */
+.lp-cloud { view-transition-name: neuron; }
+.lp-brand .brand-mark { width: 22px; height: 22px; flex: none; color: var(--lp-ink); }
 .lp-cloud canvas { display: block; }
 
 .lp-top {
@@ -225,14 +230,14 @@ html:has(.lp) body { margin: 0; }
   transition: color 160ms ease, border-color 160ms ease, transform 120ms var(--lp-ease-out);
 }
 .lp-pause:active { transform: scale(0.97); }
-@media (hover: hover) and (pointer: fine) { .lp-pause:hover { color: var(--lp-night-ink); border-color: rgb(255 255 255 / 0.4); } }
+@media (hover: hover) and (pointer: fine) { .lp-pause:hover { color: var(--lp-night-ink); border-color: var(--lp-line-strong); } }
 /* Live figure caption (anima-style readout): what the neuron is doing now. Written only on a phase change. */
 .lp-readout {
   position: absolute; left: var(--lp-pad); top: 100px; z-index: 1; margin: 0;
   display: grid; justify-items: start; gap: 4px; pointer-events: none;
   font: 400 0.8125rem/1.35 var(--lp-sans); color: var(--lp-night-ink-2);
 }
-.lp-readout-fig { color: var(--lp-night-ink-3, rgb(255 255 255 / 0.45)); font-size: 0.75rem; }
+.lp-readout-fig { color: var(--lp-ink-3); font-size: 0.75rem; }
 .lp-readout-ph { color: var(--lp-night-ink); animation: lp-ph-in 220ms var(--lp-ease-out) both; }
 @keyframes lp-ph-in { from { opacity: 0; } to { opacity: 1; } }
 @media (max-height: 759.98px) { .lp-readout { display: none; } }
@@ -476,7 +481,7 @@ html:has(.lp) body { margin: 0; }
 .lp-limit-list li { padding: 18px 0; border-bottom: 1px solid var(--lp-line); font-family: var(--lp-serif); font-size: 1.0625rem; line-height: 1.55; text-wrap: pretty; }
 
 /* footer */
-.lp-footer { background: var(--lp-night); color: var(--lp-night-ink-2); padding: 56px 0 104px; }
+.lp-footer { background: var(--lp-paper-2); color: var(--lp-night-ink-2); padding: 56px 0 104px; }
 .lp-foot-grid { display: grid; grid-template-columns: 1fr 2fr 1fr; gap: 32px; align-items: start; }
 .lp-footer .lp-brand { color: var(--lp-night-ink); }
 .lp-foot-text { display: grid; gap: 8px; max-width: 70ch; }

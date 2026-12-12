@@ -1,11 +1,11 @@
+/* Visit replay: play button and a segmented visit picker; what moved, to the right. */
 .replay {
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 10px 16px;
-  padding-bottom: 14px;
-  border-bottom: 1px solid var(--line);
+  gap: 12px 16px;
+  margin-bottom: var(--gap);
 }
 
 .replay-controls {
@@ -19,80 +19,84 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
-  border: 1px solid var(--line);
+  width: 32px;
+  height: 32px;
+  border: 0;
   border-radius: var(--r);
-  background: var(--bg);
-  color: var(--ink);
-  font-size: 10px;
+  background: var(--ink);
+  color: #ffffff;
+  font-size: var(--fs-s);
   cursor: pointer;
+  transition: transform 120ms var(--ease);
 }
 
-.replay-play:hover:not(:disabled) {
-  border-color: var(--ink);
-  background: var(--canvas);
+.replay-play:active:not(:disabled) {
+  transform: scale(0.97);
 }
 
 .replay-play:disabled {
-  opacity: 0.35;
+  opacity: 0.3;
   cursor: default;
 }
 
 .replay-seg {
   display: inline-flex;
-  border: 1px solid var(--line);
+  padding: 2px;
+  gap: 2px;
   border-radius: var(--r);
-  overflow: hidden;
-  background: var(--bg);
+  background: var(--canvas);
 }
 
 .replay-seg button {
   border: 0;
+  border-radius: 3px;
   background: transparent;
-  padding: 5px 11px;
-  font-size: 12.5px;
-  color: var(--dim);
+  min-height: 28px;
+  padding: 0 12px;
+  font-size: var(--fs-s);
+  font-weight: 500;
+  color: var(--ink-2);
   cursor: pointer;
   white-space: nowrap;
+  transition: background-color 160ms ease, color 160ms ease;
 }
 
-.replay-seg button + button {
-  border-left: 1px solid var(--line);
-}
-
-.replay-seg button:hover {
+.replay-seg button.past {
   color: var(--ink);
-  background: var(--canvas);
 }
 
 .replay-seg button.on {
-  background: var(--ink);
-  color: #ffffff;
-  font-weight: 500;
+  background: var(--bg);
+  color: var(--ink);
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .replay-seg button:not(.on):hover {
+    color: var(--ink);
+  }
 }
 
 .replay-mo {
-  opacity: 0.65;
-  font-size: 11.5px;
+  color: var(--ink-2);
+  font-weight: 400;
 }
 
 .replay-moved {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 14px;
-  font-size: 12.5px;
-  color: var(--dim);
+  gap: 16px;
+  font-size: var(--fs-s);
+  color: var(--ink-2);
 }
 
 .replay-moved s {
-  color: var(--dim);
   opacity: 0.7;
 }
 
 .drivers li {
-  animation: flash 1.2s ease-out;
+  animation: flash 1.2s var(--ease);
 }
 
 @keyframes flash {
@@ -100,6 +104,6 @@
     background: var(--synth-bg);
   }
   to {
-    background: transparent;
+    background: var(--bg);
   }
 }

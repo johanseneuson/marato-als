@@ -58,7 +58,7 @@ export default function ModelCard() {
         <p className="muted">{fill(t("mcNoResults"), { e: error })} <code>python -m core.forecast train --data proact</code>.</p>
       </section>
     );
-  if (!card) return <p className="muted">{t("loading")}</p>;
+  if (!card) return <span className="loading-line" role="status" aria-label={t("loading")} />;
 
   const h = card.horizons_days;
   const last = h[h.length - 1];
@@ -66,13 +66,13 @@ export default function ModelCard() {
     <div className="model-card">
       <div className="patient-head">
         <h1>{t("mcTitle")}</h1>
-        <span className="badge" style={card.synthetic ? undefined : { background: "#e8f1fb", color: "#1c5cab", borderColor: "#b8d2f0" }}>
+        <span className={card.synthetic ? "badge" : "badge badge-real"}>
           {card.synthetic ? t("mcSynthetic") : t("mcReal")}
         </span>
       </div>
       <p className="muted small">{card.label} · {t("mcModel")} {card.model} · {card.split} · {t("mcGenerated")} {card.generated.replace("T", " ")}</p>
 
-      <section className="card">
+      <section className="kpis model-kpis">
         <div className="stats">
           <div className="stat"><span className="stat-label">{t("patients")}</span><strong>{n0(card.cohort.patients)}</strong></div>
           <div className="stat"><span className="stat-label">{t("mcVisitsUsed")}</span><strong>{n0(card.cohort.landmark_rows)}</strong></div>

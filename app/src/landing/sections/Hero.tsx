@@ -119,7 +119,7 @@ export default function Hero() {
         <div className="lp-hero-foot">
           <p className="lp-lede" data-enter>{s("lede")}</p>
           <div className="lp-actions" data-enter>
-            <a className="lp-btn lp-btn-light" href="/">{s("openDashboard")}</a>
+            <a className="lp-btn lp-btn-light" href="/#tauler">{s("openDashboard")}</a>
             <a className="lp-btn lp-btn-ghost-light" href="/necksense/">{s("tryNeck")}</a>
           </div>
           <p className="lp-fact" data-enter>
