@@ -110,7 +110,6 @@ export default function PatientView({ id, onOffline }: Props) {
       {forecast && (
         <div className="pv-bottom">
           <section>
-            <span className="pv-k">{t("whatChanged")}</span>
             {forecast.drivers.length ? (
               <ul className="drivers" key={forecast.as_of_day}>
                 {forecast.drivers.map((d) => (
@@ -128,7 +127,6 @@ export default function PatientView({ id, onOffline }: Props) {
             )}
           </section>
           <section>
-            <span className="pv-k">{t("forNeurologist")}</span>
             <p className="pv-note-body">{forecast.summary_clinician}</p>
           </section>
         </div>

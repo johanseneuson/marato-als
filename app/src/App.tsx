@@ -143,11 +143,6 @@ function PatientPage({ id, row, onOffline }: { id: string; row?: PatientRow; onO
     <>
       <div className="pp-head">
         <div>
-          <nav className="pp-crumb" aria-label="breadcrumb">
-            <a href="#pacients">{h("patients")}</a>
-            <span aria-hidden="true">/</span>
-            <span aria-current="page">{id}</span>
-          </nav>
           <h1>{profile ? h(profile) : id}</h1>
           <p className="pp-sub">
             {[profile ? id : null, onset, row ? fill(h("visitsN"), { n: row.n_visits }) : null].filter(Boolean).join(" · ")}
