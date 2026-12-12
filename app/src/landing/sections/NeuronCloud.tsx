@@ -160,9 +160,10 @@ function Points({ drive, still }: { drive: CloudDrive; still: boolean }) {
 
   // Frame the neuron: right of the headline on wide screens, above it on narrow ones.
   const aspect = size.width / Math.max(1, size.height);
-  const wide = aspect > 1.05;
-  const scale = wide ? Math.min(1.08, 0.62 + aspect * 0.22) : 0.62;
-  const offset: [number, number, number] = wide ? [2.2 + (aspect - 1.6) * 1.2, 0.35, 0] : [0.6, 1.9, 0];
+  // Narrow screens give the canvas its own box above the text (see landing.css), so centre it there.
+  const wide = aspect > 1.25;
+  const scale = wide ? Math.min(1.08, 0.62 + aspect * 0.22) : Math.min(0.7, 0.36 + aspect * 0.3);
+  const offset: [number, number, number] = wide ? [1.7 + (aspect - 1.6) * 1.6, 0.5, 0] : [-0.45, 0.35, 0];
   useEffect(() => { invalidate(); }, [size, invalidate]);
 
   useFrame((state) => {
