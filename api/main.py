@@ -7,6 +7,8 @@ from __future__ import annotations
 
 import argparse
 import json
+import threading
+import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -93,11 +95,47 @@ def load_patients() -> dict[str, list[dict]]:
     return patients
 
 
+class CohortForecasts:
+    """Latest-visit forecast of every patient for the clinic view: computed once per loaded model, in the background."""
+
+    def __init__(self, model, patients: dict[str, list[dict]]):
+        self.model, self.patients = model, patients
+        self.id = uuid.uuid4().hex  # lets the page drop rows cached from an earlier server run
+        self.rows: list[dict] = []
+        self.failed = 0
+        self._lock = threading.Lock()
+        self._thread: threading.Thread | None = None
+
+    def start(self) -> None:
+        with self._lock:
+            if self._thread is None:
+                self._thread = threading.Thread(target=self._run, daemon=True)
+                self._thread.start()
+
+    def wait(self) -> None:
+        self.start()
+        self._thread.join()
+
+    def _run(self) -> None:
+        for pid, visits in list(self.patients.items()):
+            try:
+                f = self.model.predict(sorted(visits, key=lambda v: v["visit_day"]))
+                self.rows.append({
+                    "patient": {"patient_id": pid, "synthetic": visits[0]["synthetic"], "n_visits": len(visits),
+                                "onset": visits[0]["onset"]},
+                    "forecast": {**{e: {k: f[e][k] for k in ("median_days", "p90_days")} for e in ("nutrition", "niv")},
+                                 "p_resp_first": f["p_resp_first"], "act_before_day": f["act_before_day"]},
+                })
+            except Exception:  # one bad record must not stop the list; it is counted and shown
+                self.failed += 1
+
+
 def create_app(model=None, patients: dict[str, list[dict]] | None = None) -> FastAPI:
     patients = load_patients() if patients is None else patients
     current = {"patient_id": next(iter(patients), None)}  # the patient on screen, for sensor readings
     latest = {"seq": 0, "patient_id": None, "received_at": None}  # last NeckSense reading, for the live dashboard
     app = FastAPI(title="ALS Compass API (research prototype)")
+    app.state.cohort = None if model is None else CohortForecasts(model, patients)
 
     @app.exception_handler(RequestValidationError)
     async def bad_request(_: Request, exc: RequestValidationError) -> JSONResponse:
@@ -121,6 +159,16 @@ def create_app(model=None, patients: dict[str, list[dict]] | None = None) -> Fas
     def list_patients() -> list[dict]:
         return [{"patient_id": pid, "synthetic": v[0]["synthetic"], "n_visits": len(v), "onset": v[0]["onset"]}
                 for pid, v in patients.items()]
+
+    @app.get("/api/cohort")
+    def cohort(offset: int = Query(0, ge=0)) -> dict:
+        """Triage rows from `offset` on; poll until done + failed == total. Does not change the current patient."""
+        c = app.state.cohort
+        if c is None:
+            raise HTTPException(404, "no model: the page forecasts patient by patient")
+        c.start()
+        done = len(c.rows)
+        return {"id": c.id, "total": len(c.patients), "done": done, "failed": c.failed, "rows": c.rows[offset:done]}
 
     @app.get("/api/patients/{patient_id}")
     def get_patient(patient_id: str) -> dict:
@@ -213,7 +261,10 @@ def main() -> None:
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--port", type=int, default=8000)
     args = ap.parse_args()
-    uvicorn.run(create_app(_model_or_none()), host=args.host, port=args.port)
+    app = create_app(_model_or_none())
+    if app.state.cohort:
+        app.state.cohort.start()  # ready before anyone opens the clinic view
+    uvicorn.run(app, host=args.host, port=args.port)
 
 
 if __name__ == "__main__":
