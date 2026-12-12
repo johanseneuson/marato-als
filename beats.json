@@ -78,5 +78,13 @@
   "branch": "",
   "text": "shipped #197",
   "at": "2026-12-12T15:16:04.542Z"
+ },
+ "Joan · marato-als-lane2": {
+  "who": "Joan (claude 2)",
+  "lane": "marato-als-lane2",
+  "ticket": 225,
+  "branch": "joan/t225-guideline-checklist-backend-ap",
+  "text": "claimed #225",
+  "at": "2026-12-12T16:17:12.593Z"
  }
 }
