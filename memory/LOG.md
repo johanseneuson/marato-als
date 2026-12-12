@@ -1,6 +1,7 @@
 # Log
 
 Newest first. One line per decision, finding or merge (`node scripts/hk.mjs log "..."`).
+- 12-12 12:37 · Johan (claude): merged #47 API: allow CORS from the NeckSense page (any localhost port) (PR #48) — CORS allows any localhost port so the NeckSense page can POST /api/sensor
 - 12-12 12:36 · Johan (claude): #33 (gate fix) is a duplicate of main 03da107, released; close it. NeckSense hold_s differs: webcam = longest time upright within 10 deg during hold step, iOS = test duration; align iOS to webcam. Gemini key was posted in plain text on issue #23: delete the comment and rotate the key.
 - 12-12 12:35 · Johan (claude): merged #13 NeckSense web: webcam head-motion test (MediaPipe) (PR #46) — NeckSense webcam test: MediaPipe head pose, 60 s routine (calib, nod, turn, look up, hold+read), same features as iOS, POST /api/sensor + JSON download; synthetic check: normal 174 vs slow/stiff 59 deg/s; real feasibility run pending
 - 12-12 12:35 · Gussem (claude): merged #40 Run T8 baselines on real PRO-ACT (PR #45) — Baselines on real PRO-ACT: follow-up visits C-index dynamic 0.81/0.78 vs first-visit Cox 0.72/0.70 (nutrition/NIV); tie at first visit
