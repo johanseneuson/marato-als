@@ -50,8 +50,7 @@ struct ContentView: View {
             .safeAreaInset(edge: .bottom) { actions }
             .toolbar(.hidden, for: .navigationBar)
             .sheet(isPresented: $showSettings) {
-                SettingsView(rec: rec, voice: voice, seconds: $seconds, apiBase: $apiBase, patientCode: $patientCode,
-                             holdSeconds: holdSeconds)
+                SettingsView(rec: rec, voice: voice, seconds: $seconds, apiBase: $apiBase, holdSeconds: holdSeconds)
             }
         }
         .overlay {
@@ -66,6 +65,8 @@ struct ContentView: View {
             } else if askingCode {
                 CodeView(patientCode: $patientCode, apiBase: $apiBase) {
                     withAnimation(.easeInOut(duration: 0.3)) { askingCode = false }
+                } onBack: {
+                    withAnimation(.easeInOut(duration: 0.3)) { welcomed = false }
                 }
                 .transition(.move(edge: .trailing))
             }
@@ -174,8 +175,7 @@ struct ContentView: View {
         if !voiceStatus.isEmpty { Text(voiceStatus).foregroundStyle(Color.red_) }
         if features != nil || turnFeatures != nil || syllableRate != nil {
             Button("Envia a ALS Compass") { Task { await send() } }.buttonStyle(BigButton())
-            Text(patientCode.isEmpty ? "Sense codi de pacient: afegeix-lo a Configuració."
-                 : "S'enviarà amb el codi \(patientCode.prefix(3)) \(patientCode.suffix(3)).")
+            Text("S'enviarà amb el codi \(patientCode.prefix(3)) \(patientCode.suffix(3)).")
                 .font(.footnote).foregroundStyle(Color.dim)
         }
         if features != nil {
@@ -452,11 +452,11 @@ struct ContentView: View {
         do {
             var reading = SensorReading(nod: features, turn: turnFeatures,
                                         ddkRate: syllableRate, ddkIrregularity: syllableIrregularity)
-            reading.code = patientCode.isEmpty ? nil : patientCode
+            reading.code = patientCode
             try await SensorClient.send(reading, baseURL: apiBase)
             sendStatus = "Enviat ✓"
         } catch is UnknownCode {
-            sendStatus = "No s'ha pogut enviar: el codi ja no és vàlid. Canvia'l a Configuració."
+            sendStatus = "No s'ha pogut enviar: el codi ja no és vàlid. Tanca l'app i torna'l a escriure."
         } catch {
             sendStatus = "No s'ha pogut enviar: \(error.localizedDescription). Comprova l'adreça i que l'API està en marxa."
         }

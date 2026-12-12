@@ -1,10 +1,12 @@
 import SwiftUI
 
-/// Asked once: the 6-digit code the doctor gave, so each test reaches the right patient page. It holds no personal data.
+/// The 6-digit code the doctor gave, so each test reaches the right patient page. It holds no personal data.
+/// There is no way past this screen without a code the server accepts.
 struct CodeView: View {
     @Binding var patientCode: String
     @Binding var apiBase: String
     let onDone: () -> Void
+    let onBack: () -> Void
 
     @State private var typed = ""
     @State private var problem = ""
@@ -46,7 +48,7 @@ struct CodeView: View {
                     .buttonStyle(BigButton())
                     .disabled(typed.count != 6 || checking)
                     .opacity(typed.count == 6 ? 1 : 0.4)
-                Button("Ara no", action: onDone).buttonStyle(BigButton(filled: false))
+                Button("Enrere", action: onBack).buttonStyle(BigButton(filled: false))
             }
             .padding(.horizontal, 20)
             .padding(.vertical, 12)
