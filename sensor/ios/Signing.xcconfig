@@ -1,0 +1,2 @@
+// Committed; your Apple team goes in Local.xcconfig (not in git): DEVELOPMENT_TEAM = XXXXXXXXXX
+#include? "Local.xcconfig"

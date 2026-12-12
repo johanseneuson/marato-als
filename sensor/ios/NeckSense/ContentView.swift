@@ -1,23 +1,62 @@
 import SwiftUI
 
 struct ContentView: View {
+    private enum Step: String { case idle, connecting, ready, moveIntro, moving, holdIntro, holding, finished }
+
     @StateObject private var rec = MotionRecorder()
+    @StateObject private var voice = VoiceGuide()
     @AppStorage("apiBase") private var apiBase = "http://192.168.1.10:8000"
     @AppStorage("moveSeconds") private var seconds = 15.0
     private let holdSeconds = 20.0
     @State private var plane: TaskPlane = .pitch
+    @State private var step = Step.idle
+    @State private var remaining = 0
+    @State private var test: Task<Void, Never>?
     @State private var features: NeckFeatures?
     @State private var sendStatus = ""
+
+    private var running: Bool { step != .idle && step != .finished }
 
     var body: some View {
         NavigationStack {
             Form {
                 Section("Test") {
-                    Picker("Movement", selection: $plane) {
-                        ForEach(TaskPlane.allCases) { Text($0.label).tag($0) }
+                    ExerciseAnimation(movement: movement).frame(maxWidth: .infinity)
+                    if !voice.text.isEmpty { Text(voice.text).font(.title3.weight(.semibold)) }
+                    if step == .moving || step == .holding {
+                        Text("\(remaining) s").font(.system(size: 44, weight: .bold).monospacedDigit())
+                            .frame(maxWidth: .infinity)
                     }
-                    Stepper("Movement step: \(Int(seconds)) s, then hold \(Int(holdSeconds)) s", value: $seconds, in: 10...60, step: 5)
-                    Text(instructions).font(.footnote).foregroundStyle(.secondary)
+                    if step == .connecting { Text("Waiting for the AirPods…").foregroundStyle(.secondary) }
+                    if voice.usesFallback {
+                        Text("No Catalan voice on this phone: using Spanish.").font(.footnote).foregroundStyle(.orange)
+                    }
+                    HStack {
+                        Button { voice.muted.toggle() } label: {
+                            Label(voice.muted ? "Voice off" : "Voice on", systemImage: voice.muted ? "speaker.slash" : "speaker.wave.2")
+                        }
+                        Spacer()
+                        Button { voice.repeatLast() } label: { Label("Repeat", systemImage: "arrow.counterclockwise") }
+                            .disabled(voice.text.isEmpty)
+                    }
+                    .buttonStyle(.borderless)
+                }
+
+                Section {
+                    if running {
+                        Button("Stop", role: .destructive) { stop() }
+                    } else {
+                        Button("Start test (sit still, look ahead)") { start() }
+                    }
+                }
+
+                if !running {
+                    Section("Settings") {
+                        Picker("Movement", selection: $plane) {
+                            ForEach(TaskPlane.allCases) { Text($0.label).tag($0) }
+                        }
+                        Stepper("Movement step: \(Int(seconds)) s, then hold \(Int(holdSeconds)) s", value: $seconds, in: 10...60, step: 5)
+                    }
                 }
 
                 Section("AirPods") {
@@ -30,26 +69,7 @@ struct ContentView: View {
                     }
                     LabeledContent("Pitch / Yaw / Roll",
                                    value: String(format: "%.0f° / %.0f° / %.0f°", rec.live.pitch, rec.live.yaw, rec.live.roll))
-                    if rec.state == .recording {
-                        ProgressView(value: min(rec.elapsed / (seconds + holdSeconds), 1)) {
-                            Text("Recording… \(Int(rec.elapsed)) s")
-                        }
-                        Text(rec.elapsed < seconds
-                             ? (plane == .pitch ? "Step 1: nod down and up" : "Step 1: turn left and right")
-                             : "Step 2: hold your head upright and read aloud").font(.headline)
-                    }
                     if case .error(let msg) = rec.state { Text(msg).foregroundStyle(.red) }
-                }
-
-                Section {
-                    if rec.state == .recording || rec.state == .waitingForAirPods {
-                        Button("Stop", role: .destructive) { rec.stop(); compute() }
-                    } else {
-                        Button("Start test (sit still, look ahead)") {
-                            features = nil; sendStatus = ""
-                            rec.start(seconds: seconds + holdSeconds)
-                        }
-                    }
                 }
 
                 if features == nil && !sendStatus.isEmpty {
@@ -78,20 +98,101 @@ struct ContentView: View {
                 }
             }
             .navigationTitle("NeckSense")
-            .onChange(of: rec.state) { s in if s == .done { compute() } }
         }
     }
 
-    private var instructions: String {
-        plane == .pitch
-            ? "Sit upright. First nod down and up, as far and as fast as is comfortable; then hold your head upright and read aloud."
-            : "Sit upright. First turn your head left and right, as far and as fast as is comfortable; then hold it upright and read aloud."
+    private var movement: ExerciseAnimation.Movement {
+        if step == .holdIntro || step == .holding { return .hold }
+        return plane == .pitch ? .nod : .turn
     }
 
-    private func compute() {
-        features = NeckMath.features(rec.samples.filter { $0.t < seconds },
-                                     hold: rec.samples.filter { $0.t >= seconds }, plane: plane)
-        if features == nil && !rec.samples.isEmpty { sendStatus = "Recording too short: finish both steps." }
+    private func start() {
+        features = nil
+        sendStatus = ""
+        step = .connecting
+        UIApplication.shared.isIdleTimerDisabled = true  // the screen must not lock during the test
+        test = Task { @MainActor in await run() }
+    }
+
+    private func stop() {
+        test?.cancel()
+        voice.stop()
+        rec.stop()
+        end(.idle)
+        sendStatus = "Test stopped: no result."
+    }
+
+    private func end(_ to: Step) {
+        step = to
+        UIApplication.shared.isIdleTimerDisabled = false
+    }
+
+    /// The guided test. Each measurement window starts only after its spoken instruction has finished.
+    @MainActor private func run() async {
+        rec.start(seconds: 600)
+        while rec.state == .waitingForAirPods { if await pause(0.1) == false { return } }
+        guard rec.state == .recording else { return end(.idle) }
+
+        step = .ready
+        await voice.say(voice.phrases.ready)
+        guard await pause(1) else { return abort() }
+        rec.zero()
+
+        step = .moveIntro
+        rec.phaseLabel = "instruction"
+        await voice.say(plane == .pitch ? voice.phrases.nod : voice.phrases.turn)
+        guard !Task.isCancelled else { return }
+        let moveStart = rec.elapsed
+        step = .moving
+        rec.phaseLabel = "movement"
+        guard await measure(seconds) else { return abort() }
+        let moveEnd = rec.elapsed
+
+        step = .holdIntro
+        rec.phaseLabel = "instruction"
+        await voice.say(voice.phrases.holdAndRepeat)
+        guard !Task.isCancelled else { return }
+        let holdStart = rec.elapsed
+        step = .holding
+        rec.phaseLabel = "hold"
+        guard await measure(holdSeconds) else { return abort() }
+
+        rec.stop()
+        let moving = rec.samples.filter { $0.t >= moveStart && $0.t < moveEnd }
+        let holding = rec.samples.filter { $0.t >= holdStart }
+        features = NeckMath.features(moving, hold: holding, plane: plane)
+        log("windows: movement \(moving.count) samples, hold \(holding.count) samples")
+        if let f = features {
+            log(String(format: "features: peak=%.1f smooth=%.2f offplane=%.2f hold=%.1f",
+                       f.neck_peak_vel_dps, f.neck_smoothness, f.neck_offplane_ratio, f.hold_s))
+        } else {
+            sendStatus = "Recording too short: finish both steps."
+        }
+        end(.finished)
+        await voice.say(voice.phrases.done)
+    }
+
+    /// False if the test was stopped (the caller must not touch anything else).
+    private func pause(_ s: Double) async -> Bool {
+        (try? await Task.sleep(nanoseconds: UInt64(s * 1e9))) != nil
+    }
+
+    /// Count down a measurement window. False if it was stopped or the AirPods dropped.
+    private func measure(_ total: Double) async -> Bool {
+        for left in stride(from: Int(total), to: 0, by: -1) {
+            remaining = left
+            guard await pause(1), rec.state == .recording else { return false }
+        }
+        return true
+    }
+
+    /// The AirPods stopped sending (the recorder shows why). A pressed Stop has already cleaned up.
+    private func abort() {
+        guard !Task.isCancelled else { return }
+        voice.stop()
+        rec.stop()
+        end(.idle)
+        sendStatus = "Test interrupted: no result."
     }
 
     private func send(_ f: NeckFeatures) async {

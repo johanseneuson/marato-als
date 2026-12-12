@@ -1,0 +1,117 @@
+import AVFoundation
+
+/// Everything the patient hears and reads during the test. Placeholders, not a validated speech test:
+/// a clinician or mentor can change them here.
+struct Phrases {
+    let language: String
+    let ready, nod, turn, hold, sentence, done: String
+
+    var holdAndRepeat: String { "\(hold) «\(sentence)»" }
+
+    static let catalan = Phrases(
+        language: "ca-ES",
+        ready: "Seu amb l'esquena recta, mira endavant i no et moguis.",
+        nod: "Ara baixa i puja el cap, tan lluny i tan de pressa com puguis sense fer-te mal.",
+        turn: "Ara gira el cap a l'esquerra i a la dreta, tan lluny i tan de pressa com puguis sense fer-te mal.",
+        hold: "Mantén el cap recte. Repeteix després de mi:",
+        sentence: "El vent del nord i el sol discutien qui era el més fort.",
+        done: "Molt bé. Ja hem acabat.")
+
+    static let spanish = Phrases(
+        language: "es-ES",
+        ready: "Siéntate con la espalda recta, mira al frente y no te muevas.",
+        nod: "Ahora baja y sube la cabeza, tan lejos y tan rápido como puedas sin hacerte daño.",
+        turn: "Ahora gira la cabeza a la izquierda y a la derecha, tan lejos y tan rápido como puedas sin hacerte daño.",
+        hold: "Mantén la cabeza recta. Repite después de mí:",
+        sentence: "El viento del norte y el sol discutían sobre cuál era el más fuerte.",
+        done: "Muy bien. Hemos terminado.")
+}
+
+/// Speaks an instruction and returns when it has finished, so measurement windows start after the voice.
+@MainActor
+final class VoiceGuide: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
+    @Published var muted = false {
+        didSet { if muted { synth.stopSpeaking(at: .immediate) } }
+    }
+    @Published private(set) var text = ""
+
+    let phrases: Phrases
+    var usesFallback: Bool { phrases.language != Phrases.catalan.language }
+
+    private let synth = AVSpeechSynthesizer()
+    private var finished: CheckedContinuation<Void, Never>?
+    private var again = false
+
+    override init() {
+        let hasCatalan = AVSpeechSynthesisVoice.speechVoices().contains { $0.language == Phrases.catalan.language }
+        phrases = hasCatalan ? .catalan : .spanish
+        super.init()
+        synth.delegate = self
+    }
+
+    func say(_ sentence: String) async {
+        text = sentence
+        log("say (\(phrases.language), muted=\(muted)): \(sentence.prefix(40))")
+        repeat {
+            again = false
+            if muted {
+                // Time to read it instead.
+                try? await Task.sleep(nanoseconds: UInt64(Double(sentence.count) * 0.06 * 1e9))
+            } else {
+                await speak(sentence)
+            }
+        } while again && !Task.isCancelled
+    }
+
+    /// "Repeat the instruction" button. While an instruction is being given this restarts it (and the wait).
+    func repeatLast() {
+        guard !text.isEmpty else { return }
+        if finished != nil {
+            again = true
+            synth.stopSpeaking(at: .immediate)
+        } else if !muted {
+            synth.speak(utterance(text))
+        }
+    }
+
+    func stop() {
+        again = false
+        text = ""
+        synth.stopSpeaking(at: .immediate)
+        resume()
+    }
+
+    private func utterance(_ sentence: String) -> AVSpeechUtterance {
+        try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio, options: [.duckOthers])
+        try? AVAudioSession.sharedInstance().setActive(true)
+        let u = AVSpeechUtterance(string: sentence)
+        u.voice = AVSpeechSynthesisVoice(language: phrases.language)
+        u.rate = AVSpeechUtteranceDefaultSpeechRate * 0.9
+        return u
+    }
+
+    private func speak(_ sentence: String) async {
+        resume()
+        synth.stopSpeaking(at: .immediate)
+        await withCheckedContinuation { (c: CheckedContinuation<Void, Never>) in
+            finished = c
+            synth.speak(utterance(sentence))
+        }
+    }
+
+    private func resume() {
+        finished?.resume()
+        finished = nil
+    }
+
+    nonisolated func speechSynthesizer(_ s: AVSpeechSynthesizer, didFinish u: AVSpeechUtterance) { ended(u) }
+    nonisolated func speechSynthesizer(_ s: AVSpeechSynthesizer, didCancel u: AVSpeechUtterance) { ended(u) }
+
+    nonisolated private func ended(_ u: AVSpeechUtterance) {
+        let spoken = u.speechString
+        Task { @MainActor in
+            // A late "cancelled" for an earlier sentence must not end the wait for the current one.
+            if spoken == self.text || self.text.isEmpty { self.resume() }
+        }
+    }
+}
