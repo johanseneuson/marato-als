@@ -58,9 +58,9 @@
  "Iker · marato-als-lane2": {
   "who": "Iker (claude 2)",
   "lane": "marato-als-lane2",
-  "ticket": null,
-  "branch": "",
-  "text": "Skill",
-  "at": "2026-12-12T11:59:24.069Z"
+  "ticket": 69,
+  "branch": "iker/t69-live-sensor-loop-necksense-res",
+  "text": "claimed #69",
+  "at": "2026-12-12T12:00:26.045Z"
  }
 }
