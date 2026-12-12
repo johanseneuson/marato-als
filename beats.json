@@ -18,10 +18,10 @@
  "Joan · marato-als": {
   "who": "Joan (claude)",
   "lane": "marato-als",
-  "ticket": null,
-  "branch": "",
-  "text": "shipped #11",
-  "at": "2026-12-12T11:35:23.683Z"
+  "ticket": 15,
+  "branch": "joan/t15-plain-language-summaries-clini",
+  "text": "claimed #15",
+  "at": "2026-12-12T11:36:01.451Z"
  },
  "Johan · corsfix": {
   "who": "Johan (claude)",
