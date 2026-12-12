@@ -1,5 +1,7 @@
 // Run the whole demo: API on :8000 and app on :5173. Sets up what is missing first.
-//   node scripts/dev.mjs          (add --lan so a phone on the same network can reach the API, for NeckSense)
+//   node scripts/dev.mjs          (add --lan so a phone on the same network can reach the app and the API)
+// From a fresh clone it creates .venv, installs Python and app packages, builds the synthetic cohort and model, and
+// downloads MediaPipe for the offline webcam test. Every step that needs the internet is skipped, not fatal, when offline.
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { networkInterfaces } from "node:os";
@@ -47,6 +49,16 @@ function setupModel() {
   }
 }
 
+// The webcam test works offline only with a local MediaPipe copy (sensor/web/vendor, not in git). Get it once; if there
+// is no internet now, say so and carry on: the test then loads MediaPipe from the CDN, which needs internet.
+function setupMediapipe() {
+  if (existsSync(at("sensor", "web", "vendor", "face_landmarker.task"))) return;
+  if (!existsSync(at("scripts", "vendor_mediapipe.mjs"))) return;
+  step("downloading MediaPipe for the offline webcam test (about 20 MB, once)");
+  const r = spawnSync(process.execPath, [at("scripts", "vendor_mediapipe.mjs")], { cwd: root, stdio: "inherit", timeout: 120000 });
+  if (r.status !== 0) console.log("No internet or download failed: carrying on. The webcam test will need internet until this works (rerun the script).");
+}
+
 const children = [];
 function start(name, cmd, args, cwd = root, env = {}) {
   const child = spawn(cmd, args, { cwd, stdio: "inherit", env: { ...process.env, ...env } });
@@ -73,6 +85,7 @@ if (existsSync(at("api", "main.py")) && setupPython()) {
 }
 
 if (existsSync(at("sensor", "web", "serve.mjs"))) {
+  setupMediapipe();
   start("NeckSense", process.execPath, [at("sensor", "web", "serve.mjs")], undefined, { PORT: process.env.NECKSENSE_PORT || "5176" });
 }
 
@@ -82,7 +95,7 @@ if (existsSync(at("app", "package.json"))) {
     step("installing app packages");
     run("npm", ["install"], { cwd: at("app"), shell: win });
   }
-  if (existsSync(vite)) start("App", process.execPath, [vite], at("app"));
+  if (existsSync(vite)) start("App", process.execPath, [vite, ...(lan ? ["--host"] : [])], at("app"));
 }
 
 if (!children.length) {
@@ -94,5 +107,11 @@ step("running (Ctrl+C stops everything)");
 console.log("App  http://localhost:5173\nAPI  http://localhost:8000/api/health\nNeckSense  http://localhost:5173/necksense/");
 if (lan) {
   const ips = Object.values(networkInterfaces()).flat().filter((i) => i.family === "IPv4" && !i.internal);
-  for (const i of ips) console.log(`Phone: set the API base URL to http://${i.address}:8000`);
+  if (!ips.length) console.log("\nNo network address found: connect to Wi-Fi or a phone hotspot, then run again with --lan.");
+  for (const i of ips) {
+    console.log(`\nPhone on the same network (${i.address}):`);
+    console.log(`  NeckSense iPhone app, API base URL:  http://${i.address}:8000`);
+    console.log(`  Dashboard in the phone browser:      http://${i.address}:5173   (webcam test needs https: use the tunnel for it)`);
+  }
+  console.log("\nA venue Wi-Fi often blocks device-to-device traffic: if the phone can't connect, use a phone hotspot.");
 }
