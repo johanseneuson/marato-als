@@ -45,9 +45,10 @@ export const getPatients = () =>
 export const getVisits = (id: string) =>
   call<{ visits: Visit[] }>(`/api/patients/${encodeURIComponent(id)}`, () => ({ visits: mockPatients.get(id) ?? [] }));
 
-export const getForecast = (visits: Visit[]) =>
+// lang: the API writes summary_clinician/summary_family in en, es or ca. Offline the fixture notes stay in English.
+export const getForecast = (visits: Visit[], lang: "en" | "es" | "ca" = "en") =>
   call<Forecast>(
-    "/api/forecast",
+    `/api/forecast?lang=${lang}`,
     () => {
       const last = visits[visits.length - 1];
       return { ...(forecastExample as unknown as Forecast), patient_id: last.patient_id, as_of_day: last.visit_day, model: "mock" };
