@@ -20,7 +20,8 @@ predicts tube placement within 6 months, once, from 263 patients.
 - **NeckSense, live.** A 60-second neck movement test on any phone or laptop camera (MediaPipe), or with AirPods on
   iPhone. It measures speed, smoothness, off-axis wobble and how long the head stays upright, after Pancani et al. 2017.
   Neck flexor weakness goes with lower lung function (Pavey et al. 2026). The result appears on the clinic dashboard by
-  itself within seconds and the forecast refreshes. A 3D head replays the test against "ghost heads" from earlier visits.
+  itself within seconds, next to the forecast. The forecast does not use it yet: no ALS cohort has both sensor and
+  outcome data, so it stays a separate, exploratory measurement. A 3D head replays the test against "ghost heads" from earlier visits.
 - **Passive monitoring (simulated).** A month of everyday head-turn data from the AirPods people already wear, compared
   with the person's own baseline. A slow decline triggers an alert that asks for the 60-second test. Labelled synthetic:
   no real everyday data exists yet.
