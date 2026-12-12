@@ -30,7 +30,8 @@ No XcodeGen? Make a new Xcode project (iOS App, SwiftUI, name NeckSense), delete
    In the app, set **API base URL** to `http://<that IP>:8000`. Phone and laptop must be on the same Wi-Fi
    (the eduroam network often blocks device-to-device traffic, so use a phone hotspot instead).
 2. Sit upright, look straight ahead and press **Start**. That pose becomes zero, so yaw is recalibrated on every test.
-3. Nod down and up (or turn left and right if you picked that) as far and as fast as is comfortable, until the 30 s timer ends.
+3. Step 1 (15 s): nod down and up (or turn left and right if you picked that) as far and as fast as is comfortable.
+   Step 2 (20 s): hold your head upright and read aloud. The screen says which step you're in.
 4. Check the features, then press **Send to ALS Compass**. Use **Export raw samples (CSV)** for the paper's feasibility data.
 
 ## Features (must match the webcam test, sensor/web)
@@ -40,7 +41,7 @@ Orientation relative to the start pose, in degrees, unwrapped and smoothed with 
 | `neck_peak_vel_dps` | 95th percentile of the absolute angular velocity in the task plane (pitch for nodding, yaw for turning), in °/s |
 | `neck_smoothness` | log dimensionless jerk of the task-plane velocity: `-ln(T³/v_peak² · ∫ (d²v/dt²)² dt)`. Closer to 0 means smoother. This is the LDLJ metric from Balasubramanian et al. 2015 `[unconfirmed citation, verify]` |
 | `neck_offplane_ratio` | RMS of the off-plane angular speed divided by the RMS of the task-plane velocity |
-| `hold_s` | test duration, in seconds |
+| `hold_s` | longest continuous time pitch and roll stay within 10° of upright during the hold step, in seconds |
 
 The app's source files:
 - `NeckFeatures.swift`: the maths, pure Swift with no frameworks
@@ -48,4 +49,4 @@ The app's source files:
 - `SensorClient.swift`: sends the POST
 - `ContentView.swift`: the UI
 
-**Not tested yet:** this was written on Windows without Xcode. Expect possible small compile fixes the first time.
+**Build status:** compiles for iOS with Xcode 27.2. Not yet run on a phone with AirPods.

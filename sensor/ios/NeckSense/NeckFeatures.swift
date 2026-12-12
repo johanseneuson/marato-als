@@ -13,7 +13,7 @@ struct NeckFeatures: Codable {
     let neck_peak_vel_dps: Double     // 95th percentile |angular velocity| in the task plane, deg/s
     let neck_smoothness: Double       // log dimensionless jerk of the task-plane velocity (closer to 0 = smoother)
     let neck_offplane_ratio: Double   // RMS off-plane velocity / RMS task-plane velocity (0 = perfectly in plane)
-    let hold_s: Double                // test duration, s
+    let hold_s: Double                // longest time upright (pitch and roll within 10°) during the hold step, s
 }
 
 /// Which plane the patient moves in. Default test: nodding (flexion/extension), the movement neck weakness hits first.
@@ -78,9 +78,23 @@ enum NeckMath {
         return (1..<y.count).reduce(0) { $0 + 0.5 * (y[$1] + y[$1 - 1]) * (t[$1] - t[$1 - 1]) }
     }
 
-    /// Features from a recording. Returns nil if too short (< 2 s or < 20 samples).
-    static func features(_ s: [HeadSample], plane: TaskPlane = .pitch) -> NeckFeatures? {
-        guard s.count >= 20, let t0 = s.first?.t, let t1 = s.last?.t, t1 - t0 >= 2 else { return nil }
+    /// Longest continuous time the head stays within `tol` degrees of upright. Same as holdSeconds in sensor/web.
+    static func holdSeconds(_ s: [HeadSample], tol: Double = 10) -> Double {
+        var best = 0.0
+        var start: Double?
+        for x in s {
+            let ok = abs(x.pitch) <= tol && abs(x.roll) <= tol
+            if ok && start == nil { start = x.t }
+            if !ok, let t0 = start { best = max(best, x.t - t0); start = nil }
+        }
+        if let t0 = start, let end = s.last { best = max(best, end.t - t0) }
+        return best
+    }
+
+    /// Movement features from the movement step `s`, hold time from the hold step.
+    /// Returns nil if either step is too short (movement: < 2 s or < 20 samples).
+    static func features(_ s: [HeadSample], hold: [HeadSample], plane: TaskPlane = .pitch) -> NeckFeatures? {
+        guard hold.count >= 20, s.count >= 20, let t0 = s.first?.t, let t1 = s.last?.t, t1 - t0 >= 2 else { return nil }
         let t = s.map { $0.t }
         let pitch = smooth(unwrap(s.map { $0.pitch }))
         let yaw = smooth(unwrap(s.map { $0.yaw }))
@@ -108,6 +122,6 @@ enum NeckMath {
         return NeckFeatures(neck_peak_vel_dps: peak,
                             neck_smoothness: ldlj,
                             neck_offplane_ratio: mainRms > 0 ? rms(vOff) / mainRms : 0,
-                            hold_s: T)
+                            hold_s: holdSeconds(hold))
     }
 }
