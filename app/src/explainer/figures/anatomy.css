@@ -1,0 +1,114 @@
+/* Fig. 1 Operable anatomy — Anima / Anatomy framed card style */
+.anat-card {
+  background: #f6f6f5;
+}
+
+.anat-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 12px;
+}
+
+.anat-seg {
+  display: inline-flex;
+  border: 1px solid #e5e5e5;
+  border-radius: 4px;
+  background: #ffffff;
+  overflow: hidden;
+}
+
+.anat-seg button {
+  border: 0;
+  background: transparent;
+  padding: 5px 12px;
+  font-size: 13px;
+  color: #55534d;
+  cursor: pointer;
+}
+
+.anat-seg button + button {
+  border-left: 1px solid #e5e5e5;
+}
+
+.anat-seg button.on {
+  background: #1a1a1a;
+  color: #ffffff;
+  font-weight: 500;
+}
+
+.anat-slider-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1 1 220px;
+  min-width: 180px;
+}
+
+.anat-slider-wrap input[type="range"] {
+  flex: 1;
+  accent-color: #1a1a1a;
+  cursor: pointer;
+}
+
+.anat-mo {
+  min-width: 44px;
+  text-align: right;
+  font-weight: 600;
+  color: #1a1a1a;
+}
+
+.anat-pause {
+  margin-left: auto;
+}
+
+.anat-stage {
+  background: #ffffff;
+  border: 1px solid #e5e5e5;
+  border-radius: 4px;
+  padding: 10px 12px 12px;
+}
+
+.anat-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.anat-part {
+  cursor: pointer;
+  outline: none;
+  transition: opacity 0.18s ease;
+}
+
+.anat-part:hover,
+.anat-part:focus-visible,
+.anat-part.is-active {
+  filter: drop-shadow(0 0 0.5px #1a1a1a);
+}
+
+.anat-part:focus-visible path,
+.anat-part:focus-visible rect {
+  stroke: #1a1a1a;
+  stroke-width: 2;
+}
+
+.anat-inspect {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #e5e5e5;
+  font-size: 13px;
+  line-height: 1.45;
+  min-height: 22px;
+}
+
+.anat-readout {
+  margin: 12px 0 10px;
+}
+
+@media (max-width: 520px) {
+  .anat-pause {
+    margin-left: 0;
+  }
+}
