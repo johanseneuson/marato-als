@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { getForecast, getVisits } from "../api";
 import { months } from "../format";
+import Replay, { usePrevious } from "../replay/Replay";
+import { useTween } from "../replay/useTween";
 import type { Forecast, Visit } from "../types";
 import ForecastPanel from "./ForecastPanel";
 import LineChart from "./LineChart";
@@ -19,6 +21,8 @@ export default function PatientView({ id, onOffline }: { id: string; onOffline: 
   const [upTo, setUpTo] = useState(0); // index of the visit the forecast is made from
   const [forecast, setForecast] = useState<Forecast | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const previous = usePrevious(visits, upTo);
+  const moving = useTween(forecast);
 
   useEffect(() => {
     let live = true;
@@ -77,24 +81,17 @@ export default function PatientView({ id, onOffline }: { id: string; onOffline: 
         {(last.synthetic || forecast?.synthetic_data) && <span className="badge">SYNTHETIC DATA</span>}
       </header>
 
-      <nav className="visits" aria-label="Visit the forecast is made from">
-        {visits.map((v, i) => (
-          <button key={v.visit_day} className={i === upTo ? "on" : i < upTo ? "past" : ""} onClick={() => setUpTo(i)}>
-            Visit {i + 1}
-            <small>month {Math.round((v.visit_day - start) / 30.44)}</small>
-          </button>
-        ))}
-      </nav>
+      <Replay visits={visits} upTo={upTo} onChange={setUpTo} forecast={forecast} previous={previous} />
 
       {error && <p className="error">Forecast unavailable: {error}</p>}
       {forecast && (
         <div className="columns">
-          <ForecastPanel forecast={forecast} />
+          <ForecastPanel forecast={moving ?? forecast} previous={previous} />
           <aside>
             <section className="card">
               <h2>What changed since the last visit</h2>
               {forecast.drivers.length ? (
-                <ul className="drivers">
+                <ul className="drivers" key={forecast.as_of_day}>
                   {forecast.drivers.map((d) => (
                     <li key={d.feature}>
                       <span>{d.text}</span>
