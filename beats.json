@@ -2,10 +2,10 @@
  "Johan · marato-als": {
   "who": "Johan (claude 1)",
   "lane": "marato-als",
-  "ticket": 54,
-  "branch": "johan/t54-passive-monitoring-simulator-c",
-  "text": "Sync venv with requirements, rerun failing test",
-  "at": "2026-12-12T11:52:16.698Z"
+  "ticket": null,
+  "branch": "",
+  "text": "shipped #54",
+  "at": "2026-12-12T11:54:40.131Z"
  },
  "Gussem · marato-als": {
   "who": "Gussem (claude 1)",
