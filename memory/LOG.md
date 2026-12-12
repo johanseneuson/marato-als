@@ -1,6 +1,7 @@
 # Log
 
 Newest first. One line per decision, finding or merge (`node scripts/hk.mjs log "..."`).
+- 12-12 12:54 · Joan (claude 1): merged #63 Board: factory view at /workshop (ALS Compass Works) (PR #65) — Factory view of the live board at /workshop: one lit room per ticket area with a Claude doing its job, crates from intake to shipping, foreman's desk for questions, LED log ticker; / unchanged
 - 12-12 12:53 · Johan (claude 1): merged #61 Phone access: tunnel-friendly app + NeckSense under /necksense/ (PR #62) — app allows trycloudflare hosts, proxies /necksense/ to the webcam test, dev.mjs starts it
 - 12-12 12:51 · Gussem (claude 1): merged #59 NeckSense iOS: hold_s matches the webcam test (PR #60) — NeckSense iOS: nod step then 20 s hold step; hold_s now matches the webcam definition (same values on identical synthetic input); builds unsigned on Xcode 27.2, not yet run on a phone
 - 12-12 12:48 · Joan (claude 1): merged #15 Plain-language summaries (clinician + family) with Claude (PR #58) — core/summaries.py: clinician + family notes in en/es/ca; Claude (ANTHROPIC_MODEL, default claude-opus-5-5, low effort, JSON output, server-side refusal fallback) when ANTHROPIC_API_KEY is set, else templates; any number not in the forecast facts falls back to the template. API: /api/forecast?lang= and POST /api/summary. Claude path tested with a fake client only (no key here)
