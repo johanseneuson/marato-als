@@ -6,6 +6,7 @@ import { useTween } from "../replay/useTween";
 import type { Forecast, Visit } from "../types";
 import ForecastPanel from "./ForecastPanel";
 import LineChart from "./LineChart";
+import PassiveCard from "../passive/PassiveCard";
 
 const ThreeCard = lazy(() => import("../three/ThreeCard"));
 
@@ -124,6 +125,8 @@ export default function PatientView({ id, onOffline }: { id: string; onOffline: 
       <Suspense fallback={<section className="card muted">Loading 3D view…</section>}>
         <ThreeCard shown={shown} start={start} />
       </Suspense>
+
+      <PassiveCard patientId={last.patient_id} />
 
       <section className="card">
         <h2>Measurements up to visit {upTo + 1}</h2>
