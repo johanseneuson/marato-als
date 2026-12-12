@@ -82,9 +82,9 @@ enum Syllables {
     /// Median and interquartile range of syllable rate in real VOC-ALS recordings (fixtures/voice_reference.json,
     /// paper/results/T104.md). Italian, one phone model, apparently paced: indicative only.
     static let reference: [(group: String, median: Double, q25: Double, q75: Double)] = [
-        ("Healthy", 2.76, 2.19, 3.27),
-        ("ALS, swallowing normal", 2.66, 2.13, 3.14),
-        ("ALS, early swallowing change", 2.06, 1.63, 2.46),
-        ("ALS, impaired swallowing", 1.50, 1.39, 1.70),
+        ("Persones sanes", 2.76, 2.19, 3.27),
+        ("ELA, deglució normal", 2.66, 2.13, 3.14),
+        ("ELA, canvi inicial de deglució", 2.06, 1.63, 2.46),
+        ("ELA, deglució alterada", 1.50, 1.39, 1.70),
     ]
 }

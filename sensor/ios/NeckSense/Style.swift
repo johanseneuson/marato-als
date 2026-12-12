@@ -62,7 +62,7 @@ struct Countdown: View {
 
     var body: some View {
         VStack(spacing: 6) {
-            Text("Seconds left").font(.footnote).foregroundStyle(Color.dim)
+            Text("Segons restants").font(.footnote).foregroundStyle(Color.dim)
             Text("\(remaining)").font(.system(size: 56, weight: .bold).monospacedDigit()).foregroundStyle(Color.ink)
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
@@ -73,6 +73,6 @@ struct Countdown: View {
             .frame(height: 4)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(remaining) seconds left")
+        .accessibilityLabel("Queden \(remaining) segons")
     }
 }

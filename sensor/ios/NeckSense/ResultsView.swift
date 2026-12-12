@@ -2,20 +2,24 @@ import SwiftUI
 
 typealias SyllableRound = (syllable: String, result: Syllables.Result)
 
-/// The four neck measurements, sent to the dashboard as they are.
+/// The neck measurements of one movement. Those of the up-down one are what is sent to the dashboard.
 struct NeckResults: View {
+    let title: String
     let features: NeckFeatures
+    let showHold: Bool
 
     var body: some View {
         Card {
-            title("Neck movement", .blue_)
-            row("Peak speed", String(format: "%.0f °/s", features.neck_peak_vel_dps), "95th percentile of head speed")
+            heading(title, .blue_)
+            row("Velocitat màxima", String(format: "%.0f °/s", features.neck_peak_vel_dps), "Percentil 95 de la velocitat del cap")
             Rectangle().fill(Color.line).frame(height: 1)
-            row("Smoothness", String(format: "%.1f", features.neck_smoothness), "Log dimensionless jerk; closer to 0 is smoother")
+            row("Fluïdesa", String(format: "%.1f", features.neck_smoothness), "Com més a prop de 0, més fluid (jerk adimensional, log)")
             Rectangle().fill(Color.line).frame(height: 1)
-            row("Off-plane movement", String(format: "%.2f", features.neck_offplane_ratio), "0 means purely in the asked direction")
-            Rectangle().fill(Color.line).frame(height: 1)
-            row("Held upright", String(format: "%.1f s", features.hold_s), "Longest stretch within 10° of the start pose")
+            row("Desviació de l'eix", String(format: "%.2f", features.neck_offplane_ratio), "0 vol dir només en la direcció demanada")
+            if showHold {
+                Rectangle().fill(Color.line).frame(height: 1)
+                row("Cap aguantat", String(format: "%.1f s", features.hold_s), "Temps seguit a menys de 10° de la posició inicial")
+            }
         }
     }
 
@@ -40,20 +44,20 @@ struct VoiceResults: View {
 
     var body: some View {
         Card {
-            title("Voice: pa, ta, ka", .red_)
+            heading("Veu: pa, ta, ka", .red_)
             ForEach(rounds, id: \.syllable) { round in
                 HStack {
                     Text("/\(round.syllable)/")
-                    Text("\(round.result.syllables) heard").font(.footnote).foregroundStyle(.secondary)
+                    Text("\(round.result.syllables) detectades").font(.footnote).foregroundStyle(.secondary)
                     Spacer()
-                    Text(round.result.rate.map { String(format: "%.2f /s", $0) } ?? "too few").monospacedDigit()
+                    Text(round.result.rate.map { String(format: "%.2f /s", $0) } ?? "massa poques").monospacedDigit()
                 }
                 .accessibilityElement(children: .combine)
             }
             if let rate {
                 Rectangle().fill(Color.line).frame(height: 1)
                 HStack(alignment: .firstTextBaseline) {
-                    Text("Syllables per second")
+                    Text("Síl·labes per segon")
                     Spacer()
                     Text(String(format: "%.2f", rate)).font(.largeTitle.weight(.semibold).monospacedDigit())
                         .foregroundStyle(Color.blue_)
@@ -67,7 +71,7 @@ struct VoiceResults: View {
                     }
                     .accessibilityElement(children: .combine)
                 }
-                Text("Blue line: this test. Grey: median and middle half in real VOC-ALS recordings (Italian, one phone, apparently paced, so faster is expected here). Indicative only, not a diagnosis; not used by the forecast.")
+                Text("Línia blava: aquesta prova. Gris: mediana i meitat central en gravacions reals de VOC-ALS (italià, un sol telèfon, sembla que amb ritme marcat, així que aquí s'esperen valors més alts). Només orientatiu, no és un diagnòstic ni entra al pronòstic.")
                     .font(.footnote).foregroundStyle(.secondary)
             }
         }
@@ -89,7 +93,7 @@ struct VoiceResults: View {
 }
 
 /// A square colour key and a heading, as in the dashboard's legends.
-private func title(_ text: String, _ color: Color) -> some View {
+private func heading(_ text: String, _ color: Color) -> some View {
     HStack(spacing: 8) {
         Rectangle().fill(color).frame(width: 8, height: 8)
         Text(text).font(.headline)

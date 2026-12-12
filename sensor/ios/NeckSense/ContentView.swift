@@ -8,11 +8,12 @@ struct ContentView: View {
     @AppStorage("apiBase") private var apiBase = "http://192.168.1.10:8000"
     @AppStorage("moveSeconds") private var seconds = 15.0
     private let holdSeconds = 20.0
-    @State private var plane: TaskPlane = .pitch
+    @State private var plane: TaskPlane = .pitch  // the movement being done: nod first, then turn
     @State private var step = Step.idle
     @State private var remaining = 0
     @State private var test: Task<Void, Never>?
-    @State private var features: NeckFeatures?
+    @State private var features: NeckFeatures?      // nod (up-down): the one sent to the API
+    @State private var turnFeatures: NeckFeatures?  // turn (left-right): shown and exported only
     @State private var sendStatus = ""
     @State private var rounds: [(syllable: String, result: Syllables.Result)] = []
     @State private var voiceStatus = ""
@@ -46,7 +47,7 @@ struct ContentView: View {
             .safeAreaInset(edge: .bottom) { actions }
             .toolbar(.hidden, for: .navigationBar)
             .sheet(isPresented: $showSettings) {
-                SettingsView(rec: rec, voice: voice, plane: $plane, seconds: $seconds, apiBase: $apiBase, holdSeconds: holdSeconds)
+                SettingsView(rec: rec, voice: voice, seconds: $seconds, apiBase: $apiBase, holdSeconds: holdSeconds)
             }
         }
         .tint(.blue_)
@@ -64,7 +65,7 @@ struct ContentView: View {
                 Spacer()
                 if !running {
                     Button { showSettings = true } label: { Image(systemName: "gearshape").foregroundStyle(Color.ink) }
-                        .accessibilityLabel("Settings")
+                        .accessibilityLabel("Configuració")
                 }
             }
             .padding(.horizontal, 20)
@@ -75,10 +76,10 @@ struct ContentView: View {
     }
 
     private var progress: some View {
-        let stage = [Step.moveIntro, .moving].contains(step) ? 1 : [.holdIntro, .holding].contains(step) ? 2
-            : [.voiceIntro, .speaking].contains(step) ? 3 : 0
+        let stage = [Step.moveIntro, .moving].contains(step) ? (plane == .pitch ? 1 : 2)
+            : [.holdIntro, .holding].contains(step) ? 3 : [.voiceIntro, .speaking].contains(step) ? 4 : 0
         return HStack(spacing: 0) {
-            ForEach(Array(["Movement", "Hold", "Voice"].enumerated()), id: \.offset) { i, name in
+            ForEach(Array(["Amunt-avall", "Costats", "Quiet", "Veu"].enumerated()), id: \.offset) { i, name in
                 VStack(spacing: 6) {
                     Text(name).font(.subheadline.weight(stage == i + 1 ? .semibold : .regular))
                         .foregroundStyle(stage == i + 1 ? Color.ink : Color.dim)
@@ -88,16 +89,17 @@ struct ContentView: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(stage == 0 ? "Getting ready" : "Step \(stage) of 3")
+        .accessibilityLabel(stage == 0 ? "Preparant" : "Pas \(stage) de 4")
     }
 
     @ViewBuilder private var startScreen: some View {
-        ExerciseAnimation(movement: movement).frame(height: 230).panel()
-        Companion(message: voice.phrases.greeting)
+        Mascot().frame(height: 260)
+        Text(voice.phrases.greeting).font(.title3.weight(.medium)).multilineTextAlignment(.center)
         VStack(spacing: 0) {
-            numbered(1, plane == .pitch ? "Nod down and up" : "Turn left and right", "\(Int(seconds)) s")
-            numbered(2, "Hold your head upright", "\(Int(holdSeconds)) s")
-            numbered(3, "Say pa, ta, ka", "3 × \(Int(syllableSeconds)) s")
+            numbered(1, "Cap amunt i avall", "\(Int(seconds)) s")
+            numbered(2, "Cap a esquerra i dreta", "\(Int(seconds)) s")
+            numbered(3, "Cap recte i quiet", "\(Int(holdSeconds)) s")
+            numbered(4, "Digues pa, ta, ka", "3 × \(Int(syllableSeconds)) s")
         }
         if case .error(let message) = rec.state { Text(message).foregroundStyle(Color.red_) }
         if !sendStatus.isEmpty { Text(sendStatus).foregroundStyle(Color.red_) }
@@ -108,50 +110,60 @@ struct ContentView: View {
     @ViewBuilder private var stepScreen: some View {
         ExerciseAnimation(movement: movement).frame(height: 250).panel()
         if step == .connecting {
-            Companion(message: rec.hint.isEmpty ? "Waiting for the AirPods…" : rec.hint)
+            Companion(message: rec.hint.isEmpty ? "Esperant els AirPods…" : rec.hint)
         } else {
             Companion(message: voice.text, speaking: voice.speaking)
         }
         if step == .speaking {
             Text(speakingSyllable).font(.system(size: 40, weight: .bold)).foregroundStyle(Color.blue_)
-                .accessibilityLabel("Say \(speakingSyllable) now")
+                .accessibilityLabel("Digues ara \(speakingSyllable)")
         }
         if step == .moving || step == .holding || step == .speaking {
             Countdown(remaining: remaining, total: Int(step == .moving ? seconds : step == .holding ? holdSeconds : syllableSeconds))
         }
         if step == .moving {
-            Text(String(format: "Your head: %.0f°", plane == .pitch ? rec.live.pitch : rec.live.yaw))
+            Text(String(format: "El teu cap: %.0f°", plane == .pitch ? rec.live.pitch : rec.live.yaw))
                 .font(.subheadline.monospacedDigit()).foregroundStyle(Color.dim)
         }
         if step == .holding {
             let upright = abs(rec.live.pitch) <= 10 && abs(rec.live.roll) <= 10
-            Label(upright ? "Upright" : "Lift your head back", systemImage: upright ? "checkmark.circle" : "arrow.up.circle")
+            Label(upright ? "Cap recte" : "Aixeca el cap", systemImage: upright ? "checkmark.circle" : "arrow.up.circle")
                 .font(.title3.weight(.semibold)).foregroundStyle(upright ? Color.green_ : Color.red_)
         }
         if step == .speaking {
-            ProgressView(value: min(micLevel * 3, 1)) { Text("Microphone level").font(.footnote).foregroundStyle(Color.dim) }
+            ProgressView(value: min(micLevel * 3, 1)) { Text("Nivell del micròfon").font(.footnote).foregroundStyle(Color.dim) }
         }
     }
 
     @ViewBuilder private var resultsScreen: some View {
         Companion(message: voice.phrases.results)
         if let f = features {
-            ExerciseAnimation(movement: plane == .pitch ? .nod : .turn, features: f).frame(height: 230).panel()
-            Text("Replay built from your speed, smoothness and off-plane values, in slow motion.")
+            replay(.nod, f)
+            NeckResults(title: "Amunt i avall", features: f, showHold: true)
+        }
+        if let f = turnFeatures {
+            replay(.turn, f)
+            NeckResults(title: "Esquerra i dreta", features: f, showHold: false)
+        }
+        if features != nil {
+            Text("Les repeticions es construeixen amb la velocitat, la fluïdesa i la desviació mesurades, a càmera lenta. A ALS Compass s'envia el moviment amunt i avall.")
                 .font(.footnote).foregroundStyle(Color.dim)
-            NeckResults(features: f)
         }
         if !rounds.isEmpty { VoiceResults(rounds: rounds, rate: syllableRate) }
         if !voiceStatus.isEmpty { Text(voiceStatus).foregroundStyle(Color.red_) }
         if let f = features {
-            Button("Send to ALS Compass") { Task { await send(f) } }.buttonStyle(BigButton())
+            Button("Envia a ALS Compass") { Task { await send(f) } }.buttonStyle(BigButton())
             ShareLink(item: rec.csv(), preview: SharePreview("necksense_raw.csv")) {
-                Label("Export raw samples (CSV)", systemImage: "square.and.arrow.up")
+                Label("Exporta les dades (CSV)", systemImage: "square.and.arrow.up")
             }
             .buttonStyle(BigButton(filled: false))
         }
         if !sendStatus.isEmpty { Text(sendStatus) }
         footer
+    }
+
+    private func replay(_ movement: ExerciseAnimation.Movement, _ f: NeckFeatures) -> some View {
+        ExerciseAnimation(movement: movement, features: f).frame(height: 210).panel()
     }
 
     private func numbered(_ n: Int, _ title: String, _ detail: String) -> some View {
@@ -169,7 +181,7 @@ struct ContentView: View {
     }
 
     private var footer: some View {
-        Text("Research prototype, not a medical device.").font(.footnote).foregroundStyle(Color.dim)
+        Text("Prototip de recerca, no és un producte sanitari.").font(.footnote).foregroundStyle(Color.dim)
     }
 
     /// The buttons that stay at the bottom of the screen.
@@ -177,21 +189,21 @@ struct ContentView: View {
         VStack(spacing: 10) {
             switch step {
             case .idle:
-                Button("Start test") { start() }.buttonStyle(BigButton())
-                Button("Voice test only") { startVoiceOnly() }.buttonStyle(BigButton(filled: false))
+                Button("Comença la prova") { start() }.buttonStyle(BigButton())
+                Button("Només la prova de veu") { startVoiceOnly() }.buttonStyle(BigButton(filled: false))
             case .finished:
-                Button("New test") { reset() }.buttonStyle(BigButton(filled: false))
+                Button("Nova prova") { reset() }.buttonStyle(BigButton(filled: false))
             default:
                 HStack(spacing: 10) {
-                    Button { voice.repeatLast() } label: { Label("Repeat", systemImage: "arrow.counterclockwise") }
+                    Button { voice.repeatLast() } label: { Label("Repeteix", systemImage: "arrow.counterclockwise") }
                         .buttonStyle(BigButton(filled: false))
                         .disabled(voice.text.isEmpty || step == .speaking)  // it would be recorded
                     Button { voice.muted.toggle() } label: {
-                        Label(voice.muted ? "Voice off" : "Voice on", systemImage: voice.muted ? "speaker.slash" : "speaker.wave.2")
+                        Label(voice.muted ? "Sense veu" : "Amb veu", systemImage: voice.muted ? "speaker.slash" : "speaker.wave.2")
                     }
                     .buttonStyle(BigButton(filled: false))
                 }
-                Button(features == nil ? "Stop test" : "Skip voice and see results") { stop() }
+                Button(features == nil ? "Atura la prova" : "Salta la veu i mira els resultats") { stop() }
                     .font(.body.weight(.semibold)).foregroundStyle(Color.red_).frame(minHeight: 44)
             }
         }
@@ -219,7 +231,9 @@ struct ContentView: View {
     }
 
     private func start() {
+        plane = .pitch
         features = nil
+        turnFeatures = nil
         rounds = []
         voiceStatus = ""
         sendStatus = ""
@@ -236,8 +250,9 @@ struct ContentView: View {
         UIApplication.shared.isIdleTimerDisabled = true
         test = Task { @MainActor in
             features = nil
+            turnFeatures = nil
             guard await MicRecorder.allowed() else {
-                voiceStatus = "Microphone not allowed: Settings → NeckSense → Microphone."
+                voiceStatus = "Falta permís de micròfon: Configuració → NeckSense → Micròfon."
                 return end(.idle)
             }
             guard await syllableTest() else { return }
@@ -256,7 +271,7 @@ struct ContentView: View {
             end(.finished)
         } else {
             end(.idle)
-            sendStatus = "Test stopped: no result."
+            sendStatus = "Prova aturada: sense resultat."
         }
     }
 
@@ -277,15 +292,19 @@ struct ContentView: View {
         guard await pause(1) else { return abort() }
         rec.zero()
 
-        step = .moveIntro
-        rec.phaseLabel = "instruction"
-        await voice.say(plane == .pitch ? voice.phrases.nod : voice.phrases.turn)
-        guard !Task.isCancelled else { return }
-        let moveStart = rec.elapsed
-        step = .moving
-        rec.phaseLabel = "movement"
-        guard await measure(seconds) else { return abort() }
-        let moveEnd = rec.elapsed
+        var windows: [TaskPlane: (from: Double, to: Double)] = [:]
+        for movement in [TaskPlane.pitch, .yaw] {
+            plane = movement
+            step = .moveIntro
+            rec.phaseLabel = "instruction"
+            await voice.say(movement == .pitch ? voice.phrases.nod : voice.phrases.turn)
+            guard !Task.isCancelled else { return }
+            let from = rec.elapsed
+            step = .moving
+            rec.phaseLabel = movement == .pitch ? "movement_nod" : "movement_turn"
+            guard await measure(seconds) else { return abort() }
+            windows[movement] = (from, rec.elapsed)
+        }
 
         step = .holdIntro
         rec.phaseLabel = "instruction"
@@ -297,21 +316,27 @@ struct ContentView: View {
         guard await measure(holdSeconds) else { return abort() }
 
         rec.stop()
-        let moving = rec.samples.filter { $0.t >= moveStart && $0.t < moveEnd }
         let holding = rec.samples.filter { $0.t >= holdStart }
-        features = NeckMath.features(moving, hold: holding, plane: plane)
-        log("windows: movement \(moving.count) samples, hold \(holding.count) samples")
-        if let f = features {
-            log(String(format: "features: peak=%.1f smooth=%.2f offplane=%.2f hold=%.1f",
-                       f.neck_peak_vel_dps, f.neck_smoothness, f.neck_offplane_ratio, f.hold_s))
-        } else {
-            sendStatus = "Recording too short: finish both steps."
+        func measured(_ movement: TaskPlane) -> NeckFeatures? {
+            guard let w = windows[movement] else { return nil }
+            let moving = rec.samples.filter { $0.t >= w.from && $0.t < w.to }
+            let f = NeckMath.features(moving, hold: holding, plane: movement)
+            log("\(movement.rawValue): movement \(moving.count) samples, hold \(holding.count) samples")
+            if let f {
+                log(String(format: "features %@: peak=%.1f smooth=%.2f offplane=%.2f hold=%.1f", movement.rawValue,
+                           f.neck_peak_vel_dps, f.neck_smoothness, f.neck_offplane_ratio, f.hold_s))
+            }
+            return f
         }
+        features = measured(.pitch)
+        turnFeatures = measured(.yaw)
+        if features == nil { sendStatus = "Gravació massa curta: cal acabar tots els passos." }
+        plane = .pitch
 
         if micAllowed {
             guard await syllableTest() else { return }
         } else {
-            voiceStatus = "Microphone not allowed: Settings → NeckSense → Microphone."
+            voiceStatus = "Falta permís de micròfon: Configuració → NeckSense → Micròfon."
         }
         end(.finished)
         await voice.say(voice.phrases.done)
@@ -322,7 +347,7 @@ struct ContentView: View {
         step = .voiceIntro
         do { try mic.connect() } catch {
             log("microphone error: \(error)")
-            voiceStatus = "Could not use the microphone: \(error.localizedDescription)"
+            voiceStatus = "No es pot fer servir el micròfon: \(error.localizedDescription)"
             return true
         }
         defer { if !Task.isCancelled { mic.disconnect() } }
@@ -335,7 +360,7 @@ struct ContentView: View {
             guard !Task.isCancelled, await pause(0.3) else { return false }  // let the voice die away
             do { try mic.start() } catch {
                 log("microphone error: \(error)")
-                voiceStatus = "Could not record: \(error.localizedDescription)"
+                voiceStatus = "No s'ha pogut gravar: \(error.localizedDescription)"
                 return true
             }
             step = .speaking
@@ -344,13 +369,13 @@ struct ContentView: View {
                 micLevel = mic.level
                 guard await pause(0.1) else { return false }
             }
-            guard let audio = mic.finish() else { voiceStatus = "No audio recorded."; return true }
+            guard let audio = mic.finish() else { voiceStatus = "No s'ha gravat cap àudio."; return true }
             let loudest = audio.samples.reduce(0) { max($0, abs($1)) }
             // The browser test has no such check: near silence would otherwise be read as syllables.
             let result = loudest < 0.01 ? Syllables.Result(syllables: 0, rate: nil, irregularity: nil)
                 : Syllables.features(audio.samples, sampleRate: audio.sampleRate)
             rounds.append((s, result))
-            if loudest == 0 { voiceStatus = "The microphone sent only silence. Check that Voice Memos records sound, then restart the iPhone." }
+            if loudest == 0 { voiceStatus = "El micròfon només ha enviat silenci. Comprova que Notes de veu grava so i reinicia l'iPhone." }
             log(String(format: "syllables /%@/: %d heard, rate %.2f, loudest %.5f", s, result.syllables, result.rate ?? -1, loudest))
         }
         return true
@@ -376,16 +401,16 @@ struct ContentView: View {
         voice.stop()
         rec.stop()
         end(.idle)
-        sendStatus = "Test interrupted: no result."
+        sendStatus = "Prova interrompuda: sense resultat."
     }
 
     private func send(_ f: NeckFeatures) async {
-        sendStatus = "Sending…"
+        sendStatus = "Enviant…"
         do {
             try await SensorClient.send(f, baseURL: apiBase)
-            sendStatus = "Sent ✓"
+            sendStatus = "Enviat ✓"
         } catch {
-            sendStatus = "Failed: \(error.localizedDescription). Check the URL and that the API is running."
+            sendStatus = "No s'ha pogut enviar: \(error.localizedDescription). Comprova l'adreça i que l'API està en marxa."
         }
     }
 }
