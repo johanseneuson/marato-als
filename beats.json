@@ -10,10 +10,10 @@
  "Gussem · marato-als": {
   "who": "Gussem (claude 1)",
   "lane": "marato-als",
-  "ticket": 293,
-  "branch": "gussem/t293-suprimeix-pacient-delete-a-pat",
-  "text": "Delete the empty patients and screenshot the button",
-  "at": "2026-12-12T21:02:44.003Z"
+  "ticket": null,
+  "branch": "",
+  "text": "shipped #293",
+  "at": "2026-12-12T21:10:49.621Z"
  },
  "Joan · marato-als": {
   "who": "Joan (antigravity 1)",
