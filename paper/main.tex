@@ -17,7 +17,8 @@ We forecast two proxy outcomes, a nutritional threshold and criteria for non-inv
 forecast at every visit. Landmark Weibull models were developed on PRO-ACT clinical-trial records (9{,}751 patients)
 and evaluated on held-out patients. The time-dependent AUC at 180 days was 0.85 for nutrition and 0.83 for NIV.
 At follow-up visits the updated forecast had a C-index of 0.81 and 0.78, against 0.72 and 0.70 for a Cox model that
-predicts once at the first visit; at the first visit itself the two were equivalent. The gain therefore comes from
+predicts once at the first visit; at the first visit itself the two were equivalent. The advantage held under all 7 outcome
+definitions we tried. The gain therefore comes from
 updating, and discrimination rose as visits accumulated. The probability that NIV criteria come first separated the
 observed order with an AUC of 0.80. Validation is internal only, the outcomes are proxies, and the dashboard built on the model is a research
 prototype, not a medical device.
@@ -71,9 +72,25 @@ slowly than clinic patients~\cite{zach2015}.
 \textbf{Outcomes.} PRO-ACT has no direct gastrostomy or NIV dates, so we use proxies, dated at the first visit meeting
 them: \emph{nutrition}, weight loss of at least 10\% from the first recorded weight or ALSFRS-R swallowing score of 2 or
 lower; \emph{NIV}, FVC below 50\% predicted, or an orthopnea or respiratory-insufficiency score of 3 or lower. The weight
-and FVC thresholds follow the literature above; the item cut-offs are our assumption. Of 7{,}916 patients meeting
-neither proxy at the first visit, the Kaplan--Meier median time was 455 days to the nutrition proxy and 412 days to
-the NIV proxy.
+and FVC thresholds follow the literature above; the item cut-offs are our assumption, tested in
+Section~\ref{sec:sens}. Figure~\ref{fig:flow} shows the patient flow: 1{,}835 patients already met a proxy at their
+first visit (nutrition 1{,}030, NIV 1{,}098). Of the 7{,}916 meeting neither, the Kaplan--Meier median time was 455
+days to the nutrition proxy and 412 days to the NIV proxy (Figure~\ref{fig:km}). Bulbar onset reached the nutrition
+proxy much sooner than spinal onset (median 210 against 552 days); for the NIV proxy the gap was smaller (318 against
+434 days).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/flow_proact.png}
+\caption{Patient flow in PRO-ACT, from all patients to the held-out evaluation set.}\label{fig:flow}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/km_events_proact.png}
+\caption{Kaplan--Meier time to each proxy by onset site, from the first visit, in patients meeting neither proxy at
+that visit.}\label{fig:km}
+\end{figure}
 
 \textbf{Synthetic cohort.} A seeded generator produces 2{,}000 artificial patients for development and for the public
 demonstration. It is not evidence about patients, and no result in this paper relies on it.
@@ -119,7 +136,9 @@ decline rates.
 \emph{Which comes first} was re-evaluated with a censoring-aware order: NIV first only when NIV was observed before
 the nutrition proxy was observed or censored (and vice versa); other rows were excluded. \emph{Subgroup} C-index and
 365-day AUC were computed by onset site, visit number and FVC source, with 95\% intervals from a patient-level
-bootstrap.
+bootstrap. \emph{Outcome sensitivity}: the comparison with the first-visit Cox model was repeated under 7 proxy
+definitions (the reference, looser and stricter swallowing and respiratory item cut-offs, weight loss alone and FVC
+alone), each time re-deriving events and refitting both models on the same patient split.
 
 \section{Results}
 Table~\ref{tab:main} compares the forecasts on held-out patients (1{,}679 for nutrition, 1{,}618 for NIV). The
@@ -158,6 +177,13 @@ the second and 0.82 from the third on for nutrition, and 0.73, 0.76 and 0.79 for
 whose FVC percent predicted was model-estimated did not perform worse (NIV 0.84). The weakest groups were visits
 without FVC, for NIV (0.70), and bulbar onset, for nutrition (0.69 against 0.81 for spinal onset).
 
+\textbf{Outcome definitions.}\label{sec:sens} The advantage of updating held under all 7 definitions: at follow-up
+visits the updated model exceeded the first-visit Cox model by 0.06 to 0.16 in C-index and 0.06 to 0.13 in 365-day
+AUC. At the first visit the two stayed equivalent, except with the loosest swallowing cut-off (score of 3 or lower),
+where 37.5\% of patients already met the nutrition proxy at their first visit and the Cox model was ahead (0.69 against
+0.65). Stricter definitions gave fewer events and equal or higher C-index; the NIV proxy defined by FVC alone reached
+0.87 against 0.74. Absolute values therefore depend on the cut-offs by a few points, but the main comparison does not.
+
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/subgroups_proact.png}
@@ -190,14 +216,15 @@ conditions, not its performance in ALS.
 The advantage over a single first-visit model appears only after the first visit, which supports revising the forecast
 as measurements accumulate rather than a claim of a better baseline model.
 
-The results have clear limits. Outcomes are proxies, not recorded gastrostomy or NIV dates, and part of the item cut-offs
-are assumed. Events are only seen at visits. The which-comes-first evaluation excludes patients whose order is unknown, a selected
+The results have clear limits. Outcomes are proxies, not recorded gastrostomy or NIV dates. The item cut-offs are
+assumed; varying them changed absolute performance by a few points but not the advantage of updating. Events are only seen at visits. The which-comes-first evaluation excludes patients whose order is unknown, a selected
 subset, and the model assumes conditional independence of the two times. An earlier version that weighted patients equally overstated risk by up to
 10 percentage points; we noticed this on the test split and confirmed the change on a validation split of the training
 patients, so calibration may be slightly optimistic. FVC percent predicted is partly model-estimated, although those visits did not perform worse.
 The sensor and passive-monitoring results are simulations; no patient sensor data were collected. Validation is
 internal, on trial participants who differ from clinic populations~\cite{zach2015}. External and prospective
-validation are needed before any clinical use.
+validation are needed before any clinical use. The 25\% ``act before'' threshold is a design choice; a decision-curve
+analysis to test it is implemented but has so far been run only on synthetic data, so we make no claim about it.
 
 \section{Conclusion}
 Updating a two-outcome forecast at every visit improved discrimination at follow-up over forecasting once, on held-out
