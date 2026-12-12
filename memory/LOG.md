@@ -1,6 +1,7 @@
 # Log
 
 Newest first. One line per decision, finding or merge (`node scripts/hk.mjs log "..."`).
+- 12-12 13:16 · Johan (claude 1): merged #72 Subgroups + robustness: bulbar vs spinal, missing FVC, few visits (PR #88) — Subgroups on held-out PRO-ACT with bootstrap CIs: C-index improves with visits (nutrition 0.76 to 0.82, NIV 0.73 to 0.79); model-estimated FVC visits fine (NIV 0.84); weak spots: missing FVC for NIV 0.70, bulbar onset for nutrition 0.69; forest plot subgroups_proact.png
 - 12-12 13:11 · Johan (claude 1): merged #71 Which-comes-first validation on PRO-ACT (p_resp_first calibration) (PR #87) — Which-comes-first on held-out PRO-ACT, censoring-aware order: AUC 0.80 (0.77-0.83), NIV first 54.2pct observed vs 52.0 predicted; bulbar 33.1 vs 34.4; calibration figure order_calibration_proact.png
 - 12-12 13:08 · Johan (claude 1): Model page (#70) needs data/models/metrics_proact.json: on the demo laptop rerun python -m core.forecast train --data proact once (writes it; numbers identical to T7). Without it the page says how to create it.
 - 12-12 13:07 · Johan (claude 1): merged #70 Model card page: real PRO-ACT validation in the app (PR #86) — Model validation page: training writes data/models/metrics_DATA.json, GET /api/model and /api/model/figure/NAME.png; app sidebar 'Model validation' shows cohort, C-index/AUC/Brier, updated vs first-visit AUC 0.84 vs 0.75/0.76, calibration plot, outcome definitions, limitations. Also touched App.tsx and styles.css for the nav. Retrain once to create the json.
