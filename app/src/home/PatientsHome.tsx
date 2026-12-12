@@ -10,7 +10,11 @@ const POOL = 160; // patients read to pick the demo profiles from
 const PAGE = 24;
 
 // Kept for the session, so going back to the list does not pick again.
-let picked: { pool: number; profiles: Partial<Record<ProfileKey, Traits>> } | null = null;
+interface CardEntry {
+  key: ProfileKey | null;
+  p: Traits;
+}
+let picked: { pool: number; profiles: Partial<Record<ProfileKey, Traits>>; cards: CardEntry[] } | null = null;
 const forecasts = new Map<string, Forecast>();
 
 export const RECENT_KEY = "als-compass.recent";
@@ -20,9 +24,6 @@ export function rememberPatient(id: string) {
     localStorage.setItem(RECENT_KEY, JSON.stringify([id, ...now.filter((x) => x !== id)].slice(0, 4)));
   } catch { /* storage off: no recent row */ }
 }
-const recentIds = (): string[] => {
-  try { return JSON.parse(localStorage.getItem(RECENT_KEY) ?? "[]"); } catch { return []; }
-};
 
 export function profileOf(id: string): ProfileKey | null {
   if (!picked) return null;
@@ -110,7 +111,7 @@ export default function PatientsHome({ patients }: { patients: PatientRow[] }) {
   const t = useT();
   const h = useHomeT();
   const lang = useLang();
-  const [profiles, setProfiles] = useState(picked?.profiles ?? null);
+  const [cards, setCards] = useState<CardEntry[] | null>(picked?.cards ?? null);
   const [, bump] = useState(0);
   const [query, setQuery] = useState("");
   const [onset, setOnset] = useState<"all" | "bulbar" | "spinal">("all");
@@ -124,25 +125,35 @@ export default function PatientsHome({ patients }: { patients: PatientRow[] }) {
       getVisits(p.patient_id).then(({ data }) => traitsOf(p.patient_id, data.visits)).catch(() => null),
     ).then((rows) => {
       if (!live) return;
-      picked = { pool, profiles: pickProfiles(rows.filter((r): r is Traits => r !== null)) };
-      setProfiles(picked.profiles);
+      const valid = rows.filter((r): r is Traits => r !== null);
+      const profiles = pickProfiles(valid);
+      const primary: CardEntry[] = PROFILE_ORDER.flatMap((k) =>
+        profiles[k] ? [{ key: k, p: profiles[k]! }] : [],
+      );
+      const used = new Set(primary.map((c) => c.p.id));
+      const extras: CardEntry[] = valid
+        .filter((t) => !used.has(t.id))
+        .slice(0, Math.max(0, 8 - primary.length))
+        .map((p) => ({ key: null, p }));
+      const nextCards = [...primary, ...extras].slice(0, 8);
+      picked = { pool, profiles, cards: nextCards };
+      setCards(nextCards);
     });
     return () => void (live = false);
   }, [patients, pool]);
 
   useEffect(() => {
-    if (!profiles) return;
+    if (!cards) return;
     let live = true;
-    for (const k of PROFILE_ORDER) {
-      const p = profiles[k];
-      if (!p || forecasts.has(`${p.id}:${lang}`)) continue;
+    for (const { p } of cards) {
+      if (forecasts.has(`${p.id}:${lang}`)) continue;
       getForecast(p.visits, lang).then(({ data }) => {
         forecasts.set(`${p.id}:${lang}`, data);
         if (live) bump((n) => n + 1);
       }).catch(() => undefined);
     }
     return () => void (live = false);
-  }, [profiles, lang]);
+  }, [cards, lang]);
 
   const counts = useMemo(() => ({
     all: patients.length,
@@ -151,8 +162,6 @@ export default function PatientsHome({ patients }: { patients: PatientRow[] }) {
   }), [patients]);
   const q = query.trim().toLowerCase();
   const list = patients.filter((p) => (onset === "all" || p.onset === onset) && p.patient_id.toLowerCase().includes(q));
-  const byId = new Map(patients.map((p) => [p.patient_id, p]));
-  const recent = recentIds().map((id) => byId.get(id)).filter((p): p is PatientRow => !!p);
   const act = (f?: Forecast) => (!f ? "–" : f.act_before_day > 0 ? monthsIn(lang, f.act_before_day) : t("now"));
 
   return (
@@ -164,44 +173,25 @@ export default function PatientsHome({ patients }: { patients: PatientRow[] }) {
           onChange={(e) => { setQuery(e.target.value); setLimit(PAGE); }} />
       </header>
 
-      {recent.length > 0 && !q && (
-        <section className="home-sec" aria-labelledby="h-recent">
-          <h2 id="h-recent">{h("recent")}</h2>
-          <div className="recent-row">
-            {recent.map((p) => {
-              const k = profileOf(p.patient_id);
-              return (
-                <a key={p.patient_id} className="recent" href={`#p/${p.patient_id}`}>
-                  <strong>{p.patient_id}</strong>
-                  <span>{k ? h(k) : h(onsetKey(p.onset))}</span>
-                  <span>{fill(h("visitsN"), { n: p.n_visits })}</span>
-                </a>
-              );
-            })}
-          </div>
-        </section>
-      )}
-
       {!q && (
         <section className="home-sec" aria-labelledby="h-profiles">
           <h2 id="h-profiles">{h("profiles")}</h2>
-          {!profiles ? (
+          {!cards ? (
             <p className="home-wait" role="status"><span className="loading-line" />{fill(h("picking"), { n: pool })}</p>
           ) : (
             <div className="profile-grid">
-              {PROFILE_ORDER.slice(0, 5).map((k) => {
-                const p = profiles[k];
-                if (!p) return null;
+              {cards.map(({ key: k, p }) => {
                 const f = forecasts.get(`${p.id}:${lang}`);
                 const lastV = p.visits[p.visits.length - 1];
                 const bulbarScore = domainScore(lastV, "bulbar");
                 const respScore = domainScore(lastV, "respiratory");
+                const title = k ? h(k) : p.id;
                 return (
-                  <a key={k} className="pc" href={`#p/${p.id}`} aria-label={`${h(k)}: ${fill(h("openPatient"), { id: p.id })}`}>
+                  <a key={p.id} className="pc" href={`#p/${p.id}`} aria-label={`${title}: ${fill(h("openPatient"), { id: p.id })}`}>
                     <Thumb f={f} visits={p.visits} />
                     <div className="pc-body">
-                      <h3>{h(k)}</h3>
-                      <p className="pc-sub">{p.id} · {h(onsetKey(p.onset))}</p>
+                      <h3>{title}</h3>
+                      <p className="pc-sub">{k ? `${p.id} · ` : ""}{h(onsetKey(p.onset))}</p>
                       <div className="pc-sys">
                         <span>
                           <i className="pc-sys-dot" style={{ background: lossColor(lost(bulbarScore)).getStyle() }} />
