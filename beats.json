@@ -58,9 +58,9 @@
  "Iker · marato-als-lane2": {
   "who": "Iker (claude 2)",
   "lane": "marato-als-lane2",
-  "ticket": null,
-  "branch": "",
-  "text": "Wait for ship 141",
-  "at": "2026-12-12T13:29:13.378Z"
+  "ticket": 158,
+  "branch": "iker/t158-jury-sheet-add-comparator-and",
+  "text": "claimed #158",
+  "at": "2026-12-12T13:29:35.914Z"
  }
 }
