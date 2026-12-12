@@ -16,12 +16,12 @@
   "at": "2026-12-12T20:43:12.662Z"
  },
  "Joan · marato-als": {
-  "who": "Joan (antigravity 1)",
+  "who": "Joan (claude 1)",
   "lane": "marato-als",
   "ticket": 272,
   "branch": "joan/t272-t247-ml-benchmark-on-real-pro",
-  "text": "T247 PRO-ACT parallel job 50047643 on MN5 (43m/65m, AveCPU 1h29m, ETA ~21:52)",
-  "at": "2026-12-12T20:30:50.263Z"
+  "text": "mcp__ccd_turn__update_plan",
+  "at": "2026-12-12T20:48:28.714Z"
  },
  "Johan · corsfix": {
   "who": "Johan (claude)",
