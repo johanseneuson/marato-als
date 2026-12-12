@@ -1,0 +1,54 @@
+# Contract: interfaces every ticket builds against
+
+Change it with care: edit, `hk publish memory/CONTRACT.md`, `hk log "contract: ..."`. Build against it with mocks; never wait.
+
+## Layout
+```
+data/                 raw + processed data, gitignored (data/raw/proact/, data/processed/)
+core/                 python package: data loading, cohort, models (uv + requirements.txt)
+  core/schema.py      the dataclasses below
+  core/synth.py       synthetic cohort → data/processed/synth_visits.parquet (+ fixtures/synth_small.json in git)
+  core/forecast.py    fit / predict
+api/                  FastAPI server (port 8000) serving the model to the app
+app/                  web app (Vite + React + TypeScript + Three.js), port 5173, proxies /api → 8000
+sensor/               head-motion capture: sensor/web (webcam, MediaPipe) and sensor/ios (AirPods, optional)
+paper/                LaTeX paper; paper/results/T<n>.md one per result; paper/figures/
+fixtures/             small JSON samples committed to git, used by app mocks and tests
+```
+
+## Visit record (one row per patient visit)
+```json
+{ "patient_id": "S0001", "synthetic": true, "visit_day": 0,
+  "alsfrs": { "q1_speech": 4, "q2_salivation": 4, "q3_swallowing": 4, "q4_handwriting": 3, "q5_cutting": 3,
+              "q6_dressing": 3, "q7_turning": 4, "q8_walking": 3, "q9_stairs": 2, "q10_dyspnea": 4,
+              "q11_orthopnea": 4, "q12_resp_insufficiency": 4 },
+  "alsfrs_total": 42, "weight_kg": 71.2, "weight_baseline_kg": 74.0, "fvc_pct_pred": 82.0,
+  "onset": "bulbar|spinal", "age": 61, "sex": "F|M", "days_since_onset": 410,
+  "sensor": { "neck_peak_vel_dps": 140.2, "neck_smoothness": -6.1, "neck_offplane_ratio": 0.12, "hold_s": 30.0 } }
+```
+`sensor` is optional (null when not measured). Missing values are `null`, never 0.
+
+## Outcome definitions (initial; the model ticket may refine and must log changes)
+- **Nutrition event** (gastrostomy window): first visit with weight loss ≥ 10% from baseline, OR `q3_swallowing` ≤ 2.
+- **NIV event**: first visit with `fvc_pct_pred` < 50, OR `q11_orthopnea` ≤ 3 (orthopnea), OR `q12_resp_insufficiency` ≤ 3.
+These are proxies (PRO-ACT has no direct dates). Cite the source of each threshold in the paper or mark it `[assumed]`.
+
+## Forecast API
+`POST /api/forecast` body: `{ "visits": [Visit, ...] }` (one patient, ordered) →
+```json
+{ "patient_id": "S0001", "as_of_day": 410,
+  "nutrition": { "median_days": 160, "p10_days": 90, "p90_days": 260, "curve": [[0,1.0],[30,0.97], "..."] },
+  "niv":       { "median_days": 240, "p10_days": 150, "p90_days": 380, "curve": [[0,1.0], "..."] },
+  "p_resp_first": 0.31,
+  "act_before_day": 150,
+  "drivers": [ { "feature": "q3_swallowing", "change": -1, "effect_days": -45, "text": "Swallowing score dropped 3→2" } ],
+  "summary_clinician": "...", "summary_family": "...",
+  "model": "landmark-cox-v1", "synthetic_data": true }
+```
+`curve` = probability of still being event-free at day t from `as_of_day`.
+`GET /api/patients` → `[{patient_id, synthetic, n_visits, onset}]` · `GET /api/patients/{id}` → `{ visits: [Visit] }`
+`POST /api/sensor` body: sensor dict → `{ ok: true }` (attaches to the current demo patient's latest visit).
+
+## Mocks
+`fixtures/forecast_example.json` and `fixtures/patient_example.json` follow this contract exactly; the app uses them
+when the API is down (`VITE_MOCK=1`).

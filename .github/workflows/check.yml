@@ -1,0 +1,26 @@
+name: check
+# The merge gate. `hk ship` waits for this before it merges. Also runs on main so a red main is visible on the board.
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: python deps
+        run: |
+          pip install -q pytest
+          if [ -f requirements.txt ]; then pip install -q -r requirements.txt; fi
+      - run: node scripts/check.mjs
+        env: { CI: "1", PYTHON: python }

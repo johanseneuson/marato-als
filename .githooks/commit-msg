@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Commits are signed by the human only: strip AI attribution lines any agent adds.
+f="$1"
+tmp="$f.hk"
+grep -viE '^(co-authored-by:.*(claude|anthropic|gemini|antigravity|openai|codex|copilot|noreply@anthropic)|.*generated with .*(claude|gemini|antigravity)|🤖)' "$f" > "$tmp" || true
+mv "$tmp" "$f"
+if ! grep -qE '[^[:space:]]' "$f"; then echo "commit-msg: empty message" >&2; exit 1; fi
+exit 0
