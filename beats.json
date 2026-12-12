@@ -10,10 +10,10 @@
  "Gussem · marato-als": {
   "who": "Gussem (claude 1)",
   "lane": "marato-als",
-  "ticket": null,
-  "branch": "",
-  "text": "Show team queue and waiting items",
-  "at": "2026-12-12T18:11:01.478Z"
+  "ticket": 250,
+  "branch": "gussem/t250-necksense-send-left-right-neck",
+  "text": "claimed #250",
+  "at": "2026-12-12T18:14:37.274Z"
  },
  "Joan · marato-als": {
   "who": "Joan (claude 1)",
