@@ -22,5 +22,13 @@
   "branch": "joan/t11-3d-visuals-bodyhead-with-regio",
   "text": "cd C:/Users/Usuari/Desktop/3rAi/marato-als/app/src/three && python - <<'EOF'",
   "at": "2026-12-12T11:32:46.856Z"
+ },
+ "Johan · corsfix": {
+  "who": "Johan (claude)",
+  "lane": "corsfix",
+  "ticket": 47,
+  "branch": "johan/t47-api-allow-cors-from-the-neckse",
+  "text": "claimed #47",
+  "at": "2026-12-12T11:35:12.653Z"
  }
 }
