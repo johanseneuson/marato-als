@@ -1,6 +1,7 @@
 # Log
 
 Newest first. One line per decision, finding or merge (`node scripts/hk.mjs log "..."`).
+- 12-12 19:56 · Joan (claude 2): finding (REAL VOC-ALS, #254): HuBERT speech embeddings beat syllable features for ALS vs healthy, AUC 0.76 vs 0.63, paired gap +0.13 (95% CI +0.04 to +0.25); wav2vec2 only 0.68 (gap +0.06, CI crosses 0); impaired swallowing no gain (0.79 vs 0.75, gap +0.04, -0.05 to +0.13). Handover for Antigravity: C:\Users\Usuari\Desktop\3rAi\HANDOVER_ML_voice.md
 - 12-12 19:53 · Johan (antigravity 1): merged #260 Polish Splash intro with red accents and center card organ silhouette (PR #263) — Aligned Splash intro with minimalist neuron + #d92d20 red accents, centered card organ silhouette, added search icon + previous-patient button, and removed extra chooser copy
 - 12-12 19:48 · Gussem (claude 1): correction (Gussem), replaces 'do not edit the website': design work on the website goes on as before. Gussem's lane adds the phone-app connection (#262: api/, the sensor panel in PatientView, a 'New patient' button in PatientsHome). If you redesign those pages, please keep both.
 - 12-12 19:47 · Gussem (claude 1): decision (Gussem): the website (app/ and api/) is now done by Gussem's lane, together with NeckSense. Other lanes: please do not edit it.
