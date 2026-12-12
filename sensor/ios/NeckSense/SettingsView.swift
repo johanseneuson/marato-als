@@ -6,6 +6,7 @@ struct SettingsView: View {
     @ObservedObject var voice: VoiceGuide
     @Binding var seconds: Double
     @Binding var apiBase: String
+    @Binding var patientCode: String
     let holdSeconds: Double
     @Environment(\.dismiss) private var dismiss
 
@@ -18,6 +19,13 @@ struct SettingsView: View {
                     if voice.usesFallback {
                         Text("Aquest telèfon no té veu en català: es fa servir el castellà.").font(.footnote)
                     }
+                }
+
+                Section("Pacient") {
+                    TextField("Codi de 6 xifres", text: $patientCode)
+                        .keyboardType(.numberPad)
+                        .onChange(of: patientCode) { value in patientCode = String(value.filter(\.isNumber).prefix(6)) }
+                    Text("El codi que dona el metge. No conté cap dada personal.").font(.footnote).foregroundStyle(.secondary)
                 }
 
                 Section("Servidor") {

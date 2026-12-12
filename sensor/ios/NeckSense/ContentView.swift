@@ -6,6 +6,7 @@ struct ContentView: View {
     @StateObject private var rec = MotionRecorder()
     @StateObject private var voice = VoiceGuide()
     @AppStorage("apiBase") private var apiBase = "http://192.168.1.10:8000"
+    @AppStorage("patientCode") private var patientCode = ""  // from the doctor; empty = not connected
     @AppStorage("moveSeconds") private var seconds = 15.0
     private let holdSeconds = 20.0
     @State private var plane: TaskPlane = .pitch  // the movement being done: nod first, then turn
@@ -22,6 +23,7 @@ struct ContentView: View {
     @State private var micLevel = 0.0
     @State private var showSettings = false
     @State private var welcomed = false  // the welcome page, once per launch
+    @State private var askingCode = false
     @State private var speakingSyllable = ""
 
     private var running: Bool { step != .idle && step != .finished }
@@ -48,12 +50,24 @@ struct ContentView: View {
             .safeAreaInset(edge: .bottom) { actions }
             .toolbar(.hidden, for: .navigationBar)
             .sheet(isPresented: $showSettings) {
-                SettingsView(rec: rec, voice: voice, seconds: $seconds, apiBase: $apiBase, holdSeconds: holdSeconds)
+                SettingsView(rec: rec, voice: voice, seconds: $seconds, apiBase: $apiBase, patientCode: $patientCode,
+                             holdSeconds: holdSeconds)
             }
         }
         .overlay {
             if !welcomed {
-                WelcomeView { withAnimation(.easeInOut(duration: 0.3)) { welcomed = true } }.transition(.move(edge: .leading))
+                WelcomeView {
+                    withAnimation(.easeInOut(duration: 0.3)) {
+                        welcomed = true
+                        askingCode = patientCode.isEmpty
+                    }
+                }
+                .transition(.move(edge: .leading))
+            } else if askingCode {
+                CodeView(patientCode: $patientCode, apiBase: $apiBase) {
+                    withAnimation(.easeInOut(duration: 0.3)) { askingCode = false }
+                }
+                .transition(.move(edge: .trailing))
             }
         }
         .tint(.blue_)
@@ -156,6 +170,9 @@ struct ContentView: View {
         if !voiceStatus.isEmpty { Text(voiceStatus).foregroundStyle(Color.red_) }
         if features != nil || turnFeatures != nil || syllableRate != nil {
             Button("Envia a ALS Compass") { Task { await send() } }.buttonStyle(BigButton())
+            Text(patientCode.isEmpty ? "Sense codi de pacient: afegeix-lo a Configuració."
+                 : "S'enviarà amb el codi \(patientCode.prefix(3)) \(patientCode.suffix(3)).")
+                .font(.footnote).foregroundStyle(Color.dim)
         }
         if features != nil {
             ShareLink(item: rec.csv(), preview: SharePreview("necksense_raw.csv")) {
@@ -429,10 +446,13 @@ struct ContentView: View {
     private func send() async {
         sendStatus = "Enviant…"
         do {
-            let reading = SensorReading(nod: features, turn: turnFeatures,
+            var reading = SensorReading(nod: features, turn: turnFeatures,
                                         ddkRate: syllableRate, ddkIrregularity: syllableIrregularity)
+            reading.code = patientCode.isEmpty ? nil : patientCode
             try await SensorClient.send(reading, baseURL: apiBase)
             sendStatus = "Enviat ✓"
+        } catch is UnknownCode {
+            sendStatus = "No s'ha pogut enviar: el codi ja no és vàlid. Canvia'l a Configuració."
         } catch {
             sendStatus = "No s'ha pogut enviar: \(error.localizedDescription). Comprova l'adreça i que l'API està en marxa."
         }

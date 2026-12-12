@@ -36,7 +36,8 @@ No XcodeGen? Make a new Xcode project (iOS App, SwiftUI, name NeckSense), delete
    degrees off, so they are not used.
 3. Nod for 15 s, turn left and right for 15 s, hold your head upright in silence for 20 s, then say /pa/, /ta/ and /ka/
    for 6 s each, as fast and steadily as you can (the browser voice test's rounds). Features are computed for both
-   movements. **Envia a ALS Compass** sends everything measured in one `POST /api/sensor`: nod, turn and voice (syllable
+   movements. After the welcome page the app asks once for the patient's 6-digit code (from the patient page of the dashboard; also in
+   Settings). **Envia a ALS Compass** sends everything measured in one `POST /api/sensor`: nod, turn and voice (syllable
    rate and irregularity, averaged over the three rounds). The AirPods microphone is used; the syllable rate is computed on the phone with the same algorithm as
    `core/vocals.py`, shown next to the VOC-ALS figures, and the audio is never written to a file.
    **Només la prova de veu** runs just this step. Do not mirror the iPhone to a Mac while testing: the app then records
