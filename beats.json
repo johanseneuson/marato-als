@@ -58,10 +58,10 @@
  "Iker · marato-als-lane2": {
   "who": "Iker (claude 2)",
   "lane": "marato-als-lane2",
-  "ticket": 210,
-  "branch": "iker/t210-credit-the-cc-by-head-scan-use",
-  "text": "claimed #210",
-  "at": "2026-12-12T15:56:11.208Z"
+  "ticket": null,
+  "branch": "",
+  "text": "shipped #210",
+  "at": "2026-12-12T16:00:13.596Z"
  },
  "Johan · marato-als-lane3": {
   "who": "Johan (claude 3)",
