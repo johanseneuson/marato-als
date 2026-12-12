@@ -20,7 +20,7 @@ from lifelines.utils import concordance_index
 
 from core import explain
 from core.landmark import build_landmarks
-from core.outcomes import EVENTS, event_flags
+from core.outcomes import EVENTS, FVC_LIMIT, WEIGHT_LOSS_PCT, event_flags
 from core.schema import Visit
 from core.synth import to_frame
 
@@ -274,6 +274,43 @@ def split_patients(lm: pd.DataFrame, seed: int = 2026, test_share: float = 0.2):
     return lm[~mask].reset_index(drop=True), lm[mask].reset_index(drop=True)
 
 
+def write_model_card(data: str, lm: pd.DataFrame, train: pd.DataFrame, test: pd.DataFrame, metrics: dict) -> Path:
+    """data/models/metrics_<data>.json: everything the app's Model page shows (GET /api/model), so no number there is
+    typed by hand."""
+    import datetime
+
+    synthetic = data == "synth"
+    card = {
+        "model": MODEL_NAME,
+        "data": data,
+        "synthetic": synthetic,
+        "label": "SYNTHETIC cohort (pipeline check, not evidence)" if synthetic else "real PRO-ACT (held-out patients)",
+        "generated": datetime.datetime.now().isoformat(timespec="minutes"),
+        "cohort": {"patients": int(lm.patient_id.nunique()), "landmark_rows": int(len(lm)),
+                   "train_patients": int(train.patient_id.nunique()), "test_patients": int(test.patient_id.nunique())},
+        "split": "patient-level 80/20, seed 2026",
+        "horizons_days": list(HORIZONS),
+        "outcomes": {
+            "nutrition": f"first visit with weight loss >= {WEIGHT_LOSS_PCT:g}% from baseline, or ALSFRS-R swallowing <= 2",
+            "niv": f"first visit with FVC < {FVC_LIMIT:g}% predicted, or orthopnea <= 3, or respiratory insufficiency <= 3",
+            "note": "proxy events derived from visit data; PRO-ACT has no gastrostomy or NIV dates",
+        },
+        "metrics": metrics,
+        "calibration_figure": f"calibration_{data}.png",
+        "limitations": [
+            "Outcomes are proxies; ALSFRS-R item cut-offs are assumed, weight and FVC thresholds are sourced.",
+            "Internal validation on clinical-trial participants only; no external or clinic cohort.",
+            "Which-comes-first assumes the two event times are independent given the features.",
+            "Act-before date = first day with >= 25% predicted risk of either event (assumed threshold).",
+            "Drivers are model associations, not causal effects. Research prototype, not a medical device.",
+        ],
+    }
+    path = ROOT / "data" / "models" / f"metrics_{data}.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(card, indent=1), encoding="utf-8")
+    return path
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("command", choices=["train"])
@@ -287,6 +324,8 @@ def main() -> None:
     label = "real PRO-ACT" if args.data == "proact" else "SYNTHETIC data"
     calibration_plot(model, test, ROOT / "paper" / "figures" / f"calibration_{args.data}.png", label)
     print(json.dumps(metrics, indent=2))
+    card = write_model_card(args.data, lm, train, test, metrics)
+    print(f"model card metrics: {card}")
     # The saved model uses every patient; the metrics above come from the split.
     path = ROOT / "data" / "models" / f"forecast_{args.data}.pkl"
     Forecaster().fit(lm, args.data).save(path)
