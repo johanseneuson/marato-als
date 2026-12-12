@@ -220,7 +220,6 @@ export default function PatientsHome({ patients }: { patients: PatientRow[] }) {
   const lastId = lastVisitedId();
   const lastPatient = lastId ? patients.find((p) => p.patient_id === lastId) ?? null : null;
   const backLabel = lang === "ca" ? "Torna a" : lang === "es" ? "Volver a" : "Back to";
-  const addLabel = lang === "ca" ? "Afegeix pacient" : lang === "es" ? "Añadir paciente" : "Add patient";
   const act = (f?: Forecast) => (!f ? "–" : f.act_before_day > 0 ? monthsIn(lang, f.act_before_day) : t("now"));
 
   return (
@@ -236,11 +235,11 @@ export default function PatientsHome({ patients }: { patients: PatientRow[] }) {
             <input className="home-find" type="search" placeholder={h("find")} aria-label={h("find")} value={query}
               onChange={(e) => { setQuery(e.target.value); setLimit(PAGE); }} />
           </div>
-          <button type="button" className="home-add" onClick={() => undefined}>
+          <button type="button" className="home-add" onClick={addPatient}>
             <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
               <path d="M8 3.2v9.6M3.2 8h9.6" strokeLinecap="round" />
             </svg>
-            <span>{addLabel}</span>
+            <span>{h("newPatient")}</span>
           </button>
           {lastPatient && (
             <a className="home-back" href={`#p/${lastPatient.patient_id}`}>
@@ -251,12 +250,13 @@ export default function PatientsHome({ patients }: { patients: PatientRow[] }) {
             </a>
           )}
         </div>
-        <div className="home-app">
-          <button type="button" className="btn" onClick={addPatient}>+ {h("newPatient")}</button>
-          {added.map((id) => (
-            <a key={id} href={`#p/${id}`}>{id}</a>
-          ))}
-        </div>
+        {added.length > 0 && (
+          <div className="home-app">
+            {added.map((id) => (
+              <a key={id} href={`#p/${id}`}>{id}</a>
+            ))}
+          </div>
+        )}
       </header>
 
       {!q && (
