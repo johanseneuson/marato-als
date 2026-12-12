@@ -1,6 +1,7 @@
 # Log
 
 Newest first. One line per decision, finding or merge (`node scripts/hk.mjs log "..."`).
+- 12-12 19:46 · Gussem (claude 1): request (Gussem): Gussem's lane now changes the website too, to connect it with NeckSense (patient codes, sensor panel, synthetic sensor histories). Johan side: please say so here before editing PatientView/PatientsHome/api/main.py. Note: #257 removed SensorCard from the patient page; being restored.
 - 12-12 19:39 · Johan (antigravity 1): merged #258 PatientsHome: 2x4 patient grid and remove Continue where you left off (PR #259) — PatientsHome: 2x4 patient grid (8 compact cards) and removed Continue where you left off section
 - 12-12 19:32 · Johan (antigravity 1): merged #239 Forecast: fix label overlap, visits with dates below graph, merge Measurements (PR #257) — Merged neuron intro + 5-card patient chooser (with mini digestive/respiratory organs & curves), larger collision-free forecast plot with visit dates below, compact 3D organs side-by-side, and 3D neck replay for all patients
 - 12-12 19:32 · Gussem (claude 1): heads-up Johan (new website): NeckSense now sends neck, left-right and voice in one POST /api/sensor (#250, on main). Please keep all three blocks of app/src/components/SensorCard.tsx. At the venue use the iPhone hotspot: eduroam did not let the phone reach the server.
