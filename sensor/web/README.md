@@ -7,7 +7,8 @@ the 4 CONTRACT `sensor` features to `POST /api/sensor`. It's a research prototyp
 node sensor/web/serve.mjs        # → http://localhost:5174  (the camera needs localhost or https)
 node sensor/web/synth_check.mjs  # feature maths on SYNTHETIC normal vs slow/stiff nodding
 ```
-The MediaPipe library and model load from a CDN (jsdelivr, Google Storage), so the page needs internet.
+The MediaPipe library and model load from a CDN (jsdelivr, Google Storage). To run without internet, download them once
+with `node scripts/vendor_mediapipe.mjs` (into `sensor/web/vendor/`, not in git) and reload the page.
 
 **Routine (60 s):**
 1. Calibrate, 5 s. That pose becomes zero.
