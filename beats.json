@@ -34,10 +34,10 @@
  "Iker · marato-als": {
   "who": "Iker (claude 1)",
   "lane": "marato-als",
-  "ticket": null,
-  "branch": "",
-  "text": "Show queue and who is working on what",
-  "at": "2026-12-12T12:37:54.382Z"
+  "ticket": 100,
+  "branch": "iker/t100-finish-caesen-replay-3d-passiv",
+  "text": "claimed #100",
+  "at": "2026-12-12T12:38:17.017Z"
  },
  "Johan · phonewt": {
   "who": "Johan (claude 1)",
