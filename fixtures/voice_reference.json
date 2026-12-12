@@ -1,0 +1,12 @@
+{
+  "source": "paper/results/T98.md and T104.md (python -m core.vocals); real VOC-ALS data, aggregates only",
+  "unit": "syllables per second, pa/ta/ka repetition",
+  "spearman_swallowing": 0.51,
+  "auc_impaired_swallowing": 0.77,
+  "groups": [
+    { "key": "healthy", "n": 51, "q25": 2.19, "median": 2.76, "q75": 3.27 },
+    { "key": "swallow4", "n": 57, "q25": 2.13, "median": 2.66, "q75": 3.14 },
+    { "key": "swallow3", "n": 27, "q25": 1.63, "median": 2.06, "q75": 2.46 },
+    { "key": "swallow2", "n": 16, "q25": 1.39, "median": 1.5, "q75": 1.7 }
+  ]
+}
