@@ -2,7 +2,7 @@ import SwiftUI
 
 typealias SyllableRound = (syllable: String, result: Syllables.Result)
 
-/// The neck measurements of one movement. Those of the up-down one are what is sent to the dashboard.
+/// The neck measurements of one movement.
 struct NeckResults: View {
     let title: String
     let features: NeckFeatures

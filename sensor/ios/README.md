@@ -1,7 +1,7 @@
 # NeckSense for iPhone + AirPods
 
 Measures neck movement with the AirPods' head-motion sensors (`CMHeadphoneMotionManager`, 50 Hz measured on an iPhone 14) and sends
-4 features to the ALS Compass API (`POST /api/sensor`, see `memory/CONTRACT.md`). It's a research prototype, not a medical device.
+the results to the ALS Compass API (`POST /api/sensor`, see `memory/CONTRACT.md`). It's a research prototype, not a medical device.
 
 **Needs:** a Mac with Xcode 15 or newer, an iPhone on iOS 16 or newer, and AirPods with head tracking. Apple supports head motion on AirPods Pro, AirPods Max and
 AirPods (3rd gen) and later `[unconfirmed]`.
@@ -36,9 +36,9 @@ No XcodeGen? Make a new Xcode project (iOS App, SwiftUI, name NeckSense), delete
    degrees off, so they are not used.
 3. Nod for 15 s, turn left and right for 15 s, hold your head upright in silence for 20 s, then say /pa/, /ta/ and /ka/
    for 6 s each, as fast and steadily as you can (the browser voice test's rounds). Features are computed for both
-   movements; only the nod ones go to `POST /api/sensor` (same contract as before), the turn ones are shown and are in
-   the CSV. The AirPods microphone is used; the syllable rate is computed on the phone with the same algorithm as
-   `core/vocals.py`, shown next to the VOC-ALS figures, not sent to the API, and the audio is never written to a file.
+   movements. **Envia a ALS Compass** sends everything measured in one `POST /api/sensor`: nod, turn and voice (syllable
+   rate and irregularity, averaged over the three rounds). The AirPods microphone is used; the syllable rate is computed on the phone with the same algorithm as
+   `core/vocals.py`, shown next to the VOC-ALS figures, and the audio is never written to a file.
    **Només la prova de veu** runs just this step. Do not mirror the iPhone to a Mac while testing: the app then records
    silence. The phrases are placeholders in `VoiceGuide.swift`, not a validated speech test.
 4. Check the results, then press **Envia a ALS Compass**. Use **Exporta les dades (CSV)** for the paper's feasibility data.
