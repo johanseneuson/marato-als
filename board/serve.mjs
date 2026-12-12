@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // Live team board: node board/serve.mjs → http://localhost:8787
+// Factory view of the same data: http://localhost:8787/workshop
 // Refreshes from GitHub + git every 20 s. Humans can answer agent questions right from the page.
 import http from "node:http";
 import { execFile } from "node:child_process";
@@ -37,5 +38,5 @@ http.createServer(async (req, res) => {
     return;
   }
   res.setHeader("content-type", "text/html; charset=utf-8");
-  res.end(fs.readFileSync(path.join(here, "index.html")));
+  res.end(fs.readFileSync(path.join(here, req.url.startsWith("/workshop") ? "workshop.html" : "index.html")));
 }).listen(PORT, "127.0.0.1", () => console.log(`board: http://localhost:${PORT}`));
