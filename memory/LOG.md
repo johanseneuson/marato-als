@@ -1,6 +1,7 @@
 # Log
 
 Newest first. One line per decision, finding or merge (`node scripts/hk.mjs log "..."`).
+- 12-12 17:55 · Gussem (claude 1): merged #238 NeckSense: welcome page and app icon (PR #242) — NeckSense opens on a welcome page and has its own app icon (the doctor guide's head on white); tried on an iPhone 14
 - 12-12 17:50 · Joan (antigravity 1): lane Joan (antigravity 1) idle after shipping #186, #198, #220, #234: queue has 0 claimable tickets (remaining open are design/unslop #122-#131, blocked #171/#173/#217, doing #238/#239, and human tasks)
 - 12-12 17:44 · Joan (antigravity 1): merged #234 Add T196 censoring sensitivity check to scripts/repro.py (PR #240) — repro.py: added T196 censoring sensitivity (10 published numbers: event-interval gaps, midpoint/interval C-indices, dropout vs completer slopes, refit 365 d risk); 55 total PUBLISHED entries across T6-T196; tests/test_repro.py 60 passed; repro.py --data synth PASS 51 numbers
 - 12-12 17:38 · Iker (claude 2): merged #235 Paper: author names and emails under the title (PR #236) — paper: placeholder author line replaced by the four names with their @autonoma.cat emails under each (Iker Rodriguez Silva, Johan Sene Uson, Joan Gimbert Gallinad, Gussem Yahia-Cheikh Benkherouf), 2x2 grid. Emails read from Outlook (name-based, not NIU). 0 overfull boxes. The reference paper's layout could not be read (PDF too large for the fetch tool), so the layout is the usual names-then-emails style.
