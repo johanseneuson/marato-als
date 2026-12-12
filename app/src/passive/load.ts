@@ -16,9 +16,9 @@ function fromFixture(raw: Record<string, unknown>): PassiveData | null {
   const days: Day[] = rows.map((r, i) => ({
     day: num(r.day) ?? num(r.day_index) ?? i,
     worn_min: num(r.worn_min),
-    turn_p90_yaw_vel: num(r.turn_p90_yaw_vel),
+    turn_p90_yaw_vel: num(r.turn_p90_yaw_vel) ?? num(r.turn_vel_p90), // core/passive.py names: turn_vel_p90, pitch_range_deg
     turn_ldlj: num(r.turn_ldlj),
-    pitch_range: num(r.pitch_range),
+    pitch_range: num(r.pitch_range) ?? num(r.pitch_range_deg),
     upright_frac: num(r.upright_frac),
     turns_per_h: num(r.turns_per_h),
   }));
