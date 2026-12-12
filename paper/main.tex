@@ -18,7 +18,8 @@ forecast at every visit. Landmark Weibull models were developed on PRO-ACT clini
 and evaluated on held-out patients. The time-dependent AUC at 180 days was 0.85 for nutrition and 0.83 for NIV.
 At follow-up visits the updated forecast had a C-index of 0.81 and 0.78, against 0.72 and 0.70 for a Cox model that
 predicts once at the first visit; at the first visit itself the two were equivalent. The gain therefore comes from
-updating. Validation is internal only, the outcomes are proxies, and the dashboard built on the model is a research
+updating, and discrimination rose as visits accumulated. The probability that NIV criteria come first separated the
+observed order with an AUC of 0.80. Validation is internal only, the outcomes are proxies, and the dashboard built on the model is a research
 prototype, not a medical device.
 
 \end{abstract}
@@ -54,6 +55,8 @@ including swallowing and breathing~\cite{chio2015}.
 smoothness and more coupled movement in 13 people with ALS than in 13 controls, most clearly for head extension and
 lateral flexion~\cite{pancani2017}. Weak neck flexion is associated with lower FVC~\cite{pavey2026}. These motivate an
 exploratory test using earphone motion sensors or a webcam; it is not validated and is not an input to the model.
+Passively collected limb accelerometry at home has tracked ALS progression in 376 people, with scores that progressed
+faster than ALSFRS-R~\cite{gupta2023}; we found no comparable study of everyday head movement.
 
 \section{Data}
 \textbf{PRO-ACT.} PRO-ACT pools records from completed ALS clinical trials~\cite{zach2015}. The export we used gives
@@ -97,9 +100,26 @@ month (our cut-offs), and a Cox model on first-visit features. At later visits t
 conditioned on the patient still being event-free.
 
 \subsection{Head-motion features (NeckSense)}
-An exploratory test records head orientation with earphone motion sensors or a webcam and derives peak angular
-velocity, a log dimensionless jerk smoothness index, off-plane movement ratio and hold time, following the kind of
-measures studied by Pancani et al.~\cite{pancani2017}. These features are not inputs to the forecasting model.
+An exploratory test records head orientation relative to a calibrated upright pose, either from earphone motion
+sensors (iPhone with AirPods) or from a webcam (MediaPipe face landmarks in the browser). A guided 60-second routine
+asks for nodding, turning, looking up and holding the head upright while reading aloud. From the nodding segment we
+derive the 95th percentile of angular velocity in the movement plane, a log dimensionless jerk smoothness index and
+the ratio of off-plane to in-plane angular velocity; hold time is the longest period with pitch and roll within
+10$^\circ$ of upright. The measures follow those of Pancani et al.~\cite{pancani2017}. They are not inputs to the
+forecasting model.
+
+\subsection{Passive monitoring (simulation only)}
+We also explored using earphones worn in daily life to decide \emph{when} to ask for the active test. Daily aggregates
+of natural head turns (speed, smoothness, up--down range) are compared with a 14-day personal baseline by a one-sided
+CUSUM on robust z-scores; an alert needs two of three features within 7 days and prompts the active test. With no real
+everyday data available, we characterised the detector on simulated people with assumed day-to-day variability and
+decline rates.
+
+\subsection{Further analyses}
+\emph{Which comes first} was re-evaluated with a censoring-aware order: NIV first only when NIV was observed before
+the nutrition proxy was observed or censored (and vice versa); other rows were excluded. \emph{Subgroup} C-index and
+365-day AUC were computed by onset site, visit number and FVC source, with 95\% intervals from a patient-level
+bootstrap.
 
 \section{Results}
 Table~\ref{tab:main} compares the forecasts on held-out patients (1{,}679 for nutrition, 1{,}618 for NIV). The
@@ -126,9 +146,23 @@ Updated model & \textbf{0.81} & \textbf{0.78} \\
 \end{tabular}
 \end{table}
 
-Among 771 held-out patients where one proxy was observed first at or after the first visit, the predicted probability
-that NIV comes first had an AUC of 0.77 (observed 55.4\%, mean predicted 52.3\%). Figure~\ref{fig:cal} shows calibration
-and Figure~\ref{fig:base} the comparison over time.
+Figure~\ref{fig:cal} shows calibration and Figure~\ref{fig:base} the comparison over time.
+
+\textbf{Which comes first.} With a censoring-aware order, the order was known for 667 of 1{,}476 held-out patients.
+Across their landmark visits, the predicted probability that NIV criteria come first had an AUC of 0.80 (95\% CI
+0.77--0.83; 0.77 at the first eligible visit). NIV came first in 54.2\%, against a mean prediction of 52.0\%. In
+bulbar-onset patients the nutrition proxy usually came first (NIV first in 33.1\%, predicted 34.4\%; AUC 0.77).
+
+\textbf{Subgroups.} Discrimination increased with the number of visits: C-index 0.76 at the first visit, 0.78 at
+the second and 0.82 from the third on for nutrition, and 0.73, 0.76 and 0.79 for NIV (Figure~\ref{fig:sub}). Visits
+whose FVC percent predicted was model-estimated did not perform worse (NIV 0.84). The weakest groups were visits
+without FVC, for NIV (0.70), and bulbar onset, for nutrition (0.69 against 0.81 for spinal onset).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/subgroups_proact.png}
+\caption{C-index by subgroup on held-out PRO-ACT patients (95\% patient-bootstrap intervals).}\label{fig:sub}
+\end{figure}
 
 \begin{figure*}[t]
 \centering
@@ -142,25 +176,34 @@ and Figure~\ref{fig:base} the comparison over time.
 \caption{AUC at 365 days for forecasts made once and forecasts updated at every visit.}\label{fig:base}
 \end{figure*}
 
-\textbf{Sensor test.} On synthetic head motion, the four features moved in the expected direction for simulated slow,
-stiff movement. This checks the computation only; the test has not been evaluated on people.
+\textbf{Sensor test (synthetic).} On simulated head motion, the features moved in the expected direction for slow,
+stiff nodding: peak velocity 59 against 174$^\circ$/s, smoothness $-21.1$ against $-17.1$, off-plane ratio 0.36
+against 0.07, hold time 13.9 against 20.0~s. This checks the computation only; the test has not been evaluated on
+people.
+
+\textbf{Passive monitoring (synthetic).} False alerts depended on the CUSUM threshold, not on the noise level: 2.0,
+0.6 and 0.3 per person-year at thresholds 5, 8 and 12. At threshold 8 and 15\% day-to-day variability, a simulated
+decline of 2\% per week was flagged after a median of 46 days. These numbers describe the detector under assumed
+conditions, not its performance in ALS.
 
 \section{Discussion and limitations}
 The advantage over a single first-visit model appears only after the first visit, which supports revising the forecast
 as measurements accumulate rather than a claim of a better baseline model.
 
 The results have clear limits. Outcomes are proxies, not recorded gastrostomy or NIV dates, and part of the item cut-offs
-are assumed. Events are only seen at visits. Comparisons of which comes first ignore censoring, and the model assumes
-conditional independence of the two times. An earlier version that weighted patients equally overstated risk by up to
+are assumed. Events are only seen at visits. The which-comes-first evaluation excludes patients whose order is unknown, a selected
+subset, and the model assumes conditional independence of the two times. An earlier version that weighted patients equally overstated risk by up to
 10 percentage points; we noticed this on the test split and confirmed the change on a validation split of the training
-patients, so calibration may be slightly optimistic. FVC percent predicted is partly model-estimated. Validation is
+patients, so calibration may be slightly optimistic. FVC percent predicted is partly model-estimated, although those visits did not perform worse.
+The sensor and passive-monitoring results are simulations; no patient sensor data were collected. Validation is
 internal, on trial participants who differ from clinic populations~\cite{zach2015}. External and prospective
 validation are needed before any clinical use.
 
 \section{Conclusion}
 Updating a two-outcome forecast at every visit improved discrimination at follow-up over forecasting once, on held-out
-trial data. The next steps are external validation with recorded procedure dates and a feasibility study of the
-head-movement test.
+trial data. Discrimination improved as visits accumulated, and the order of the two needs was
+predicted with fair accuracy. The next steps are external validation with recorded procedure dates and a feasibility
+study of the head-movement test.
 
 \bibliographystyle{plainnat}
 \bibliography{refs}

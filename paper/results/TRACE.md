@@ -1,0 +1,63 @@
+# TRACE: every number in paper/main.tex → its source
+
+Rule: a number may enter the paper only if it is listed here with a source. A source is a results file (produced by a
+command in this repo) or a verified reference (`memory/LITERATURE.md`, `paper/refs.bib`). Method parameters we chose
+are marked *design*. Last full check: #74, 12 Dec 2026, 128 numeric tokens extracted from main.tex and all accounted
+for below.
+
+## Abstract
+| number(s) | claim | source |
+|---|---|---|
+| 9,751 | PRO-ACT patients | T5 |
+| 0.85 / 0.83 | AUC at 180 d, nutrition / NIV | T7 |
+| 0.81 / 0.78 vs 0.72 / 0.70 | follow-up C-index: updated vs first-visit Cox | T8 (real PRO-ACT table) |
+| 0.80 | which-first AUC, all landmark visits | T71 |
+
+## Introduction and related work (literature)
+| number(s) | claim | source |
+|---|---|---|
+| 50% FVC | PEG risk rises below 50% predicted | miller2009 (LITERATURE.md quote) |
+| 263, 116, 0.91 | Lizio cohort sizes and c-index | lizio2026 (quotes) |
+| 10% weight loss, FVC 50–60% | gastrostomy triggers | lizio2026 (quotes) |
+| FVC ≤ 50% | ventilatory-support threshold | pavey2026 (abstract quote) |
+| 13 / 13 | Pancani patients / controls | pancani2017 (abstract quote) |
+| 376 | passive wearables cohort | gupta2023 (Europe PMC abstract, PASSIVE_MONITORING.md) |
+
+## Data
+| number(s) | claim | source |
+|---|---|---|
+| 9,751; 84,890; 8; 307 (181–429); 38; 57; 62.9%; 6,883 / 1,945 / 923 | cohort description | T5 |
+| ±7 days; 65.6%; 49.7% | matching window (*design*), weight / FVC availability | T5 |
+| R² = 0.83 | predicted-normal FVC model, CV | T5 |
+| 10%; ≤ 2; < 50%; ≤ 3 | proxy definitions (thresholds: literature + *assumed* item cut-offs) | CONTRACT.md, T6, LITERATURE.md |
+| 7,916; 455; 412 | event-free at first visit; KM medians (days) | T6 |
+| 2,000 | synthetic cohort size | T4 |
+
+## Methods (design parameters)
+| number(s) | what | source |
+|---|---|---|
+| 25% | act-before risk threshold (*design, assumed*) | T7 |
+| 80/20 | patient split, seed 2026 | T7 |
+| 48; 0.5 / 1.0 | progression-rate rule and its cut-offs (*design, unconfirmed*) | T8 |
+| 60 s; 95th percentile; 10° | NeckSense routine and feature definitions (*design*) | T13, sensor/web/features.mjs |
+| 14 days; 7 days; 2 of 3 | passive-monitoring baseline, window, alert rule (*design*) | T54, core/passive.py |
+| 365 days; 95% | subgroup horizon and interval level | T72 |
+
+## Results
+| number(s) | claim | source |
+|---|---|---|
+| 1,679 / 1,618 | held-out patients, nutrition / NIV | T7 |
+| 0.85 / 0.83 (180 d), 0.83 / 0.83 (365 d) | AUC | T7 |
+| 0.166 / 0.171 vs 0.249 / 0.250 | Brier at 365 d vs no-covariate reference | T7 |
+| Table 1: 0.57, 0.57, 0.76, 0.73, 0.76, 0.73, 0.56, 0.56, 0.72, 0.70, 0.81, 0.78 | C-index by comparator and visit type | T8 (real PRO-ACT tables) |
+| 667 of 1,476; 0.80 (0.77–0.83); 0.77; 54.2% vs 52.0%; 33.1% vs 34.4%; 0.77 | which comes first | T71 |
+| 0.76, 0.78, 0.82; 0.73, 0.76, 0.79; 0.84; 0.70; 0.69 vs 0.81 | subgroups | T72 |
+| 59 vs 174 °/s; −21.1 vs −17.1; 0.36 vs 0.07; 13.9 vs 20.0 s | sensor features on SYNTHETIC motion | T13 |
+| 2.0 / 0.6 / 0.3 per person-year at h = 5 / 8 / 12; 15%, 2%/week, 46 days | passive detector on SYNTHETIC data (0.6 = 0.62 rounded) | T54 |
+
+## Discussion
+| number(s) | claim | source |
+|---|---|---|
+| up to 10 percentage points | overstated risk with equal patient weighting | T7 (Choices and limitations) |
+
+Not counted as claims: section and table layout numbers (`Section~3`, `\multicolumn{3}`), the `R^2` exponent.
