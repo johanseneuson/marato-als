@@ -15,14 +15,15 @@ function rng(seed: number) {
   };
 }
 
-interface Cloud { pos: Float32Array; life: Float32Array; along: Float32Array; size: Float32Array; tone: Float32Array; count: number }
+interface Cloud { pos: Float32Array; life: Float32Array; along: Float32Array; size: Float32Array; tone: Float32Array; kind: Float32Array; count: number }
 
 function buildNeuron(): Cloud {
   const r = rng(20261213);
   const gauss = () => { let u = 0, v = 0; while (!u) u = r(); while (!v) v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
-  const P: number[] = [], L: number[] = [], A: number[] = [], S: number[] = [], T: number[] = [];
+  const P: number[] = [], L: number[] = [], A: number[] = [], S: number[] = [], T: number[] = [], K: number[] = [];
+  let kind = 0; // 0 soma and nucleus, 1 dendrite, 2 axon, 3 terminal branch, 4 bouton, -1 dust
   const push = (x: number, y: number, z: number, along: number, size: number, tone: number, lifeBias = 0) => {
-    P.push(x, y, z); A.push(along); S.push(size); T.push(tone);
+    P.push(x, y, z); A.push(along); S.push(size); T.push(tone); K.push(kind);
     // Death order: random, biased so distal points (along -> 1) dim first ("dying back"); soma last.
     L.push(Math.min(1, Math.max(0, r() * 0.62 + (1 - along) * 0.38 + lifeBias)));
   };
@@ -100,6 +101,7 @@ function buildNeuron(): Cloud {
     }
   };
 
+  kind = 1;
   for (const dir of dendriteDirs) {
     branch(soma.clone().addScaledVector(dir, SOMA_R * 1.2), dir, (1.25 + r() * 0.8) * (dir.y > 0.6 ? 0.78 : 1), 0.05, 0.02, 0.3, 3);
   }
@@ -110,6 +112,7 @@ function buildNeuron(): Cloud {
     new THREE.Vector3(1.3, -1.3, 0.2), new THREE.Vector3(0.9, -2.1, -0.2), new THREE.Vector3(1.5, -2.9, 0.1),
     new THREE.Vector3(2.4, -3.3, 0), new THREE.Vector3(3.1, -3.7, 0.2),
   ]);
+  kind = 2;
   const axonPts = 6200;
   for (let i = 0; i < axonPts; i++) {
     const t = r();
@@ -125,41 +128,77 @@ function buildNeuron(): Cloud {
 
   // Terminal arbor: short branches, each ending in a bouton cluster (where the nerve meets the muscle).
   const end = curve.getPoint(1), endDir = curve.getTangent(1);
+  kind = 3;
   for (let b = 0; b < 11; b++) {
     const dir = endDir.clone().add(new THREE.Vector3(gauss() * 0.9, gauss() * 0.9, gauss() * 0.7)).normalize();
     const p = end.clone(), steps = 26 + Math.round(r() * 20);
     for (let i = 0; i < steps; i++) {
       dir.add(new THREE.Vector3(gauss() * 0.12, gauss() * 0.12, gauss() * 0.1)).normalize();
       p.addScaledVector(dir, 0.028);
+      kind = 3;
       for (let j = 0; j < 4; j++) push(p.x + gauss() * 0.012, p.y + gauss() * 0.012, p.z + gauss() * 0.012, 0.86 + 0.1 * (i / steps), 0.7, 0.8);
     }
+    kind = 4;
     for (let j = 0; j < 150; j++) push(p.x + gauss() * 0.06, p.y + gauss() * 0.05, p.z + gauss() * 0.06, 1, 1.0, 1);
   }
 
   // Dust: faint out-of-focus points for depth. Never dims (along -1 marks them).
   for (let i = 0; i < 2200; i++) {
-    P.push((r() - 0.5) * 16, (r() - 0.5) * 10, -2 - r() * 6); L.push(1); A.push(-1); S.push(0.6 + r() * 1.4); T.push(0);
+    P.push((r() - 0.5) * 16, (r() - 0.5) * 10, -2 - r() * 6); L.push(1); A.push(-1); S.push(0.6 + r() * 1.4); T.push(0); K.push(-1);
   }
 
-  return { pos: new Float32Array(P), life: new Float32Array(L), along: new Float32Array(A), size: new Float32Array(S), tone: new Float32Array(T), count: P.length / 3 };
+  return { pos: new Float32Array(P), life: new Float32Array(L), along: new Float32Array(A), size: new Float32Array(S), tone: new Float32Array(T), kind: new Float32Array(K), count: P.length / 3 };
 }
 
+// One firing, in model seconds from its start. Schematic timing, not a recording: the order is the biology
+// (input travels in along the dendrites, the cell body reaches threshold, the impulse leaves at the axon
+// hillock and jumps node to node along the myelinated axon, then the terminals release onto the muscle).
+export const FIRE = { input: 0.9, soma: 0.85, hillock: 1.05, node: 0.05, nodes: 26 } as const;
+const ARRIVE = FIRE.hillock + (FIRE.nodes + 1) * FIRE.node; // the impulse reaches the terminal arbor
+export type Phase = "input" | "soma" | "axon" | "muscle" | "rest";
+export const phaseAt = (t: number): Phase =>
+  t < FIRE.soma ? "input" : t < FIRE.hillock ? "soma" : t < ARRIVE ? "axon" : t < ARRIVE + 0.9 ? "muscle" : "rest";
+
 const vert = /* glsl */ `
-  attribute float aLife; attribute float aAlong; attribute float aSize; attribute float aTone;
-  uniform float uProgress; uniform float uTime; uniform float uPulse; uniform float uPx; uniform float uPeriod;
+  attribute float aLife; attribute float aAlong; attribute float aSize; attribute float aTone; attribute float aKind;
+  uniform float uProgress; uniform float uCycle; uniform float uPulse; uniform float uPx;
   varying float vAlpha; varying float vTone;
+  // Event envelope: smooth attack, exponential decay, zero before the event (nothing pops).
+  float burst(float age, float rise, float fall) {
+    if (age <= 0.0) return 0.0;
+    return smoothstep(0.0, rise, age) * exp(-max(0.0, age - rise) / fall);
+  }
   void main() {
     vec4 mv = modelViewMatrix * vec4(position, 1.0);
     gl_Position = projectionMatrix * mv;
     float alive = smoothstep(uProgress - 0.06, uProgress + 0.06, aLife);
     float a = mix(0.075, 1.0, alive);
-    // Signal pulses travel from soma (along 0) to the terminals (along 1); dead points don't carry them.
-    float pos = fract(uTime / uPeriod) * 1.4 - 0.2;
-    float pulse = exp(-pow((aAlong - pos) * 11.0, 2.0)) * uPulse * alive * step(0.0, aAlong);
-    if (aAlong < 0.0) a = 0.22;
-    vAlpha = a * (0.55 + 0.45 * aTone) + pulse * 0.9;
-    vTone = aTone + pulse;
-    gl_PointSize = aSize * uPx * (34.0 / -mv.z) * (1.0 + pulse * 0.8);
+    float t = uCycle, sig = 0.0;
+    if (aKind > 0.5 && aKind < 1.5) {
+      // Dendrites: synaptic input travels inward, from the distal branches toward the cell body.
+      float k = clamp(t / ${FIRE.input.toFixed(2)}, 0.0, 1.0);
+      float front = mix(0.5, 0.02, k);
+      sig = 0.75 * exp(-pow((aAlong - front) * 13.0, 2.0)) * smoothstep(0.0, 0.08, t) * (1.0 - smoothstep(0.82, 1.0, k));
+    } else if (aKind < 0.5 && aKind > -0.5) {
+      // Cell body: inputs summed to threshold.
+      sig = 0.7 * burst(t - ${FIRE.soma.toFixed(2)}, 0.12, 0.3);
+    } else if (aKind > 1.5 && aKind < 2.5) {
+      // Axon: the impulse is regenerated only at the nodes of Ranvier and jumps the myelinated internodes.
+      float u = (aAlong - 0.3) / 0.55 * ${FIRE.nodes.toFixed(1)};
+      float w = u - 0.965, n = floor(w + 0.5), d = abs(w - n);
+      float env = burst(t - (${FIRE.hillock.toFixed(2)} + (n + 1.0) * ${FIRE.node.toFixed(3)}), 0.04, 0.16);
+      sig = env * (1.7 * exp(-d * d * 36.0) + 0.3 * exp(-d * d * 4.0));
+    } else if (aKind > 2.5 && aKind < 3.5) {
+      sig = 0.8 * burst(t - (${ARRIVE.toFixed(3)} + (aAlong - 0.86) * 2.0), 0.05, 0.25);
+    } else if (aKind > 3.5) {
+      // Terminal boutons: release onto the muscle.
+      sig = burst(t - ${(ARRIVE + 0.22).toFixed(3)}, 0.06, 0.45);
+    }
+    sig *= uPulse * alive; // dead points carry nothing
+    if (aKind < -0.5) a = 0.22;
+    vAlpha = a * (0.55 + 0.45 * aTone) + sig * 1.1;
+    vTone = aTone + sig;
+    gl_PointSize = aSize * uPx * (34.0 / -mv.z) * (1.0 + min(sig, 1.5) * 0.9);
   }
 `;
 const frag = /* glsl */ `
@@ -178,7 +217,12 @@ export interface CloudDrive {
   progress: { current: number };
   pointer: { current: [number, number] };
   pulse: number;
+  /** Seconds between firings, in model time. */
   period: number;
+  /** Model seconds per real second. */
+  speed: number;
+  /** Told when the firing phase changes (for the readout). */
+  onPhase?: (p: Phase) => void;
 }
 
 function Points({ drive, still }: { drive: CloudDrive; still: boolean }) {
@@ -187,7 +231,7 @@ function Points({ drive, still }: { drive: CloudDrive; still: boolean }) {
   const { size, gl, invalidate } = useThree();
   const mat = useMemo(() => new THREE.ShaderMaterial({
     vertexShader: vert, fragmentShader: frag, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-    uniforms: { uProgress: { value: drive.progress.current }, uTime: { value: 0 }, uPulse: { value: drive.pulse }, uPx: { value: 1 }, uPeriod: { value: drive.period } },
+    uniforms: { uProgress: { value: drive.progress.current }, uCycle: { value: 0 }, uPulse: { value: drive.pulse }, uPx: { value: 1 } },
   }), [drive]);
   const geo = useMemo(() => {
     const g = new THREE.BufferGeometry();
@@ -196,6 +240,7 @@ function Points({ drive, still }: { drive: CloudDrive; still: boolean }) {
     g.setAttribute("aAlong", new THREE.BufferAttribute(cloud.along, 1));
     g.setAttribute("aSize", new THREE.BufferAttribute(cloud.size, 1));
     g.setAttribute("aTone", new THREE.BufferAttribute(cloud.tone, 1));
+    g.setAttribute("aKind", new THREE.BufferAttribute(cloud.kind, 1));
     return g;
   }, [cloud]);
   useEffect(() => () => { geo.dispose(); mat.dispose(); }, [geo, mat]);
@@ -208,11 +253,20 @@ function Points({ drive, still }: { drive: CloudDrive; still: boolean }) {
   const offset: [number, number, number] = wide ? [1.7 + (aspect - 1.6) * 1.6, -0.2, 0] : [-0.45, 0.35, 0];
   useEffect(() => { invalidate(); }, [size, invalidate]);
 
-  useFrame((state) => {
+  const cycle = useRef({ t: 0, phase: "" as Phase | "" });
+  useFrame((_, delta) => {
     const u = mat.uniforms;
     u.uPx.value = gl.getPixelRatio() * (size.height / 900);
     u.uProgress.value = drive.progress.current;
-    u.uTime.value = still ? 0 : state.clock.elapsedTime;
+    // Time-based and clamped, so a frame after a pause or a background tab doesn't jump.
+    const c = cycle.current;
+    if (!still) {
+      c.t += Math.min(delta, 1 / 30) * drive.speed;
+      if (c.t >= drive.period) c.t -= drive.period;
+      const p = phaseAt(c.t);
+      if (p !== c.phase) { c.phase = p; drive.onPhase?.(p); }
+    }
+    u.uCycle.value = still ? -1 : c.t;
     u.uPulse.value = still ? 0 : drive.pulse;
     const g = group.current;
     if (g) {

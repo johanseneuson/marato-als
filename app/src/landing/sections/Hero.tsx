@@ -1,4 +1,4 @@
-import { Component, lazy, Suspense, useEffect, useMemo, useRef, type ReactNode } from "react";
+import { Component, lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { fill, localeOf, useLang } from "../../i18n";
 import { gsap, MQ, ScrollTrigger, useGSAP } from "../motion/gsap";
 import { useInView } from "../motion/useInView";
@@ -7,7 +7,7 @@ import Provenance from "../motion/Provenance";
 import { COHORT } from "../sources";
 import { useS } from "../strings";
 import TopBar from "./TopBar";
-import type { CloudDrive } from "./NeuronCloud";
+import type { CloudDrive, Phase } from "./NeuronCloud";
 
 const NeuronCloud = lazy(() => import("./NeuronCloud"));
 
@@ -20,6 +20,25 @@ class GLBoundary extends Component<{ children: ReactNode }, { failed: boolean }>
 
 const STILL = 0.36; // the static frame under reduced motion: partly dimmed
 
+// A live caption for the figure, written only when the firing phase changes. Hidden from screen readers:
+// the canvas label already describes the whole cycle, and a phase announced every second would be noise.
+function Readout({ drive, still }: { drive: CloudDrive; still: boolean }) {
+  const s = useS();
+  const [phase, setPhase] = useState<Phase | null>(null);
+  useEffect(() => { drive.onPhase = setPhase; return () => { drive.onPhase = undefined; }; }, [drive]);
+  // Once most distal points have dimmed, few impulses arrive: say so instead of "reaches the muscle".
+  const fewer = drive.progress.current > 0.35;
+  const line = still || !phase ? null
+    : phase === "input" ? s("phInput") : phase === "soma" ? s("phSoma") : phase === "axon" ? s("phAxon")
+    : phase === "muscle" ? (fewer ? s("phFewer") : s("phMuscle")) : s("phRest");
+  return (
+    <p className="lp-readout" aria-hidden="true">
+      <span className="lp-readout-fig">{s("figNeuron")}</span>
+      {line && <span className="lp-readout-ph" key={phase}>{line}</span>}
+    </p>
+  );
+}
+
 export default function Hero() {
   const s = useS();
   const lang = useLang();
@@ -31,8 +50,9 @@ export default function Hero() {
   const drive = useMemo<CloudDrive>(() => ({
     progress: { current: reduced ? STILL : 0.02 },
     pointer: { current: [0, 0] },
-    pulse: reduced ? 0 : bold ? 1 : 0.55,
-    period: bold ? 3.2 : 7,
+    pulse: reduced ? 0 : bold ? 1 : 0.75,
+    period: 4.6,
+    speed: bold ? 1.3 : 1,
   }), [bold, reduced]);
 
   // Calm: function is lost slowly over ~30 s, then holds (it never "recovers"). Bold: scroll drives it.
@@ -90,6 +110,7 @@ export default function Hero() {
         </Suspense>
       </GLBoundary>
       <TopBar />
+      <Readout drive={drive} still={reduced} />
       <div className="lp-wrap lp-hero-copy">
         <h1 className="lp-display">
           <span className="lp-h1a" data-enter>{s("h1a")}</span>{" "}

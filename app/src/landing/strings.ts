@@ -19,7 +19,14 @@ const en = {
     "In ALS, the muscles for swallowing and the muscles for breathing weaken at different speeds. ALS Compass reads an ordinary clinic visit and forecasts both, so the care team can plan a gastrostomy while it is still safe.",
   heroFact: "Trained and tested on {n} people with ALS from PRO-ACT, the largest open database of ALS trials.",
   heroCanvas:
-    "A motor neuron drawn as points of light. The points slowly dim, the way motor neurons stop working in ALS. The number of points stays the same.",
+    "A schematic motor neuron drawn as points of light. A signal travels in along the dendrites, the cell body reaches threshold, and the impulse jumps from node to node down the axon to the muscle. The points slowly dim, the way motor neurons stop working in ALS; dimmed points carry no signal. The number of points stays the same.",
+  figNeuron: "Motor neuron, schematic",
+  phInput: "Input travels in along the dendrites",
+  phSoma: "The cell body reaches threshold",
+  phAxon: "The impulse jumps node to node along the axon",
+  phMuscle: "The signal reaches the muscle",
+  phFewer: "Fewer signals reach the muscle",
+  phRest: "At rest",
   pause: "Pause animation",
   play: "Play animation",
 
@@ -173,7 +180,14 @@ const es: Record<LKey, string> = {
     "En la ELA, los músculos de tragar y los de respirar se debilitan a ritmos distintos. ALS Compass lee una visita clínica normal y pronostica las dos cosas, para que el equipo pueda planificar la gastrostomía mientras todavía es segura.",
   heroFact: "Entrenado y evaluado con {n} personas con ELA de PRO-ACT, la mayor base de datos abierta de ensayos de ELA.",
   heroCanvas:
-    "Una motoneurona dibujada con puntos de luz. Los puntos se apagan poco a poco, como dejan de funcionar las motoneuronas en la ELA. El número de puntos no cambia.",
+    "Una motoneurona esquemática dibujada con puntos de luz. Una señal entra por las dendritas, el cuerpo celular alcanza el umbral y el impulso salta de nodo en nodo por el axón hasta el músculo. Los puntos se apagan poco a poco, como dejan de funcionar las motoneuronas en la ELA; los puntos apagados no transmiten señal. El número de puntos no cambia.",
+  figNeuron: "Motoneurona, esquema",
+  phInput: "La entrada viaja por las dendritas",
+  phSoma: "El cuerpo celular alcanza el umbral",
+  phAxon: "El impulso salta de nodo en nodo por el axón",
+  phMuscle: "La señal llega al músculo",
+  phFewer: "Llegan menos señales al músculo",
+  phRest: "En reposo",
   pause: "Pausar la animación",
   play: "Reanudar la animación",
 
@@ -325,7 +339,14 @@ const ca: Record<LKey, string> = {
     "En l'ELA, els músculs d'empassar i els de respirar s'afebleixen a ritmes diferents. ALS Compass llegeix una visita clínica normal i pronostica totes dues coses, perquè l'equip pugui planificar la gastrostomia mentre encara és segura.",
   heroFact: "Entrenat i avaluat amb {n} persones amb ELA de PRO-ACT, la base de dades oberta d'assajos d'ELA més gran.",
   heroCanvas:
-    "Una motoneurona dibuixada amb punts de llum. Els punts s'apaguen a poc a poc, com deixen de funcionar les motoneurones en l'ELA. El nombre de punts no canvia.",
+    "Una motoneurona esquemàtica dibuixada amb punts de llum. Un senyal entra per les dendrites, el cos cel·lular arriba al llindar i l'impuls salta de node en node per l'axó fins al múscul. Els punts s'apaguen a poc a poc, com deixen de funcionar les motoneurones en l'ELA; els punts apagats no transmeten senyal. El nombre de punts no canvia.",
+  figNeuron: "Motoneurona, esquema",
+  phInput: "L'entrada viatja per les dendrites",
+  phSoma: "El cos cel·lular arriba al llindar",
+  phAxon: "L'impuls salta de node en node per l'axó",
+  phMuscle: "El senyal arriba al múscul",
+  phFewer: "Arriben menys senyals al múscul",
+  phRest: "En repòs",
   pause: "Atura l'animació",
   play: "Reprèn l'animació",
 

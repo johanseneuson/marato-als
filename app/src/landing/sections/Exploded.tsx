@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef, useState, type PointerEvent as RPointerEvent } from "react";
 import { gsap, MQ, ScrollTrigger, useGSAP } from "../motion/gsap";
 import { useMotion } from "../motion/variant";
 import { useS } from "../strings";
@@ -8,10 +8,24 @@ import Anatomy from "./Anatomy";
  * Layered anatomy that separates as you scroll: the one scroll-driven explanation on the calm page.
  * Wide screens pin the stage; narrow ones scrub as it passes. Reduced motion shows the separated state.
  */
+type Sys = "bulbar" | "resp";
+
 export default function Exploded() {
   const s = useS();
   const { variant, reduced } = useMotion();
   const root = useRef<HTMLElement>(null);
+  // Selection: pointing at or focusing one system keeps it in full ink and steps the other down.
+  const [focus, setFocus] = useState<Sys | null>(null);
+  const fine = () => window.matchMedia(MQ.fine).matches;
+  const sysOf = (e: RPointerEvent) =>
+    (e.target as Element).closest(".lp-anat-bulbar") ? "bulbar" : (e.target as Element).closest(".lp-anat-resp") ? "resp" : null;
+  const select = (sys: Sys) => ({
+    tabIndex: 0,
+    onPointerEnter: () => { if (fine()) setFocus(sys); },
+    onPointerLeave: () => { if (fine()) setFocus(null); },
+    onFocus: () => setFocus(sys), // a tap focuses it too, so touch selects without a separate handler
+    onBlur: () => setFocus(null),
+  });
 
   useGSAP(() => {
     const q = gsap.utils.selector(root);
@@ -71,18 +85,18 @@ export default function Exploded() {
   }, { scope: root, dependencies: [variant] });
 
   return (
-    <section className="lp-sec lp-exploded" ref={root} aria-labelledby="exploded-h">
+    <section className="lp-sec lp-exploded" ref={root} aria-labelledby="exploded-h" data-focus={focus ?? undefined}>
       <div className="lp-exploded-stage">
         <div className="lp-wrap lp-grid lp-exploded-grid">
           <div className="lp-col-text">
             <h2 id="exploded-h" className="lp-h2">{s("explodedH")}</h2>
             <p className="lp-prose">{s("explodedP")}</p>
             <dl className="lp-layers">
-              <div className="lp-layer lp-layer-bulbar">
+              <div className="lp-layer lp-layer-bulbar" {...select("bulbar")}>
                 <dt><span className="lp-swatch" aria-hidden="true" />{s("layerBulbarName")}<small>{s("layerBulbarParts")}</small></dt>
                 <dd><b>{s("layerBulbarOut")}</b>{s("layerBulbarRule")}</dd>
               </div>
-              <div className="lp-layer lp-layer-resp">
+              <div className="lp-layer lp-layer-resp" {...select("resp")}>
                 <dt><span className="lp-swatch" aria-hidden="true" />{s("layerRespName")}<small>{s("layerRespParts")}</small></dt>
                 <dd><b>{s("layerRespOut")}</b>{s("layerRespRule")}</dd>
               </div>
@@ -90,7 +104,11 @@ export default function Exploded() {
             <p className="lp-note">{s("proxyNote")}</p>
             {!reduced && <p className="lp-hint" aria-hidden="true">{s("explodedHint")}</p>}
           </div>
-          <div className="lp-anat-wrap"><Anatomy /></div>
+          <div className="lp-anat-wrap"
+            onPointerMove={(e) => { if (fine()) { const sys = sysOf(e); if (sys !== focus) setFocus(sys); } }}
+            onPointerLeave={() => { if (fine()) setFocus(null); }}>
+            <Anatomy />
+          </div>
         </div>
       </div>
     </section>

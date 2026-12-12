@@ -226,6 +226,16 @@ html:has(.lp) body { margin: 0; }
 }
 .lp-pause:active { transform: scale(0.97); }
 @media (hover: hover) and (pointer: fine) { .lp-pause:hover { color: var(--lp-night-ink); border-color: rgb(255 255 255 / 0.4); } }
+/* Live figure caption (anima-style readout): what the neuron is doing now. Written only on a phase change. */
+.lp-readout {
+  position: absolute; left: var(--lp-pad); top: 100px; z-index: 1; margin: 0;
+  display: grid; justify-items: start; gap: 4px; pointer-events: none;
+  font: 400 0.8125rem/1.35 var(--lp-sans); color: var(--lp-night-ink-2);
+}
+.lp-readout-fig { color: var(--lp-night-ink-3, rgb(255 255 255 / 0.45)); font-size: 0.75rem; }
+.lp-readout-ph { color: var(--lp-night-ink); animation: lp-ph-in 220ms var(--lp-ease-out) both; }
+@keyframes lp-ph-in { from { opacity: 0; } to { opacity: 1; } }
+@media (max-height: 759.98px) { .lp-readout { display: none; } }
 .lp-ico-pause { width: 8px; height: 10px; border-inline: 3px solid currentColor; }
 .lp-ico-play { width: 0; height: 0; border-left: 9px solid currentColor; border-block: 5px solid transparent; }
 
@@ -293,6 +303,13 @@ html:has(.lp) body { margin: 0; }
 .lp-anat .a-ring { stroke: var(--c); stroke-width: 1.2; opacity: 0.7; }
 .lp-anat .a-dia { fill: none; stroke: var(--c); stroke-width: 7; stroke-linecap: round; }
 .lp-anat-labels { opacity: 0; }
+/* Selection: the chosen system stays in full ink, the other steps down. Children carry the dim, because
+   GSAP owns the groups' own opacity while it separates them. */
+.lp-anat-bulbar > *, .lp-anat-resp > *, .lp-layer > * { transition: opacity 220ms var(--lp-ease-out); }
+.lp-exploded[data-focus="bulbar"] :is(.lp-anat-resp, .lp-layer-resp) > *,
+.lp-exploded[data-focus="resp"] :is(.lp-anat-bulbar, .lp-layer-bulbar) > * { opacity: 0.18; }
+.lp-layer { cursor: default; border-radius: var(--lp-r); }
+.lp-layer:focus-visible { outline: 2px solid var(--lp-ink); outline-offset: 4px; }
 .lp-anat-labels text { font: 600 21px/1 var(--lp-sans); font-stretch: 88%; fill: var(--lp-ink); }
 .lp-anat-labels .a-lead { stroke: var(--lp-ink-2); stroke-width: 1.2; fill: none; }
 
@@ -514,6 +531,7 @@ html:has(.lp) body { margin: 0; }
 @media (max-width: 899.98px), (max-aspect-ratio: 1/1) {
   .lp-cloud { bottom: auto !important; height: 54dvh !important; }
   .lp-hero-copy { padding-top: calc(54dvh - 72px); }
+  .lp-readout { display: none; }
 }
 @media (max-width: 640px) {
   .lp-top { flex-wrap: wrap; gap: 12px; }
