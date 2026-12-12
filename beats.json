@@ -4,8 +4,8 @@
   "lane": "marato-als",
   "ticket": 16,
   "branch": "johan/t16-verified-literature-refsbib",
-  "text": "Extract text and DOIs from bibliography PDFs",
-  "at": "2026-12-12T11:05:55.454Z"
+  "text": "Fetch abstracts via Europe PMC API",
+  "at": "2026-12-12T11:11:16.134Z"
  },
  "Gussem · marato-als": {
   "who": "Gussem (claude)",
