@@ -1,12 +1,13 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { getForecast, getVisits } from "../api";
 import { months } from "../format";
 import Replay, { usePrevious } from "../replay/Replay";
 import { useTween } from "../replay/useTween";
-import type { Forecast, Visit } from "../types";
+import type { Forecast, Sensor, Visit } from "../types";
 import ForecastPanel from "./ForecastPanel";
 import LineChart from "./LineChart";
 import PassiveCard from "../passive/PassiveCard";
+import SensorCard from "./SensorCard";
 
 const ThreeCard = lazy(() => import("../three/ThreeCard"));
 
@@ -61,6 +62,12 @@ export default function PatientView({ id, onOffline }: { id: string; onOffline: 
       });
     return () => void (live = false);
   }, [visits, upTo, onOffline]);
+
+  // A live NeckSense reading lands on the latest visit (as the API does): jump there so the forecast is recomputed.
+  const onReading = useCallback((sensor: Sensor) => {
+    setVisits((vs) => vs.map((v, i) => (i === vs.length - 1 ? { ...v, sensor } : v)));
+    setUpTo(visits.length - 1);
+  }, [visits.length]);
 
   if (!visits.length) return <p className="muted">{error ?? "Loading…"}</p>;
 
@@ -121,6 +128,8 @@ export default function PatientView({ id, onOffline }: { id: string; onOffline: 
           </aside>
         </div>
       )}
+
+      <SensorCard patientId={last.patient_id} sensor={visits[visits.length - 1].sensor} onReading={onReading} />
 
       <Suspense fallback={<section className="card muted">Loading 3D view…</section>}>
         <ThreeCard shown={shown} start={start} />

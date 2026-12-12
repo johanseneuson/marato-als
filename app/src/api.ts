@@ -1,7 +1,7 @@
 import forecastExample from "../../fixtures/forecast_example.json";
 import patientExample from "../../fixtures/patient_example.json";
 import cohort from "../../fixtures/synth_small.json";
-import type { Forecast, PatientRow, Visit } from "./types";
+import type { Forecast, PatientRow, Sensor, Visit } from "./types";
 
 const FORCE_MOCK = import.meta.env.VITE_MOCK === "1";
 
@@ -54,3 +54,15 @@ export const getForecast = (visits: Visit[]) =>
     },
     { visits },
   );
+
+export interface SensorLatest {
+  seq: number; // goes up by one with every POST /api/sensor
+  patient_id: string | null;
+  visit_day: number | null;
+  sensor: Sensor | null;
+  received_at: string | null;
+}
+
+// Polled by the live neck test loop. Offline (bundled fixtures) there is no phone to listen to: seq stays -1.
+export const getSensorLatest = () =>
+  call<SensorLatest>("/api/sensor", () => ({ seq: -1, patient_id: null, visit_day: null, sensor: null, received_at: null }));
