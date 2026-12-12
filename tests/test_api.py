@@ -48,3 +48,8 @@ def test_real_model_forecast_and_bad_input(model):
 def test_cors_for_the_app():
     r = client().get("/api/health", headers={"Origin": "http://localhost:5173"})
     assert r.headers["access-control-allow-origin"] == "http://localhost:5173"
+
+
+def test_cors_for_the_sensor_page():
+    r = client().get("/api/health", headers={"Origin": "http://localhost:5175"})
+    assert r.headers["access-control-allow-origin"] == "http://localhost:5175"

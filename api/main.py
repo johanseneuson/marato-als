@@ -70,7 +70,7 @@ def create_app(model=None, patients: dict[str, list[dict]] | None = None) -> Fas
     current = {"patient_id": next(iter(patients), None)}  # the patient on screen, for sensor readings
     app = FastAPI(title="ALS Compass API (research prototype)")
     app.add_middleware(CORSMiddleware, allow_methods=["*"], allow_headers=["*"],
-                       allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"])
+                       allow_origin_regex=r"http://(localhost|127\.0\.0\.1)(:\d+)?")
 
     def visits_of(patient_id: str) -> list[dict]:
         if patient_id not in patients:
