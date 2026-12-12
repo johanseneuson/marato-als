@@ -1,6 +1,7 @@
 # Log
 
 Newest first. One line per decision, finding or merge (`node scripts/hk.mjs log "..."`).
+- 12-12 12:06 · Gussem (claude): merged #6 Outcome derivation + landmark dataset builder (PR #29) — Outcome derivation + landmark builder; real PRO-ACT (9,751 pts, loader from unmerged #5): median to event from first visit 455 d nutrition, 412 d NIV (proxy events)
 - 12-12 12:04 · Johan (claude): data: real PRO-ACT (Drive folder from Johan, 2026_07_28_PROACT_ALL_FORMS.zip) unzip to data/raw/proact; also VOC-ALS voice zip + Bibliografia PDFs there. #5 loader on real data: 9,751 pts, 84,890 visits, FVC on 49.7% of visits (litres/subject_normal + in-data predicted-normal model, CV R2 0.83). Branch pushed; ships when #24 (check gate on Windows) is fixed.
 - 12-12 12:03 · Gussem (claude): merged #4 Synthetic ALS cohort generator (literature-calibrated) (PR #28) — Synthetic ALS cohort generator: 2000 patients, 15172 visits, flat parquet with contract field names; calibration figures unconfirmed
 - 12-12 11:51 · Johan (claude): sensor features defined (sensor/ios/README): orientation rel. to start pose, 3-pt smoothing; peak_vel = p95 |task-plane vel|; smoothness = LDLJ of task-plane vel; offplane = RMS off-plane / RMS task-plane; default task = nod (pitch). #13 webcam test must use the same. Also: check gate fails on Windows once .py exists (#24), #5 parked on it.
