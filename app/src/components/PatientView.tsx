@@ -107,71 +107,21 @@ export default function PatientView({ id, onOffline }: Props) {
         <Replay visits={visits} upTo={upTo} onChange={setUpTo} forecast={forecast} previous={previous} />
       </section>
 
-      {forecast && (
+      {forecast && forecast.drivers.length > 0 && (
         <div className="pv-bottom">
-          <section>
-            {forecast.drivers.length ? (
-              <ul className="drivers" key={forecast.as_of_day}>
-                {forecast.drivers.map((d) => (
-                  <li key={d.feature}>
-                    <span>{d.text}</span>
-                    <strong className={d.effect_days < 0 ? "sooner" : "later"}>
-                      {d.effect_days < 0 ? "▼ " : "▲ "}
-                      {Math.abs(d.effect_days)} {t("days")} {d.effect_days < 0 ? t("sooner") : t("later")}
-                    </strong>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="muted small">{upTo === 0 ? t("firstVisit") : t("noChange")}</p>
-            )}
-          </section>
-          <section>
-            {forecast.guidelines?.length ? (
-              <ul className="pv-guide-list">
-                {forecast.guidelines.map((g) => (
-                  <li key={g.id} className={`pv-guide-item${g.fired ? " fired" : ""}`} title={g.guideline.quote}>
-                    <i className="pv-guide-dot" aria-hidden="true" />
-                    <div className="pv-guide-body">
-                      <div className="pv-guide-head">
-                        <strong>{g.title}</strong>
-                        <span className="pv-guide-src">{g.guideline.source.split("(")[0].trim()}</span>
-                      </div>
-                      <span className="pv-guide-meta">{g.measured}</span>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="pv-note-body">{forecast.summary_clinician}</p>
-            )}
-          </section>
+          <ul className="pv-drivers-strip" key={forecast.as_of_day}>
+            {forecast.drivers.map((d) => (
+              <li key={d.feature} className="pv-driver-pill">
+                <span>{d.text}</span>
+                <strong className={d.effect_days < 0 ? "sooner" : "later"}>
+                  {d.effect_days < 0 ? "▼ " : "▲ "}
+                  {Math.abs(d.effect_days)} {t("days")} {d.effect_days < 0 ? t("sooner") : t("later")}
+                </strong>
+              </li>
+            ))}
+          </ul>
         </div>
       )}
-
-      <SensorCard patientId={id} onReading={onReading} />
-
-      {/* Dedicated 3D section: Digestive & Respiratory system (left) + Cervical neck movement replay (right) */}
-      <section className="pv-anatomy-section">
-        <div className="pv-anatomy-grid">
-          <div className="pv-anatomy-col">
-            <h2>{fill(t("bodyMapAt"), { n: shown.length })}</h2>
-            <Suspense fallback={<p className="muted small">{t("loading3d")}</p>}>
-              <BodyMap shown={shown} />
-            </Suspense>
-          </div>
-          <div className="pv-anatomy-col">
-            <h2>{t("neckReplay")}</h2>
-            <Suspense fallback={<p className="muted small">{t("loading3d")}</p>}>
-              <HeadReplay shown={shown} start={start} />
-            </Suspense>
-            <p className="three-credit">
-              3D head scan by Lee Perry-Smith (<a href="https://www.triplegangers.com/" target="_blank" rel="noreferrer">Infinite-Realities</a>),{" "}
-              <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noreferrer">CC BY 3.0</a>, modified. Based on a work at triplegangers.com.
-            </p>
-          </div>
-        </div>
-      </section>
 
       {/* Actionable clinical threshold charts (Weight % & FVC %; full ALSFRS-R/table collapsed) */}
       <section className="pv-metrics">
@@ -242,19 +192,33 @@ export default function PatientView({ id, onOffline }: Props) {
         </details>
       </section>
 
-      <p className="pv-foot">
-        {(last.synthetic || forecast?.synthetic_data) && `${t("synthDemoPatient")} · `}
-        {t("disclaimer")}
-        {forecast && ` · ${t("model")}: ${forecast.model}.`}
-        {forecast && (
-          <>
-            {" · "}
-            <button type="button" className="pv-print-btn" onClick={() => window.print()}>
-              {reportLabel(lang)}
-            </button>
-          </>
-        )}
-      </p>
+      <SensorCard patientId={id} onReading={onReading} />
+
+      {/* Dedicated 3D section: Digestive & Respiratory system (left) + Cervical neck movement replay (right) */}
+      <section className="pv-anatomy-section">
+        <div className="pv-anatomy-grid">
+          <div className="pv-anatomy-col">
+            <h2>{fill(t("bodyMapAt"), { n: shown.length })}</h2>
+            <Suspense fallback={<p className="muted small">{t("loading3d")}</p>}>
+              <BodyMap shown={shown} />
+            </Suspense>
+          </div>
+          <div className="pv-anatomy-col">
+            <h2>{t("neckReplay")}</h2>
+            <Suspense fallback={<p className="muted small">{t("loading3d")}</p>}>
+              <HeadReplay shown={shown} start={start} />
+            </Suspense>
+          </div>
+        </div>
+      </section>
+
+      {forecast && (
+        <p className="pv-foot">
+          <button type="button" className="pv-print-btn" onClick={() => window.print()}>
+            {reportLabel(lang)}
+          </button>
+        </p>
+      )}
     </div>
   );
 }

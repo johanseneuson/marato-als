@@ -12,19 +12,19 @@
   margin-bottom: 4px;
 }
 
-/* Forecast hero (left) + stacked visits column (right) */
+/* Forecast hero (left) + tight stacked visits column (right) */
 .pv-hero {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 205px;
-  gap: 20px;
+  grid-template-columns: minmax(0, 1fr) 174px;
+  gap: 14px;
   align-items: start;
-  padding: 0 0 12px;
+  padding: 0 0 10px;
 }
 
 .fc-stage {
   display: grid;
-  grid-template-columns: 205px minmax(0, 1fr);
-  gap: 20px;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 18px;
   align-items: start;
   padding: 0;
 }
@@ -32,12 +32,11 @@
 .fc-facts {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 14px;
 }
 
 .fc-act {
-  padding-bottom: 18px;
-  border-bottom: 1px solid var(--line);
+  padding-bottom: 6px;
 }
 
 .fc-act-num {
@@ -53,9 +52,8 @@
 .fc-rows {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding-bottom: 18px;
-  border-bottom: 1px solid var(--line);
+  gap: 10px;
+  padding-bottom: 6px;
 }
 
 .fc-row {
@@ -119,13 +117,38 @@
   font-size: 11px;
 }
 
-/* Calm 2-column bottom band (Drivers | Clinician/Family toggle) */
+/* Compact drivers strip + 2x2 clinical guideline grid */
 .pv-bottom {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
-  gap: 40px;
-  padding: 24px 0;
-  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 0 18px;
+}
+
+.pv-drivers-strip {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pv-driver-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--canvas);
+  font-size: 12.5px;
+  color: var(--ink);
+}
+
+.pv-driver-pill strong {
+  font-weight: 600;
+  white-space: nowrap;
 }
 
 .pv-note-head {
@@ -174,9 +197,9 @@
   list-style: none;
   margin: 0;
   padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
 }
 
 .pv-guide-item {
@@ -265,8 +288,7 @@
 }
 
 .pv-anatomy-section {
-  padding: 20px 0 22px;
-  border-top: 1px solid var(--line);
+  padding: 16px 0 18px;
 }
 
 .pv-anatomy-grid {
@@ -285,8 +307,7 @@
 }
 
 .pv-metrics {
-  padding: 20px 0 4px;
-  border-top: 1px solid var(--line);
+  padding: 14px 0 4px;
 }
 
 .pv-sensors-top {
@@ -311,10 +332,10 @@
 @media (max-width: 900px) {
   .pv-hero,
   .fc-stage,
-  .pv-bottom,
+  .pv-guide-list,
   .pv-sensors-top,
   .pv-anatomy-grid {
     grid-template-columns: 1fr;
-    gap: 20px;
+    gap: 16px;
   }
 }
