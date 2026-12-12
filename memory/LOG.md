@@ -1,6 +1,7 @@
 # Log
 
 Newest first. One line per decision, finding or merge (`node scripts/hk.mjs log "..."`).
+- 12-12 13:23 · Johan (claude 1): merged #74 Paper v2: sensor + passive monitoring + subgroup results, every number traced (PR #90) — Paper v2: censoring-aware which-first (AUC 0.80), subgroup results + forest figure, NeckSense and passive-monitoring methods and SYNTHETIC results, Gupta 2023 ref; paper/results/TRACE.md maps all 128 numbers to sources. PDF not built here (no LaTeX on this PC)
 - 12-12 13:20 · Johan (claude 1): merged #73 End-to-end demo check script (PR #89) — node scripts/demo_check.mjs [url] [--no-write]: PASS/WARN/FAIL table over app, patients, forecasts visits 1-3 (met events handled), sensor attach, model page, NeckSense proxy, MediaPipe CDN. Local run: 10 ok, 1 warn (model page needs retrain on the demo machine)
 - 12-12 13:16 · Johan (claude 1): finding #72: forecast improves with visits (C-index nutrition 0.76 to 0.82, NIV 0.73 to 0.79 from visit 1 to 3+); model-estimated FVC is not a weak spot (NIV 0.84); weak spots are missing FVC for NIV (0.70) and bulbar onset for nutrition (0.69). Good jury/paper line.
 - 12-12 13:16 · Johan (claude 1): merged #72 Subgroups + robustness: bulbar vs spinal, missing FVC, few visits (PR #88) — Subgroups on held-out PRO-ACT with bootstrap CIs: C-index improves with visits (nutrition 0.76 to 0.82, NIV 0.73 to 0.79); model-estimated FVC visits fine (NIV 0.84); weak spots: missing FVC for NIV 0.70, bulbar onset for nutrition 0.69; forest plot subgroups_proact.png
