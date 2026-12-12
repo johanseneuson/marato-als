@@ -58,3 +58,9 @@ four-tone shading, painter's order, framed `Fig. N` cards with live readouts and
 7. **Does it work?**: dynamic vs first-visit performance, calibration, subgroups, from `/api/model` / results files.
 8. **Limits**: proxy outcomes, trial population, no patient sensor data, not a medical device.
 9. **How we built it**: 5 people, many agents, tickets and the board (numbers from GitHub at build time).
+
+## Recommended agent skills (install on demand)
+When working on `design/unslop` or `/how` tickets, agents can install or reference these skills (no need to pre-install globally):
+- **UI craft & audit:** `npx impeccable install` (`pbakaus/impeccable`), `npx skills add Nutlope/hallmark` (URL design DNA + audit), `npx skills add Leonxlnx/taste-skill`
+- **Copy de-slop:** `npx skills add blader/humanizer` (or `hardikpandya/stop-slop`)
+- **`/how` interactive isometric figures:** `npx skills add wheresryan22/anatomy` (systems/machines), `npx skills add Garinmckayl/anima` (sourced biology/anatomy; kits in `kit/iso-kit.ts`, `kit/iso.css`, `kit/react/draw.tsx`, `kit/blob.mjs`, `kit/branch.mjs`)
