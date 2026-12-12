@@ -1,4 +1,4 @@
-// Voice task card (pa-ta-ka). The test itself runs on the NeckSense pages (/necksense/voice.html): it records in the
+// Voice task card (pa-ta-ka). The test itself runs on the Talaia pages (/necksense/voice.html): it records in the
 // browser and computes syllable rate with sensor/web/voice.mjs, a port of core/vocals.py that matches Python exactly
 // (paper/results/T104.md). Nothing is sent to the server. This card shows the real-data context (VOC-ALS, T98).
 // Check by hand: node app/src/voice/check.mjs  (synthetic click train at 6/s → 6.0 ± 0.2).

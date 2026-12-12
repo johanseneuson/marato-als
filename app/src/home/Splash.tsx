@@ -75,7 +75,7 @@ export default function Splash({ onDone }: { onDone: () => void }) {
       <main className="splash-copy">
         <h1 className="splash-word">
           <BrandMark className="splash-mark" />
-          ALS Compass
+          Talaia
         </h1>
         <p className="splash-q">{h("splashQ")}</p>
         <p className="splash-line">{h("splashLine")}</p>

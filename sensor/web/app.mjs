@@ -1,4 +1,4 @@
-// NeckSense webcam test: MediaPipe Face Landmarker head pose → guided 60 s routine → CONTRACT sensor features.
+// Talaia webcam test: MediaPipe Face Landmarker head pose → guided 60 s routine → CONTRACT sensor features.
 import { eulerFromMatrix, contractFeatures, movementFeatures, holdSeconds } from "./features.mjs";
 
 // Local copy (node scripts/vendor_mediapipe.mjs) if there is one, so the test works offline; the CDN otherwise.
@@ -143,7 +143,7 @@ function finish() {
   $("f_smooth").textContent = sensor.neck_smoothness.toFixed(1);
   $("f_off").textContent = sensor.neck_offplane_ratio.toFixed(2);
   $("f_hold").textContent = sensor.hold_s.toFixed(1);
-  $("prompt").innerHTML = "Done ✓<small>Check the numbers on the right, then send them to ALS Compass.</small>";
+  $("prompt").innerHTML = "Done ✓<small>Check the numbers on the right, then send them to Talaia.</small>";
   $("status").textContent = "";
   $("send").disabled = false; $("dl").disabled = false;
 }

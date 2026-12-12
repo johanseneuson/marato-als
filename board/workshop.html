@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ALS Compass Works</title>
-<meta name="description" content="The ALS Compass team board as a factory at night: every ticket area is a lit room with a Claude at work, tickets travel as crates from intake to shipping, and the foreman's desk holds the questions only a human can answer.">
+<title>Talaia Works</title>
+<meta name="description" content="The Talaia team board as a factory at night: every ticket area is a lit room with a Claude at work, tickets travel as crates from intake to shipping, and the foreman's desk holds the questions only a human can answer.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Big+Shoulders+Stencil:wght@600;800&family=Onest:wght@400;500;650&display=swap" rel="stylesheet">
@@ -284,7 +284,7 @@ button, textarea { font: inherit; }
   <div class="moon" aria-hidden="true"></div>
   <div class="sky-inner wrap">
     <div class="sign">
-      <h1>ALS Compass Works</h1>
+      <h1>Talaia Works</h1>
       <p>Five humans and a house of Claudes, forecasting gastrostomy and ventilation for people with ALS. <a id="repo" href="#"></a></p>
     </div>
     <div class="billboard">
@@ -541,7 +541,7 @@ function render({ state: s, err }) {
   $("out-count").textContent = `${(s.prs || []).filter((p) => p.mergedAt).length} PRs merged`;
   $("truck").replaceChildren(svg(`<line class="road" x1="0" y1="91" x2="300" y2="91"/>
     <rect class="body" x="8" y="10" width="190" height="66" rx="4"/><path class="cab" d="M198 34 h44 l22 22 v20 h-66 z"/><path class="win" d="M206 40 h32 l16 16 h-48 z"/>
-    <text class="t-big" x="22" y="54">${closed.length} shipped</text><text class="t-small" x="22" y="68">ALS Compass Works, outbound</text>
+    <text class="t-big" x="22" y="54">${closed.length} shipped</text><text class="t-small" x="22" y="68">Talaia Works, outbound</text>
     <circle class="wheel" cx="50" cy="80" r="11"/><circle class="hub" cx="50" cy="80" r="4"/><circle class="wheel" cx="225" cy="80" r="11"/><circle class="hub" cx="225" cy="80" r="4"/>`, "0 0 270 96"));
   $("out-list").replaceChildren(...closed.slice(0, 4).map(li));
 

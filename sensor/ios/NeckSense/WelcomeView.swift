@@ -8,8 +8,7 @@ struct WelcomeView: View {
         ScrollView {
             VStack(spacing: 20) {
                 VStack(spacing: 2) {
-                    Text("NeckSense").font(.largeTitle.weight(.bold))
-                    Text("ALS Compass").font(.headline).foregroundStyle(Color.dim)
+                    Text("Talaia").font(.largeTitle.weight(.bold))
                 }
                 Companion(message: "Hola! Soc el teu acompanyant.", pose: .hello, large: true)
                 Text("Una prova curta del coll i de la veu amb els teus AirPods. Dura uns dos minuts.")

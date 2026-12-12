@@ -52,7 +52,7 @@ export function prefetchPatientsHome() {
     .catch(() => undefined);
 }
 
-export const RECENT_KEY = "als-compass.recent";
+export const RECENT_KEY = "talaia.recent";
 export function rememberPatient(id: string) {
   try {
     const now = JSON.parse(localStorage.getItem(RECENT_KEY) ?? "[]") as string[];

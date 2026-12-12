@@ -4,7 +4,7 @@ export interface Sensor {
   neck_smoothness: number | null;
   neck_offplane_ratio: number | null;
   hold_s: number | null;
-  // Research measures from the NeckSense phone app; absent or null when not measured (memory/CONTRACT.md).
+  // Research measures from the Talaia phone app; absent or null when not measured (memory/CONTRACT.md).
   turn_peak_vel_dps?: number | null;
   turn_smoothness?: number | null;
   turn_offplane_ratio?: number | null;

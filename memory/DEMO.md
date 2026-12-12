@@ -1,11 +1,11 @@
-# DemoFair script: ALS Compass (3 min) · v2
+# DemoFair script: Talaia (3 min) · v2
 
 Sun 13 Dec, DemoFair 13:30. Jury criteria, equal weight: Technology, Idea & Innovation, Learning (+ design/usability).
 Demos beat pitches, so we talk while the app runs. Every number below comes from `paper/results/` (T7, T8, T54, T71, T72).
 Roles are suggestions. **Driver** = hands on the laptop. **Voice** = talks. **Mover** = does the neck test on a phone.
 
 ## Before the jury arrives (T−15 min)
-1. `node scripts/dev.mjs` → app http://localhost:5173, API :8000, NeckSense at http://localhost:5173/necksense/.
+1. `node scripts/dev.mjs` → app http://localhost:5173, API :8000, phone test page at http://localhost:5173/necksense/.
 2. Model page numbers: once on the demo laptop, `python -m core.forecast train --data proact` (writes
    `data/models/metrics_proact.json`; needs the local PRO-ACT copy). Without it the page says how to create it.
 3. Phone access: `cloudflared tunnel --url http://localhost:5173` → copy the `https://….trycloudflare.com` URL.
@@ -19,7 +19,7 @@ Roles are suggestions. **Driver** = hands on the laptop. **Voice** = talks. **Mo
 | time | who | on screen | say (plain, no jargon) |
 |---|---|---|---|
 | 0:00 | Voice | patient list | "In ALS, two decisions shape quality and length of life: when to place a feeding tube, and when to start breathing support. Place the tube too late and it's risky. Guidelines say: before breathing fails. Doctors have no tool that says which comes first, and when." |
-| 0:20 | Driver | S0001, visit 1, two forecast curves | "ALS Compass reads a normal clinic visit (the ALSFRS-R questionnaire, weight, lung function) and forecasts both: the feeding-tube window in blue, breathing support in orange, with a range, the chance that breathing comes first, and an act-before date." |
+| 0:20 | Driver | S0001, visit 1, two forecast curves | "Talaia reads a normal clinic visit (the ALSFRS-R questionnaire, weight, lung function) and forecasts both: the feeding-tube window in blue, breathing support in orange, with a range, the chance that breathing comes first, and an act-before date." |
 | 0:40 | Driver | **Replay** → visits 2 and 3, curves glide, previous forecast dashed | "Every visit updates it. Here swallowing dropped, so the tube window moved forward by N days, and the panel says why: one note for the neurologist, a gentler one for the family." *(read N from the screen)* |
 | 1:00 | Mover | phone: `<tunnel>/necksense/`, 20 s of the test | "Neck weakness goes with breathing decline. So we measure head movement with any phone or laptop camera: speed, smoothness, wobble, how long the head stays up." Mover nods and turns, then taps **Send**. |
 | 1:25 | Driver | dashboard, by itself: **"New sensor reading ✓"**, sensor card glows | "No refresh, no typing: the reading arrived on the clinic screen, next to the forecast. The model does not use it yet, because no ALS cohort has both; that is the study this enables. The 3D head replays today's test against ghost heads from earlier visits." |

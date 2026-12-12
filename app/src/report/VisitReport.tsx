@@ -111,7 +111,7 @@ export default function VisitReport({ visits, upTo, forecast }: { visits: Visit[
               .filter(Boolean).map((x) => ` · ${x}`).join("")}
           </p>
         </div>
-        <p className="vr-meta">ALS Compass · {s.printed} {today}<br />{t("model")}: {forecast.model}</p>
+        <p className="vr-meta">Talaia · {s.printed} {today}<br />{t("model")}: {forecast.model}</p>
       </header>
       {synthetic && <p className="vr-synthetic">{s.synthetic}</p>}
 

@@ -1,4 +1,4 @@
-# Devpost: ALS Compass (final draft)
+# Devpost: Talaia (final draft)
 
 **Tagline:** At every ALS visit: feeding tube or breathing support, which comes first, and when.
 
@@ -10,14 +10,14 @@ asked if we can anticipate both, per patient, and update at every visit. The mos
 predicts tube placement within 6 months, once, from 263 patients.
 
 ## What it does
-- **Two forecasts at every visit.** From routine data (ALSFRS-R items, weight, lung function) ALS Compass forecasts the
+- **Two forecasts at every visit.** From routine data (ALSFRS-R items, weight, lung function) Talaia forecasts the
   nutrition window (gastrostomy) and the breathing-support window (NIV), with 80% ranges, the probability that breathing
   comes first, and an "act before" date.
 - **Explains changes.** When a new visit moves the forecast, it says why ("swallowing dropped 4→3"), with one note for the
   neurologist and a gentler one for the family. The notes can be generated in Catalan, Spanish or English; any number in
   them must match the forecast, otherwise a plain template is used.
 - **Visit-by-visit replay.** Watch the curves move as visits are added, with the previous forecast dashed.
-- **NeckSense, live.** A guided 60-second head-movement and pa-ta-ka voice test on iPhone with AirPods (linked to any
+- **The patient's phone app, live.** A guided 60-second head-movement and pa-ta-ka voice test on iPhone with AirPods (linked to any
   patient via a random 6-digit code) or on any phone/laptop camera (MediaPipe). It measures up-down and left-right speed,
   smoothness, off-axis wobble, hold duration (after Pancani et al. 2017) and syllable rate/irregularity. Neck flexor
   weakness goes with lower lung function (Pavey et al. 2026). The result appears on the clinic dashboard by itself within
@@ -27,7 +27,7 @@ predicts tube placement within 6 months, once, from 263 patients.
   the person's own baseline, where a slow decline triggers an alert asking for the 60-second test. Labelled synthetic and
   not built into the phone app: no real everyday data exists yet.
 - **Model validation page.** The real PRO-ACT numbers and calibration plots, inside the app.
-- **Works on a phone.** Responsive dashboard and NeckSense page, reachable through a secure tunnel.
+- **Works on a phone.** Responsive dashboard and phone test page, reachable through a secure tunnel.
 
 ## How we built it
 - **Data.** PRO-ACT (9,751 patients, 84,890 visits from ALS trials). We harmonised the original and revised ALSFRS, and
@@ -38,7 +38,7 @@ predicts tube placement within 6 months, once, from 263 patients.
 - **Model.** A landmark Weibull survival model per outcome, refitted at each visit's features (Python, lifelines).
   Validated on held-out patients against a first-visit Cox model and a progression-rate (dFS) rule, with subgroups and
   bootstrap confidence intervals.
-- **App.** FastAPI backend; React + TypeScript + Three.js front end; NeckSense as a browser page and a SwiftUI iOS app.
+- **App.** FastAPI backend; React + TypeScript + Three.js front end; the Talaia phone test as a browser page and a SwiftUI iOS app.
   Plain-language notes from Gemini or Claude, with a template fallback.
 - **Team process.** 5 humans and many AI coding agents working in parallel. In the first two hours: 34 merged pull
   requests, 10 questions answered by humans.
@@ -108,7 +108,7 @@ predicts tube placement within 6 months, once, from 263 patients.
 
 ## What's next
 - Validate on a clinic cohort with real gastrostomy and NIV dates.
-- Test NeckSense on people with ALS, and check whether it adds to the forecast.
+- Test the Talaia phone app on people with ALS, and check whether it adds to the forecast.
 - Measure real everyday AirPods head-motion data, including whether iOS delivers it in the background.
 
 ## Built with

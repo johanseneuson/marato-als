@@ -43,7 +43,7 @@ const cache = new Map<string, Forecast>();
 // Rows the API computed itself (GET /api/cohort); `id` changes when the API restarts.
 let served: { id: string; rows: Row[] } = { id: "", rows: [] };
 
-// Note: every GET /api/patients/{id} and POST /api/forecast makes that patient the API's "current" one (where NeckSense
+// Note: every GET /api/patients/{id} and POST /api/forecast makes that patient the API's "current" one (where Talaia
 // readings attach). Loading stops when this view closes, and opening a patient fetches it again, which resets it.
 export default function CohortView({ patients, onOpen }: { patients: PatientRow[]; onOpen: (id: string) => void }) {
   const t = useCohortT();
