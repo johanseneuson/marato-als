@@ -1,0 +1,27 @@
+# XcodeGen spec: `xcodegen` in this folder creates NeckSense.xcodeproj (see README.md).
+name: NeckSense
+options:
+  bundleIdPrefix: org.marato-als
+  deploymentTarget:
+    iOS: "16.0"
+targets:
+  NeckSense:
+    type: application
+    platform: iOS
+    sources: [NeckSense]
+    settings:
+      base:
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        MARKETING_VERSION: "0.1"
+        CURRENT_PROJECT_VERSION: "1"
+    info:
+      path: NeckSense/Info.plist
+      properties:
+        CFBundleDisplayName: NeckSense
+        UILaunchScreen: {}
+        NSMotionUsageDescription: NeckSense reads AirPods head motion to measure neck movement speed and smoothness.
+        NSLocalNetworkUsageDescription: NeckSense sends the test results to the ALS Compass server on your Wi-Fi.
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+          NSAllowsArbitraryLoads: true
