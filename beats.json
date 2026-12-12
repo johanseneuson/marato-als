@@ -34,9 +34,9 @@
  "Iker · marato-als": {
   "who": "Iker (claude 1)",
   "lane": "marato-als",
-  "ticket": null,
-  "branch": "main",
-  "text": "mcp__ccd_turn__update_plan",
-  "at": "2026-12-12T11:47:51.756Z"
+  "ticket": 55,
+  "branch": "iker/t55-passive-monitoring-dashboard-c",
+  "text": "claimed #55",
+  "at": "2026-12-12T11:48:41.213Z"
  }
 }
