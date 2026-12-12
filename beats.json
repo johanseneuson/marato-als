@@ -12,7 +12,7 @@
   "lane": "marato-als",
   "ticket": 7,
   "branch": "gussem/t7-dynamic-two-outcome-forecast-m",
-  "text": "claimed #7",
-  "at": "2026-12-12T11:07:15.335Z"
+  "text": "Fix, test and train the forecast on both datasets",
+  "at": "2026-12-12T11:15:09.991Z"
  }
 }
