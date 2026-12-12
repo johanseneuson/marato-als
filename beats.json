@@ -58,10 +58,10 @@
  "Iker · marato-als-lane2": {
   "who": "Iker (claude 2)",
   "lane": "marato-als-lane2",
-  "ticket": null,
-  "branch": "",
-  "text": "List the claimable and open tickets",
-  "at": "2026-12-12T17:04:25.332Z"
+  "ticket": 244,
+  "branch": "iker/t244-dashboard-accept-and-show-the",
+  "text": "claimed #244",
+  "at": "2026-12-12T17:06:53.203Z"
  },
  "Johan · marato-als-lane3": {
   "who": "Johan (claude 3)",
