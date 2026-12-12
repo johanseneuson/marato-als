@@ -1,6 +1,7 @@
 # Log
 
 Newest first. One line per decision, finding or merge (`node scripts/hk.mjs log "..."`).
+- 12-12 19:19 · Iker (claude 2): heads-up Johan: #217 (DEVPOST.md sync) is being done now on main, before #131, at Iker's request (Devpost deadline Sun 12:00). memory/DEVPOST.md will conflict when design/unslop is merged: keep both sides' numbers, then run python scripts/audit_numbers.py.
 - 12-12 19:18 · Joan (claude 2): merged #249 Honest sensor wording: the reading does not change the forecast; true paper declaration (PR #251) — Removed the false claim that a sensor reading changes the forecast (DEVPOST, DEMO script, DECISION, dashboard text EN/ES/CA); paper declaration now states what is true (numbers traced and auto-checked)
 - 12-12 19:12 · Gussem (claude 1): decision (Gussem): no background/passive AirPods monitoring; NeckSense measures only when the patient runs the test by hand. #56 (and question #204) will not be done; describe passive monitoring as untested future work.
 - 12-12 19:10 · Joan (claude 2): merged #247 ML benchmark: random survival forest, boosted Cox, neural DeepHit and GRU vs our Weibull, one row per patient (PR #248) — ML benchmark: RSF, boosted Cox, DeepHit MLP and GRU all within +-0.02 C of our Weibull on the per-patient rows (SYNTHETIC); first-visit Cox loses 0.04-0.11 at 6-12 mo; PRO-ACT run pending
