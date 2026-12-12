@@ -58,10 +58,10 @@
  "Iker · marato-als-lane2": {
   "who": "Iker (claude 2)",
   "lane": "marato-als-lane2",
-  "ticket": 217,
-  "branch": "iker/t217-devpostmd-final-sync-with-comp",
-  "text": "Try to claim ticket 217",
-  "at": "2026-12-12T18:19:25.787Z"
+  "ticket": null,
+  "branch": "",
+  "text": "shipped #217",
+  "at": "2026-12-12T18:24:10.955Z"
  },
  "Johan · marato-als-lane3": {
   "who": "Johan (claude 3)",
