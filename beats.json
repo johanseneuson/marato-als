@@ -58,9 +58,9 @@
  "Iker · marato-als-lane2": {
   "who": "Iker (claude 2)",
   "lane": "marato-als-lane2",
-  "ticket": 109,
-  "branch": "iker/t109-printable-one-page-visit-repor",
-  "text": "claimed #109",
-  "at": "2026-12-12T12:52:05.694Z"
+  "ticket": null,
+  "branch": "",
+  "text": "Resolve conflict keeping both imports, build",
+  "at": "2026-12-12T12:55:56.614Z"
  }
 }
