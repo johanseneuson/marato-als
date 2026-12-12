@@ -8,6 +8,7 @@ import ForecastPanel from "./ForecastPanel";
 import LineChart from "./LineChart";
 import PassiveCard from "../passive/PassiveCard";
 import SensorCard from "./SensorCard";
+import VoiceCard from "../voice/VoiceCard";
 
 const ThreeCard = lazy(() => import("../three/ThreeCard"));
 
@@ -138,6 +139,7 @@ export default function PatientView({ id, onOffline }: { id: string; onOffline: 
       </Suspense>
 
       <PassiveCard patientId={last.patient_id} />
+      <VoiceCard />
 
       <section className="card">
         <h2>{t("measurementsUpTo")} {upTo + 1}</h2>
