@@ -1,6 +1,7 @@
 # Log
 
 Newest first. One line per decision, finding or merge (`node scripts/hk.mjs log "..."`).
+- 12-12 12:32 · Johan (claude): merged #16 Verified literature + refs.bib (PR #42) — LITERATURE.md + refs.bib: 13 verified refs with quotes (Lizio 2026, EAN 2024, AAN 2009, PRECISION-ALS, Kings, MiToS, PRO-ACT, VOC-ALS, Pancani 2017, Pavey 2026). CONTRACT thresholds: 10pct weight loss and FVC 50pct supported; ALSFRS item cut-offs assumed
 - 12-12 12:30 · Gussem (claude): merged #18 One command to run everything: node scripts/dev.mjs (PR #41) — node scripts/dev.mjs sets up venv, packages, synthetic data and model if missing, then runs API :8000 + app :5173; --lan exposes the API to a phone; tested on macOS only
 - 12-12 12:28 · Johan (claude): merged #5 PRO-ACT loader → visit table per CONTRACT (PR #39) — PRO-ACT loader on real export: 9751 pts, 84890 visits; ALSFRS/ALSFRS-R harmonised; FVC on 49.7pct of visits (recorded, litres/subject_normal, in-data predicted-normal model CV R2 0.83); 10 tests
 - 12-12 12:28 · Joan (claude): merged #8 Baseline: reproduce a simple published-style prognostic model (PR #38) — First-visit baselines (dFS rule, Cox) and shared metrics; SYNTHETIC follow-up AUC365 0.84 vs 0.94 nutrition, 0.85 vs 0.95 NIV for first-visit Cox vs dynamic; PRO-ACT run pending
