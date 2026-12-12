@@ -1,7 +1,19 @@
 # ALS Compass · bitsxLaMarató 2026
 
-Forecasting, visit by visit, when a person with ALS will need a feeding tube (gastrostomy) and when they'll need breathing support,
-and which comes first. Built by 5 humans running many AI agents in parallel.
+**At every ALS clinic visit: feeding tube or breathing support, which comes first, and when.**
+
+From routine visit data (ALSFRS-R, weight, lung function), ALS Compass forecasts the gastrostomy window and the
+non-invasive ventilation window, with uncertainty. It updates them at every visit and explains what moved them.
+A 60-second neck movement test (webcam or AirPods) adds an optional sensor signal.
+
+- **Real data:** trained and tested on PRO-ACT (9,751 patients, 84,890 visits). At follow-up visits, updating beats a
+  once-only model: C-index 0.81 vs 0.72 (nutrition) and 0.78 vs 0.70 (breathing) on held-out patients
+  ([T7](paper/results/T7.md), [T8](paper/results/T8.md)).
+- **Run it:** `node scripts/dev.mjs` → http://localhost:5173 · neck test: `node sensor/web/serve.mjs` → http://localhost:5174
+- **Read more:** demo script [memory/DEMO.md](memory/DEMO.md) · write-up [memory/DEVPOST.md](memory/DEVPOST.md) ·
+  sources [memory/LITERATURE.md](memory/LITERATURE.md)
+
+Research prototype, not a medical device. Demo patients are synthetic. Built in 24 h by 5 humans running many AI agents in parallel.
 
 ## Humans: setup (2 min, once)
 ```bash
