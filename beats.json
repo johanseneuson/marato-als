@@ -1,11 +1,11 @@
 {
  "Johan · marato-als": {
-  "who": "Johan (claude 1)",
+  "who": "Johan (antigravity 1)",
   "lane": "marato-als",
-  "ticket": null,
-  "branch": "",
-  "text": "WebSearch",
-  "at": "2026-12-12T19:32:54.377Z"
+  "ticket": 278,
+  "branch": "johan/t278-replace-plain-text-summary-wit",
+  "text": "claimed #278",
+  "at": "2026-12-12T19:34:05.490Z"
  },
  "Gussem · marato-als": {
   "who": "Gussem (claude 1)",
