@@ -6,8 +6,11 @@ import { fileURLToPath } from "node:url";
 
 const paper = dirname(fileURLToPath(import.meta.url));
 const has = (cmd) => spawnSync(cmd, ["--version"], { stdio: "ignore" }).status === 0;
-const [cmd, args] = has("tectonic")
-  ? ["tectonic", ["--outdir", "build", "main.tex"]]
+// Also look in ~/tools/tectonic (where the Windows zip from the tectonic releases page was unpacked on one laptop).
+const local = join(process.env.USERPROFILE || process.env.HOME || "", "tools", "tectonic", process.platform === "win32" ? "tectonic.exe" : "tectonic");
+const tectonic = has("tectonic") ? "tectonic" : has(local) ? local : null;
+const [cmd, args] = tectonic
+  ? [tectonic, ["--outdir", "build", "main.tex"]]
   : ["latexmk", ["-pdf", "-interaction=nonstopmode", "-halt-on-error", "-outdir=build", "main.tex"]];
 if (!has(cmd)) {
   console.error("Install tectonic or a LaTeX distribution with latexmk.");
