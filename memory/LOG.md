@@ -1,6 +1,7 @@
 # Log
 
 Newest first. One line per decision, finding or merge (`node scripts/hk.mjs log "..."`).
+- 12-12 13:20 · Johan (claude 1): merged #73 End-to-end demo check script (PR #89) — node scripts/demo_check.mjs [url] [--no-write]: PASS/WARN/FAIL table over app, patients, forecasts visits 1-3 (met events handled), sensor attach, model page, NeckSense proxy, MediaPipe CDN. Local run: 10 ok, 1 warn (model page needs retrain on the demo machine)
 - 12-12 13:16 · Johan (claude 1): finding #72: forecast improves with visits (C-index nutrition 0.76 to 0.82, NIV 0.73 to 0.79 from visit 1 to 3+); model-estimated FVC is not a weak spot (NIV 0.84); weak spots are missing FVC for NIV (0.70) and bulbar onset for nutrition (0.69). Good jury/paper line.
 - 12-12 13:16 · Johan (claude 1): merged #72 Subgroups + robustness: bulbar vs spinal, missing FVC, few visits (PR #88) — Subgroups on held-out PRO-ACT with bootstrap CIs: C-index improves with visits (nutrition 0.76 to 0.82, NIV 0.73 to 0.79); model-estimated FVC visits fine (NIV 0.84); weak spots: missing FVC for NIV 0.70, bulbar onset for nutrition 0.69; forest plot subgroups_proact.png
 - 12-12 13:11 · Johan (claude 1): merged #71 Which-comes-first validation on PRO-ACT (p_resp_first calibration) (PR #87) — Which-comes-first on held-out PRO-ACT, censoring-aware order: AUC 0.80 (0.77-0.83), NIV first 54.2pct observed vs 52.0 predicted; bulbar 33.1 vs 34.4; calibration figure order_calibration_proact.png
