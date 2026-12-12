@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { getForecast, getVisits } from "../api";
-import { useLang, useT } from "../i18n";
+import { fill, useLang, useT } from "../i18n";
 import Replay, { usePrevious } from "../replay/Replay";
 import { useTween } from "../replay/useTween";
 import VisitReport, { reportLabel } from "../report/VisitReport";
@@ -101,18 +101,11 @@ export default function PatientView({ id, onOffline }: Props) {
         </p>
       )}
 
-      {/* Side-by-side clinician hero: Evolution forecast graph (left) + live 3D Digestive & Respiratory system (right) */}
-      <div className="pv-hero-split">
-        <div className="pv-hero-left">
-          {forecast && <ForecastPanel forecast={moving ?? forecast} previous={previous} />}
-          <Replay visits={visits} upTo={upTo} onChange={setUpTo} forecast={forecast} previous={previous} />
-        </div>
-        <aside className="pv-hero-organs" aria-label="Digestive and respiratory system state">
-          <Suspense fallback={<p className="muted small">{t("loading3d")}</p>}>
-            <BodyMap shown={shown} />
-          </Suspense>
-        </aside>
-      </div>
+      {/* Full-width clinician forecast hero + visits bar right underneath (no wasted vertical whitespace) */}
+      <section className="pv-hero">
+        {forecast && <ForecastPanel forecast={moving ?? forecast} previous={previous} />}
+        <Replay visits={visits} upTo={upTo} onChange={setUpTo} forecast={forecast} previous={previous} />
+      </section>
 
       {forecast && (
         <div className="pv-bottom">
@@ -143,10 +136,16 @@ export default function PatientView({ id, onOffline }: Props) {
 
       <SensorCard patientId={id} onReading={onReading} />
 
-      {/* 3D cervical neck movement replay + actionable clinical threshold charts */}
-      <section className="pv-metrics">
-        <div className="pv-neck-grid">
-          <div className="pv-neck-box">
+      {/* Dedicated 3D section: Digestive & Respiratory system (left) + Cervical neck movement replay (right) */}
+      <section className="pv-anatomy-section">
+        <div className="pv-anatomy-grid">
+          <div className="pv-anatomy-col">
+            <h2>{fill(t("bodyMapAt"), { n: shown.length })}</h2>
+            <Suspense fallback={<p className="muted small">{t("loading3d")}</p>}>
+              <BodyMap shown={shown} />
+            </Suspense>
+          </div>
+          <div className="pv-anatomy-col">
             <h2>{t("neckReplay")}</h2>
             <Suspense fallback={<p className="muted small">{t("loading3d")}</p>}>
               <HeadReplay shown={shown} start={start} />
@@ -156,24 +155,28 @@ export default function PatientView({ id, onOffline }: Props) {
               <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noreferrer">CC BY 3.0</a>, modified. Based on a work at triplegangers.com.
             </p>
           </div>
-          <div className="pv-thresholds-col">
-            <LineChart
-              title="Weight change from baseline"
-              unit="%"
-              xMax={xMax}
-              yDomain={[lowestWeight, 5]}
-              threshold={{ y: -10, label: "−10% threshold" }}
-              series={[{ name: "Weight", color: "var(--nutrition)", points: line(weightChange) }]}
-            />
-            <LineChart
-              title="FVC, % of predicted"
-              unit="%"
-              xMax={xMax}
-              yDomain={[0, 120]}
-              threshold={{ y: 50, label: "50% NIV threshold" }}
-              series={[{ name: "FVC", color: "var(--niv)", points: line((v) => v.fvc_pct_pred) }]}
-            />
-          </div>
+        </div>
+      </section>
+
+      {/* Actionable clinical threshold charts (Weight % & FVC %; full ALSFRS-R/table collapsed) */}
+      <section className="pv-metrics">
+        <div className="timelines">
+          <LineChart
+            title="Weight change from baseline"
+            unit="%"
+            xMax={xMax}
+            yDomain={[lowestWeight, 5]}
+            threshold={{ y: -10, label: "−10% threshold" }}
+            series={[{ name: "Weight", color: "var(--nutrition)", points: line(weightChange) }]}
+          />
+          <LineChart
+            title="FVC, % of predicted"
+            unit="%"
+            xMax={xMax}
+            yDomain={[0, 120]}
+            threshold={{ y: 50, label: "50% NIV threshold" }}
+            series={[{ name: "FVC", color: "var(--niv)", points: line((v) => v.fvc_pct_pred) }]}
+          />
         </div>
 
         <details>

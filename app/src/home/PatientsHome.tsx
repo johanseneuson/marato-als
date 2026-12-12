@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { createPatient, getForecast, getNewPatients, getVisits } from "../api";
+import { createPatient, getForecast, getNewPatients, getPatients, getVisits } from "../api";
 import { fill, monthsIn, useLang, useT } from "../i18n";
 import { domainScore, lossColor, lost } from "../three/domains";
 import type { Forecast, PatientRow, Visit } from "../types";
@@ -16,6 +16,41 @@ interface CardEntry {
 }
 let picked: { pool: number; profiles: Partial<Record<ProfileKey, Traits>>; cards: CardEntry[] } | null = null;
 const forecasts = new Map<string, Forecast>();
+let prefetchStarted = false;
+
+/** Warm up patient visits + the 8 card forecasts in the background (e.g. during Splash). */
+export function prefetchPatientsHome() {
+  if (prefetchStarted) return;
+  prefetchStarted = true;
+  getPatients()
+    .then(({ data }) => {
+      const pool = Math.min(POOL, data.length);
+      if (!pool || (picked && picked.pool === pool)) return;
+      return inBatches(data.slice(0, pool), 24, (p) =>
+        getVisits(p.patient_id).then(({ data: d }) => traitsOf(p.patient_id, d.visits)).catch(() => null),
+      ).then((rows) => {
+        const valid = rows.filter((r): r is Traits => r !== null);
+        const profiles = pickProfiles(valid);
+        const primary: CardEntry[] = PROFILE_ORDER.flatMap((k) =>
+          profiles[k] ? [{ key: k, p: profiles[k]! }] : [],
+        );
+        const used = new Set(primary.map((c) => c.p.id));
+        const extras: CardEntry[] = valid
+          .filter((t) => !used.has(t.id))
+          .slice(0, Math.max(0, 8 - primary.length))
+          .map((p) => ({ key: null, p }));
+        const nextCards = [...primary, ...extras].slice(0, 8);
+        picked = { pool, profiles, cards: nextCards };
+        for (const { p } of nextCards) {
+          if (forecasts.has(p.id)) continue;
+          getForecast(p.visits, "ca")
+            .then(({ data: f }) => forecasts.set(p.id, f))
+            .catch(() => undefined);
+        }
+      });
+    })
+    .catch(() => undefined);
+}
 
 export const RECENT_KEY = "als-compass.recent";
 export function rememberPatient(id: string) {
@@ -135,9 +170,13 @@ export default function PatientsHome({ patients }: { patients: PatientRow[] }) {
   const pool = Math.min(POOL, patients.length);
 
   useEffect(() => {
-    if (!patients.length || (picked && picked.pool === pool)) return;
+    if (!patients.length) return;
+    if (picked && picked.pool === pool) {
+      if (!cards) setCards(picked.cards);
+      return;
+    }
     let live = true;
-    inBatches(patients.slice(0, pool), 8, (p) =>
+    inBatches(patients.slice(0, pool), 24, (p) =>
       getVisits(p.patient_id).then(({ data }) => traitsOf(p.patient_id, data.visits)).catch(() => null),
     ).then((rows) => {
       if (!live) return;
@@ -156,15 +195,15 @@ export default function PatientsHome({ patients }: { patients: PatientRow[] }) {
       setCards(nextCards);
     });
     return () => void (live = false);
-  }, [patients, pool]);
+  }, [patients, pool, cards]);
 
   useEffect(() => {
     if (!cards) return;
     let live = true;
     for (const { p } of cards) {
-      if (forecasts.has(`${p.id}:${lang}`)) continue;
+      if (forecasts.has(p.id)) continue;
       getForecast(p.visits, lang).then(({ data }) => {
-        forecasts.set(`${p.id}:${lang}`, data);
+        forecasts.set(p.id, data);
         if (live) bump((n) => n + 1);
       }).catch(() => undefined);
     }
@@ -228,7 +267,7 @@ export default function PatientsHome({ patients }: { patients: PatientRow[] }) {
           ) : (
             <div className="profile-grid">
               {cards.map(({ key: k, p }) => {
-                const f = forecasts.get(`${p.id}:${lang}`);
+                const f = forecasts.get(p.id);
                 const lastV = p.visits[p.visits.length - 1];
                 const bulbarScore = domainScore(lastV, "bulbar");
                 const respScore = domainScore(lastV, "respiratory");

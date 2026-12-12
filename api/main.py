@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import argparse
+import copy
 import json
 import threading
 import uuid
@@ -153,6 +154,33 @@ def create_app(model=None, patients: dict[str, list[dict]] | None = None, links:
     latest = {"seq": 0, "patient_id": None, "received_at": None}  # last NeckSense reading, for the live dashboard
     app = FastAPI(title="ALS Compass API (research prototype)")
     app.state.cohort = None if model is None else CohortForecasts(model, patients)
+    forecast_cache: dict[str, dict] = {}
+    cache_lock = threading.Lock()
+
+    def _predict_cached(visits: list[dict]) -> dict:
+        key = json.dumps(visits, sort_keys=True, separators=(",", ":"))
+        with cache_lock:
+            hit = forecast_cache.get(key)
+        if hit is not None:
+            return copy.deepcopy(hit)
+        res = model.predict(visits)
+        with cache_lock:
+            if len(forecast_cache) < 512:
+                forecast_cache[key] = copy.deepcopy(res)
+        return res
+
+    if model is not None:
+        def _warm_cache() -> None:
+            for pid, raw_visits in list(patients.items())[:24]:
+                try:
+                    vs = sorted(copy.deepcopy(raw_visits), key=lambda v: v["visit_day"])
+                    for v in vs:
+                        v["alsfrs"] = {q: v["alsfrs"].get(q) for q in ALSFRS_ITEMS}
+                    if vs and vs[-1].get("days_since_onset") is not None and vs[-1].get("age") is not None:
+                        _predict_cached(vs)
+                except Exception:
+                    continue
+        threading.Thread(target=_warm_cache, daemon=True).start()
     links = links or Links()
     for pid, tests in links.tests.items():  # after a restart, put the last real test back on the latest visit
         real = [t for t in tests if not t["synthetic"]]
@@ -254,7 +282,7 @@ def create_app(model=None, patients: dict[str, list[dict]] | None = None, links:
         if visits[-1]["days_since_onset"] is None or visits[-1]["age"] is None:
             raise HTTPException(422, "age and days_since_onset are required")
         try:
-            return model.predict(visits)
+            return _predict_cached(visits)
         except (ValueError, KeyError, TypeError, ZeroDivisionError, OverflowError) as e:
             raise HTTPException(422, f"cannot forecast from these visits: {e}") from e
 

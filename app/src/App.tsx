@@ -7,7 +7,7 @@ import HeaderLang from "./components/HeaderLang";
 import ModelCard from "./components/ModelCard";
 import PatientView from "./components/PatientView";
 import "./home/home.css";
-import PatientsHome, { profileOf, rememberPatient } from "./home/PatientsHome";
+import PatientsHome, { prefetchPatientsHome, profileOf, rememberPatient } from "./home/PatientsHome";
 import Splash from "./home/Splash";
 import { useHomeT } from "./home/strings";
 import { fill, useT } from "./i18n";
@@ -58,6 +58,9 @@ function useRoute() {
 export default function App() {
   const route = useRoute();
   const leaveSplash = useCallback(() => window.location.replace("#pacients"), []);
+  useEffect(() => {
+    prefetchPatientsHome();
+  }, []);
   if (route.view === "splash") return <Splash onDone={leaveSplash} />;
   return <Shell route={route} />;
 }
