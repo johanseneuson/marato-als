@@ -10,10 +10,10 @@
  "Gussem · marato-als": {
   "who": "Gussem (claude 1)",
   "lane": "marato-als",
-  "ticket": null,
-  "branch": "",
-  "text": "/private/tmp/claude-501/s/100186557207/scratchpad/button_ticket.md",
-  "at": "2026-12-12T20:53:43.798Z"
+  "ticket": 289,
+  "branch": "gussem/t289-patient-list-one-black-pacient",
+  "text": "claimed #289",
+  "at": "2026-12-12T20:53:57.350Z"
  },
  "Joan · marato-als": {
   "who": "Joan (claude 1)",
