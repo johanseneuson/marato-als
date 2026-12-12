@@ -10,9 +10,9 @@
  "Gussem · marato-als": {
   "who": "Gussem (claude)",
   "lane": "marato-als",
-  "ticket": null,
-  "branch": "",
-  "text": "Ship ticket 6",
-  "at": "2026-12-12T11:06:58.543Z"
+  "ticket": 7,
+  "branch": "gussem/t7-dynamic-two-outcome-forecast-m",
+  "text": "claimed #7",
+  "at": "2026-12-12T11:07:15.335Z"
  }
 }
