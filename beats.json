@@ -58,9 +58,9 @@
  "Iker · marato-als-lane2": {
   "who": "Iker (claude 2)",
   "lane": "marato-als-lane2",
-  "ticket": 143,
-  "branch": "iker/t143-api-bad-input-never-returns-50",
-  "text": "claimed #143",
-  "at": "2026-12-12T13:00:48.673Z"
+  "ticket": null,
+  "branch": "",
+  "text": "shipped #143",
+  "at": "2026-12-12T13:04:44.647Z"
  }
 }
