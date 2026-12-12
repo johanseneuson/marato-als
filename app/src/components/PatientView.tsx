@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { getForecast, getVisits } from "../api";
 import { months } from "../format";
 import Replay, { usePrevious } from "../replay/Replay";
@@ -6,6 +6,8 @@ import { useTween } from "../replay/useTween";
 import type { Forecast, Visit } from "../types";
 import ForecastPanel from "./ForecastPanel";
 import LineChart from "./LineChart";
+
+const ThreeCard = lazy(() => import("../three/ThreeCard"));
 
 const sum = (v: Visit, items: string[]) =>
   items.some((q) => v.alsfrs[q] === null) ? null : items.reduce((total, q) => total + (v.alsfrs[q] as number), 0);
@@ -118,6 +120,10 @@ export default function PatientView({ id, onOffline }: { id: string; onOffline: 
           </aside>
         </div>
       )}
+
+      <Suspense fallback={<section className="card muted">Loading 3D view…</section>}>
+        <ThreeCard shown={shown} start={start} />
+      </Suspense>
 
       <section className="card">
         <h2>Measurements up to visit {upTo + 1}</h2>
