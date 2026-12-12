@@ -1,3 +1,4 @@
+import copy
 import json
 import pickle
 
@@ -43,7 +44,9 @@ def test_worse_visit_brings_events_closer(model, visits):
 
 
 def test_event_already_met(model, visits):
-    out = model.predict(visits)  # third visit has swallowing 2
+    met = copy.deepcopy(visits)
+    met[-1]["alsfrs"]["q3_swallowing"] = 2  # swallowing 2 = nutrition proxy met
+    out = model.predict(met)
     assert out["nutrition"] == {"median_days": 0, "p10_days": 0, "p90_days": 0, "curve": [[0, 0.0]]}
     assert out["p_resp_first"] == 0 and out["act_before_day"] == 0
 

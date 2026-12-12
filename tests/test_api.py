@@ -45,7 +45,7 @@ def test_sensor_poll_sees_new_readings():
 def test_mock_forecast():
     out = client().post("/api/forecast", json={"visits": VISITS[:2]}).json()
     assert (out["model"], out["as_of_day"], out["synthetic_data"]) == ("mock", 90, True)
-    assert "3→2" in out["drivers"][0]["text"]  # fixtures are UTF-8 on every OS, not the locale encoding
+    assert "→" in out["drivers"][1]["text"]  # fixtures are UTF-8 on every OS, not the locale encoding
 
 
 def test_real_model_forecast_and_bad_input(model):
