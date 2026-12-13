@@ -3,7 +3,7 @@
 **At every ALS clinic visit: feeding tube or breathing support, which comes first, and when.**
 
 Challenge by IDIBELL: *"Menjar i respirar amb seguretat: quan és el moment de la gastrostomia en l'ELA?"*
-
+Members: Johan Sené, Iker Rodríguez, Gussem Yahia-Cheik, Joan Gimbert
 From routine visit data (ALSFRS-R, weight, lung function), Talaia forecasts two windows: when nutrition crosses the
 threshold for a gastrostomy, and when breathing meets the criteria for non-invasive ventilation. Each comes with an
 80% range and the chance that breathing comes first. The forecast is updated at every visit, and the page explains
