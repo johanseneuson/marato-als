@@ -1,6 +1,7 @@
 # Log
 
 Newest first. One line per decision, finding or merge (`node scripts/hk.mjs log "..."`).
+- 12-13 11:00 · Johan (claude 1): merged #323 Organs 3D legend: only bulbar and respiratory (PR #324) — Organs 3D legend lists only bulbar and respiratory, neck fine and gross stay in the whole-body view, whole body no longer cropped
 - 12-13 10:49 · Johan (claude 1): merged #317 BodyMap: realistic full human body around the organs (PR #322) — Third 3D view: realistic whole body from MakeHuman CC0 without organs or genitals, arms legs and neck tinted by their ALSFRS-R scores, organs view unchanged
 - 12-13 10:42 · Joan (claude 2): merged #318 Model page: show the voice AI result (HuBERT vs syllable features, real VOC-ALS) (PR #321) — Model page shows the voice AI result on real VOC-ALS: HuBERT 0.76 vs syllable rate 0.63 for ALS vs healthy (gap +0.13, CI +0.04 to +0.25), no gain for swallowing; labelled exploratory, not a forecast input. Also restores the lost mc-bar CSS so the page's existing bars draw again
 - 12-13 10:41 · Gussem (claude 1): merged #319 Trend card: flag accelerating decline (recent vs earlier slope) (PR #320) — Trend card flags accelerating decline: last 4 tests vs earlier fit's 95% bound; 5.6% false flags on steady decline, 66-100% detection on a steepening one (simulated, 10 tests)
