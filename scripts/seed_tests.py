@@ -2,6 +2,7 @@
 
     python scripts/seed_tests.py                 # stop the API first, then start it again
     python scripts/seed_tests.py --ids S0001 N001 --n 10
+    python scripts/seed_tests.py --export fixtures/phone_tests_synth.json   # bundle for hosted demos, no API needed
 
 Each patient gets N tests spread evenly between their first and last scored visit. The values are invented from the
 patient's ALSFRS-R, interpolated between visits (lower score: slower, shorter hold, slower speech), on the same scale as
@@ -12,6 +13,7 @@ reaches the model or the paper. Real tests already stored are kept; earlier synt
 from __future__ import annotations
 
 import argparse
+import json
 import random
 import sys
 from datetime import datetime, timedelta, timezone
@@ -84,7 +86,14 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--ids", nargs="+", default=CARDS)
     ap.add_argument("--n", type=int, default=10, help="synthetic tests per patient")
+    ap.add_argument("--export", type=Path, help="write the synthetic tests to this JSON (for the app) instead")
     args = ap.parse_args()
+    if args.export:  # in memory only: never touches data/, never includes real tests
+        links = Links()
+        n = seed(links, load_patients(), args.ids, datetime.now(timezone.utc), args.n)
+        args.export.write_text(json.dumps(links.tests, indent=1) + "\n", encoding="utf-8")
+        print(f"wrote {n} synthetic tests for {len(args.ids)} patients to {args.export}")
+        return
     path = ROOT / "data" / "sensor" / "links.json"
     n = seed(Links(path), load_patients(), args.ids, datetime.now(timezone.utc), args.n)
     print(f"added {n} synthetic tests for {len(args.ids)} patients to {path.relative_to(ROOT)}")

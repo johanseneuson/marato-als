@@ -1,6 +1,7 @@
 import forecastExample from "../../fixtures/forecast_example.json";
 import patientExample from "../../fixtures/patient_example.json";
 import cohort from "../../fixtures/synth_small.json";
+import phoneTests from "../../fixtures/phone_tests_synth.json";
 import type { Forecast, PatientRow, Sensor, Visit } from "./types";
 
 const FORCE_MOCK = import.meta.env.VITE_MOCK === "1";
@@ -75,8 +76,16 @@ export interface PatientTest {
   sensor: Sensor;
 }
 
-export const getPatientTests = (id: string) =>
-  call<{ code: string | null; tests: PatientTest[] }>(`/api/patients/${encodeURIComponent(id)}/tests`, () => ({ code: null, tests: [] }));
+// Synthetic phone tests for the demo patients (scripts/seed_tests.py --export), bundled so a hosted copy without our
+// API, or with a stand-in API that keeps no tests, still shows them. Used only when the API has no tests at all.
+const bundledTests = phoneTests as unknown as Record<string, PatientTest[]>;
+
+export async function getPatientTests(id: string): Promise<Result<{ code: string | null; tests: PatientTest[] }>> {
+  const res = await call<{ code: string | null; tests: PatientTest[] }>(`/api/patients/${encodeURIComponent(id)}/tests`,
+    () => ({ code: null, tests: [] }));
+  if (!res.data.tests.length && bundledTests[id]) return { ...res, data: { ...res.data, tests: bundledTests[id] } };
+  return res;
+}
 export const makeCode = (id: string) =>
   call<{ code: string }>(`/api/patients/${encodeURIComponent(id)}/code`, () => ({ code: "" }), {});
 export const getNewPatients = () => call<string[]>("/api/new-patients", () => []);
