@@ -2,10 +2,10 @@
  "Johan · marato-als": {
   "who": "Johan (claude 1)",
   "lane": "marato-als",
-  "ticket": null,
-  "branch": "",
-  "text": "node scripts/hk.mjs ship --summary \"Phone tests section compact like the 3D legends: one row per test part, scrolling history table, short t",
-  "at": "2026-12-13T11:03:58.360Z"
+  "ticket": 342,
+  "branch": "johan/t342-phone-tests-section-remove-hel",
+  "text": "claimed #342",
+  "at": "2026-12-13T11:05:40.695Z"
  },
  "Gussem · marato-als": {
   "who": "Gussem (claude 1)",
