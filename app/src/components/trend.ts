@@ -68,6 +68,15 @@ export function realSessions(tests: PatientTest[]): PatientTest[] {
   return tests.filter((t) => !t.synthetic).sort((a, b) => a.received_at.localeCompare(b.received_at));
 }
 
+/** What the card fits: the real tests once there are MIN_SESSIONS of them, else the synthetic demo series
+ * (scripts/seed_tests.py), never a mix of the two. */
+export function trendSessions(tests: PatientTest[]): { sessions: PatientTest[]; synthetic: boolean } {
+  const real = realSessions(tests);
+  if (real.length >= MIN_SESSIONS) return { sessions: real, synthetic: false };
+  const synth = tests.filter((t) => t.synthetic).sort((a, b) => a.received_at.localeCompare(b.received_at));
+  return synth.length >= MIN_SESSIONS ? { sessions: synth, synthetic: true } : { sessions: real, synthetic: false };
+}
+
 export function featureFit(sessions: PatientTest[], key: keyof Sensor): { points: [number, number][]; fit: Fit | null; acc: Acceleration | null } {
   const points: [number, number][] = [];
   sessions.forEach((t, i) => {

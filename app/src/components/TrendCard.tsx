@@ -1,20 +1,21 @@
 import type { PatientTest } from "../api";
 import { useLang } from "../i18n";
 import type { Sensor } from "../types";
-import { featureFit, MIN_SESSIONS, RECENT, realSessions, type Acceleration, type Fit } from "./trend";
+import { featureFit, MIN_SESSIONS, RECENT, trendSessions, type Acceleration, type Fit } from "./trend";
 import "./TrendCard.css";
 
 // Doctor view only: a straight line through this patient's own real phone tests (#315, core/trend.py).
 type Lang = "en" | "es" | "ca";
 const TEXT: Record<Lang, {
-  title: string; method: string; demo: string; few: (n: number) => string; perTest: string; ci: string;
+  title: string; method: string; demo: string; synth: string; few: (n: number) => string; perTest: string; ci: string;
   down: string; up: string; flat: string; test: string; noise: string; features: Record<string, string>;
   faster: string; lastVs: (n: number, recent: string, early: string) => string;
 }> = {
   en: {
     title: "Trend across this patient's phone tests",
-    method: "Straight-line fit (Theil-Sen) through the real tests only, x = test number. It describes this patient's own series; it is not a prediction.",
+    method: "Straight-line fit (Theil-Sen) through this patient's own tests, x = test number; real and synthetic tests are never mixed. It describes this patient's own series; it is not a prediction.",
     demo: "Demo: recorded by healthy team members; any decline is acted on purpose.",
+    synth: "SYNTHETIC: simulated tests made from this patient's ALSFRS-R, not real phone tests. Real tests replace them from the 4th one.",
     few: (n) => `${n} real test${n === 1 ? "" : "s"} so far: the trend needs at least ${MIN_SESSIONS}.`,
     perTest: "per test", ci: "95% CI", down: "Declining", up: "Improving", flat: "No clear change", test: "test",
     noise: "test-to-test noise",
@@ -24,8 +25,9 @@ const TEXT: Record<Lang, {
   },
   es: {
     title: "Tendencia en las pruebas del móvil de este paciente",
-    method: "Recta ajustada (Theil-Sen) solo con las pruebas reales, x = número de prueba. Describe la serie del propio paciente; no es una predicción.",
+    method: "Recta ajustada (Theil-Sen) con las pruebas del propio paciente, x = número de prueba; nunca mezcla reales y sintéticas. Describe la serie del propio paciente; no es una predicción.",
     demo: "Demo: grabado por miembros sanos del equipo; cualquier descenso es simulado a propósito.",
+    synth: "SINTÉTICO: pruebas simuladas a partir del ALSFRS-R de este paciente, no pruebas reales del móvil. Las reales las sustituyen a partir de la 4.ª.",
     few: (n) => `${n} prueba${n === 1 ? "" : "s"} real${n === 1 ? "" : "es"} por ahora: la tendencia necesita al menos ${MIN_SESSIONS}.`,
     perTest: "por prueba", ci: "IC 95%", down: "Empeora", up: "Mejora", flat: "Sin cambio claro", test: "prueba",
     noise: "ruido entre pruebas",
@@ -35,8 +37,9 @@ const TEXT: Record<Lang, {
   },
   ca: {
     title: "Tendència a les proves del mòbil d'aquest pacient",
-    method: "Recta ajustada (Theil-Sen) només amb les proves reals, x = número de prova. Descriu la sèrie del mateix pacient; no és una predicció.",
+    method: "Recta ajustada (Theil-Sen) amb les proves del mateix pacient, x = número de prova; mai barreja reals i sintètiques. Descriu la sèrie del mateix pacient; no és una predicció.",
     demo: "Demo: enregistrat per membres sans de l'equip; qualsevol descens és simulat expressament.",
+    synth: "SINTÈTIC: proves simulades a partir de l'ALSFRS-R d'aquest pacient, no proves reals del mòbil. Les reals les substitueixen a partir de la 4a.",
     few: (n) => `${n} prova${n === 1 ? "" : "es"} real${n === 1 ? "" : "s"} de moment: la tendència en necessita almenys ${MIN_SESSIONS}.`,
     perTest: "per prova", ci: "IC 95%", down: "Empitjora", up: "Millora", flat: "Sense canvi clar", test: "prova",
     noise: "soroll entre proves",
@@ -85,7 +88,7 @@ function Chart({ points, f, acc, label }: { points: [number, number][]; f: Fit; 
 
 export default function TrendCard({ tests }: { tests: PatientTest[] }) {
   const s = TEXT[useLang() as Lang] ?? TEXT.en;
-  const sessions = realSessions(tests);
+  const { sessions, synthetic } = trendSessions(tests);
   const rows = FEATURES.map((ft) => ({ ...ft, ...featureFit(sessions, ft.key) })).filter((r) => r.fit);
   const num = (x: number, d: number) => `${x > 0 ? "+" : x < 0 ? "−" : ""}${Math.abs(x).toFixed(d)}`;
 
@@ -97,7 +100,7 @@ export default function TrendCard({ tests }: { tests: PatientTest[] }) {
         <p className="muted">{s.few(sessions.length)}</p>
       ) : (
         <>
-          <p className="trend-demo small">{s.demo}</p>
+          <p className="trend-demo small">{synthetic ? s.synth : s.demo}</p>
           <div className="trend-grid">
             {rows.map((r) => {
               const f = r.fit as Fit;
