@@ -20,8 +20,8 @@
   "lane": "marato-als",
   "ticket": null,
   "branch": "",
-  "text": "cd C:/Users/Usuari/Desktop/3rAi/marato-als-lane2 && git fetch -q && git checkout -q --detach origin/main && git log --oneline -1; grep -rn \"",
-  "at": "2026-12-13T10:41:52.980Z"
+  "text": "K=C:/Users/Usuari/Desktop/3rAi/talaia_cloudflare; L=C:/Users/Usuari/Desktop/3rAi/marato-als-lane2; cd $K && npx -y wrangler@latest d1 execut",
+  "at": "2026-12-13T10:46:12.463Z"
  },
  "Johan · corsfix": {
   "who": "Johan (claude)",
