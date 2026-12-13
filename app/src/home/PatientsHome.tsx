@@ -301,6 +301,34 @@ export default function PatientsHome({ patients }: { patients: PatientRow[] }) {
         </div>
       </header>
 
+      {added.length > 0 && !q && (
+        <section className="home-sec" aria-labelledby="h-app">
+          <h2 id="h-app">{h("appSection")}</h2>
+          <div className="profile-grid">
+            {added.map((id) => {
+              const tests = (appTests[id]?.tests ?? []).filter((x) => x.sensor?.neck_peak_vel_dps != null);
+              const last = tests[tests.length - 1];
+              return (
+                <a key={id} className="pc" href={`#p/${id}`} aria-label={`${h("appPatient")}: ${fill(h("openPatient"), { id: displayId(id) })}`}>
+                  <div className="pc-thumb" aria-hidden="true">
+                    <div className="pc-curve"><TestSpark tests={tests} /></div>
+                    <OrganMini visits={[]} />
+                  </div>
+                  <div className="pc-body">
+                    <h3>{h("appPatient")}</h3>
+                    <p className="pc-sub">{displayId(id)} · {h("noVisits")}</p>
+                    <div className="pc-sys"><span>{h("appCode")} <strong>{appTests[id]?.code ?? "–"}</strong></span></div>
+                  </div>
+                  <dl className="pc-stats">
+                    <div><dt>{h("phoneTests")}</dt><dd>{tests.length}</dd></div>
+                    <div><dt>{h("lastTest")}</dt><dd>{last ? new Date(last.received_at).toLocaleDateString(lang, { day: "numeric", month: "short" }) : "–"}</dd></div>
+                  </dl>
+                </a>
+              );
+            })}
+          </div>
+        </section>
+      )}
       {(
         <section className="home-sec" aria-labelledby="h-profiles">
           <h2 id="h-profiles">{h("profiles")}</h2>
@@ -344,34 +372,6 @@ export default function PatientsHome({ patients }: { patients: PatientRow[] }) {
         </section>
       )}
 
-      {added.length > 0 && !q && (
-        <section className="home-sec" aria-labelledby="h-app">
-          <h2 id="h-app">{h("appSection")}</h2>
-          <div className="profile-grid">
-            {added.map((id) => {
-              const tests = (appTests[id]?.tests ?? []).filter((x) => x.sensor?.neck_peak_vel_dps != null);
-              const last = tests[tests.length - 1];
-              return (
-                <a key={id} className="pc" href={`#p/${id}`} aria-label={`${h("appPatient")}: ${fill(h("openPatient"), { id: displayId(id) })}`}>
-                  <div className="pc-thumb" aria-hidden="true">
-                    <div className="pc-curve"><TestSpark tests={tests} /></div>
-                    <OrganMini visits={[]} />
-                  </div>
-                  <div className="pc-body">
-                    <h3>{h("appPatient")}</h3>
-                    <p className="pc-sub">{displayId(id)} · {h("noVisits")}</p>
-                    <div className="pc-sys"><span>{h("appCode")} <strong>{appTests[id]?.code ?? "–"}</strong></span></div>
-                  </div>
-                  <dl className="pc-stats">
-                    <div><dt>{h("phoneTests")}</dt><dd>{tests.length}</dd></div>
-                    <div><dt>{h("lastTest")}</dt><dd>{last ? new Date(last.received_at).toLocaleDateString(lang, { day: "numeric", month: "short" }) : "–"}</dd></div>
-                  </dl>
-                </a>
-              );
-            })}
-          </div>
-        </section>
-      )}
     </div>
   );
 }
