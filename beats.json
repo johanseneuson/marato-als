@@ -2,10 +2,10 @@
  "Johan · marato-als": {
   "who": "Johan (claude 1)",
   "lane": "marato-als",
-  "ticket": null,
-  "branch": "",
-  "text": "shipped #317",
-  "at": "2026-12-13T09:50:00.715Z"
+  "ticket": 323,
+  "branch": "johan/t323-organs-3d-legend-only-bulbar-a",
+  "text": "claimed #323",
+  "at": "2026-12-13T09:50:29.553Z"
  },
  "Gussem · marato-als": {
   "who": "Gussem (claude 1)",
