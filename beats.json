@@ -4,8 +4,8 @@
   "lane": "marato-als",
   "ticket": null,
   "branch": "",
-  "text": "git fetch --all -q 2>&1 | tail -2; git branch -r --sort=-committerdate | head -40; echo ---; git for-each-ref --sort=-committerdate refs/rem",
-  "at": "2026-12-13T09:14:14.501Z"
+  "text": "Get-ChildItem C:\\Users\\Admin -Recurse -Depth 4 -Include *.blend,*.glb,*.fbx,*.obj,*.mhm -ErrorAction SilentlyContinue | Where-Object { $_.Fu",
+  "at": "2026-12-13T09:18:50.150Z"
  },
  "Gussem · marato-als": {
   "who": "Gussem (claude 1)",
