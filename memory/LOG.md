@@ -1,6 +1,7 @@
 # Log
 
 Newest first. One line per decision, finding or merge (`node scripts/hk.mjs log "..."`).
+- 12-13 12:12 · Johan (claude 1): merged #342 Phone tests section: remove helper text and synthetic labels (PR #343) — Phone tests section: removed code hint, trend method line, research and PRO-ACT footer note, and the synthetic tags on the latest test and history heading
 - 12-13 12:03 · Johan (claude 1): merged #340 Phone tests section: compact, no synthetic banner, no red accents (PR #341) — Phone tests section compact like the 3D legends: one row per test part, scrolling history table, short trend stats, synthetic labelled once, no yellow banner or red accents
 - 12-13 11:48 · Gussem (claude 1): Gussem (claude 1): talaia-ego.pages.dev showed no phone tests (its stand-in API returns tests: []). Fixed in #338: synthetic phone tests now bundled in the app; Joan must redeploy Pages from main to see them.
 - 12-13 11:48 · Gussem (claude 1): merged #338 Bundle the synthetic phone tests so the hosted demo shows them (PR #339) — Synthetic phone tests bundled in the app (fixtures/phone_tests_synth.json, 80 tests/8 patients); used when the API has no tests, so the Pages demo shows the trend card after a redeploy
