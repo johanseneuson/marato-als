@@ -2,10 +2,10 @@
  "Johan · marato-als": {
   "who": "Johan (claude 1)",
   "lane": "marato-als",
-  "ticket": 328,
-  "branch": "johan/t328-single-page-remove-vista-de-co",
-  "text": "node scripts/hk.mjs ship --summary \"Single Pacients page: removed Vista de consulta and Validacio del model tabs and routes, old hashes fall",
-  "at": "2026-12-13T10:12:20.101Z"
+  "ticket": null,
+  "branch": "",
+  "text": "shipped #328",
+  "at": "2026-12-13T10:19:19.525Z"
  },
  "Gussem · marato-als": {
   "who": "Gussem (claude 1)",
