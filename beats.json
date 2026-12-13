@@ -12,8 +12,8 @@
   "lane": "marato-als",
   "ticket": null,
   "branch": "",
-  "text": "Check cloudflared and local model files",
-  "at": "2026-12-13T10:16:09.934Z"
+  "text": "Retry the tunnel checks",
+  "at": "2026-12-13T10:20:15.129Z"
  },
  "Joan · marato-als": {
   "who": "Joan (claude 1)",
