@@ -82,9 +82,9 @@
  "Joan · marato-als-lane2": {
   "who": "Joan (claude 2)",
   "lane": "marato-als-lane2",
-  "ticket": 344,
-  "branch": "joan/t344-clean-the-repo-remove-agent-to",
-  "text": "claimed #344",
-  "at": "2026-12-13T11:22:26.729Z"
+  "ticket": null,
+  "branch": "",
+  "text": "shipped #344",
+  "at": "2026-12-13T11:36:54.360Z"
  }
 }
