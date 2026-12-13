@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import "./ModelCard.css";
 import { fill, type Key, localeOf, useLang, useT } from "../i18n";
 
 // Everything on this page comes from GET /api/model, i.e. data/models/metrics_<data>.json written by
@@ -38,6 +39,50 @@ function Bar({ value, color, label }: { value: number; color: string; label: str
   );
 }
 
+interface VoiceRes { auc: number; ci95: [number, number] }
+interface VoiceTask { n: number; positives: number; hand_ddk: VoiceRes; ssl: VoiceRes; gap_ssl_minus_hand_ddk: VoiceRes }
+interface VoiceModel { als_vs_healthy: VoiceTask; impaired_swallowing_in_als: VoiceTask }
+interface Voice { models: { hubert: VoiceModel; wav2vec2?: VoiceModel } }
+
+// T254 (real VOC-ALS, aggregates only) from GET /api/model/voice; the section is hidden if there are no results.
+function VoiceSection() {
+  const [v, setV] = useState<Voice | null>(null);
+  const t = useT();
+  useEffect(() => {
+    fetch("/api/model/voice").then(async (r) => r.ok && setV(await r.json())).catch(() => undefined);
+  }, []);
+  if (!v) return null;
+  const hub = v.models.hubert;
+  const w2v = v.models.wav2vec2;
+  const sgn = (x: number) => (x >= 0 ? "+" : "") + x.toFixed(2);
+  const tasks: { key: "als_vs_healthy" | "impaired_swallowing_in_als"; title: string }[] = [
+    { key: "als_vs_healthy", title: t("mvAls") },
+    { key: "impaired_swallowing_in_als", title: fill(t("mvSwallow"), { p: hub.impaired_swallowing_in_als.positives, n: hub.impaired_swallowing_in_als.n }) },
+  ];
+  const a = hub.als_vs_healthy;
+  return (
+    <section className="card">
+      <h2>{t("mvTitle")}</h2>
+      <p className="small muted">{fill(t("mvIntro"), { n: a.n, a: a.positives, h: a.n - a.positives })}</p>
+      <div className="columns">
+        {tasks.map(({ key, title }) => {
+          const g = hub[key].gap_ssl_minus_hand_ddk;
+          return (
+            <div key={key} className="mc-pair">
+              <strong className="small">{title}</strong>
+              <Bar label={t("mvSyllables")} value={hub[key].hand_ddk.auc} color="#b9b7b0" />
+              <Bar label="HuBERT" value={hub[key].ssl.auc} color="#2f6f8f" />
+              {w2v && <Bar label="wav2vec 2.0" value={w2v[key].ssl.auc} color="#8fb3c7" />}
+              <p className="small">{fill(t("mvGap"), { g: sgn(g.auc), lo: sgn(g.ci95[0]), hi: sgn(g.ci95[1]) })}</p>
+            </div>
+          );
+        })}
+      </div>
+      <p className="small muted">{t("mvNote")}</p>
+    </section>
+  );
+}
+
 export default function ModelCard() {
   const [card, setCard] = useState<Card | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -53,10 +98,13 @@ export default function ModelCard() {
 
   if (error)
     return (
-      <section className="card">
-        <h2>{t("model")}</h2>
-        <p className="muted">{fill(t("mcNoResults"), { e: error })} <code>python -m core.forecast train --data proact</code>.</p>
-      </section>
+      <div className="model-card">
+        <section className="card">
+          <h2>{t("model")}</h2>
+          <p className="muted">{fill(t("mcNoResults"), { e: error })} <code>python -m core.forecast train --data proact</code>.</p>
+        </section>
+        <VoiceSection />
+      </div>
     );
   if (!card) return <p className="muted">{t("loading")}</p>;
 
@@ -128,6 +176,8 @@ export default function ModelCard() {
         <h2>{t("mcCalibration")}</h2>
         <img className="mc-figure" src={`/api/model/figure/${card.calibration_figure}`} alt={t("mcCalibrationAlt")} />
       </section>
+
+      <VoiceSection />
 
       <div className="columns">
         <section className="card">
