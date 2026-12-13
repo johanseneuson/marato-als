@@ -4,8 +4,8 @@
   "lane": "marato-als",
   "ticket": null,
   "branch": "",
-  "text": "Get-ChildItem C:\\Users\\Admin -Recurse -Depth 4 -Include *.blend,*.glb,*.fbx,*.obj,*.mhm -ErrorAction SilentlyContinue | Where-Object { $_.Fu",
-  "at": "2026-12-13T09:18:50.150Z"
+  "text": "D=\"C:/Users/Admin/AppData/Local/Temp/claude/s/832220373552/scratchpad/mh\"; cat > $D/build_body.py <<'EOF'",
+  "at": "2026-12-13T09:22:56.860Z"
  },
  "Gussem · marato-als": {
   "who": "Gussem (claude 1)",
