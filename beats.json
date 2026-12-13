@@ -20,8 +20,8 @@
   "lane": "marato-als",
   "ticket": null,
   "branch": "",
-  "text": "cd C:/Users/Usuari/Desktop/3rAi/marato-als-lane2 && grep -rhno '\"/api/[^\"`]*\\|`/api/[^`]*' app/src | sort -u | head -30; grep -n '@app\\.\\(ge",
-  "at": "2026-12-13T10:25:15.670Z"
+  "text": "cd C:/Users/Usuari/Desktop/3rAi/marato-als-lane2 && grep -rn \"Offline\\|offline-badge\\|\\\"offline\\\"\\|t(\\\"offline\" app/src --include=*.tsx | he",
+  "at": "2026-12-13T10:30:55.944Z"
  },
  "Johan · corsfix": {
   "who": "Johan (claude)",
