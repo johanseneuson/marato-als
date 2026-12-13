@@ -2,10 +2,10 @@
  "Johan · marato-als": {
   "who": "Johan (claude 1)",
   "lane": "marato-als",
-  "ticket": null,
-  "branch": "",
-  "text": "D=\"C:/Users/Admin/AppData/Local/Temp/claude/s/832220373552/scratchpad/mh\"; cd $D; sed -i 's/w\\*=(V\\[:13380,1\\] < s\\[1\\]+0.6) | (lat > abs(s\\",
-  "at": "2026-12-13T09:27:07.402Z"
+  "ticket": 317,
+  "branch": "johan/t317-bodymap-realistic-full-human-b",
+  "text": "claimed #317",
+  "at": "2026-12-13T09:28:24.552Z"
  },
  "Gussem · marato-als": {
   "who": "Gussem (claude 1)",
