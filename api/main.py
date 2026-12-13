@@ -315,6 +315,18 @@ def create_app(model=None, patients: dict[str, list[dict]] | None = None, links:
                 return json.loads(path.read_text(encoding="utf-8"))
         raise HTTPException(404, "no model card yet: run `python -m core.forecast train --data proact` (or synth)")
 
+    @app.get("/api/model/voice")
+    def model_voice() -> dict:
+        """T254 voice AI on real VOC-ALS (aggregates only): fresh results in data/models win over the fixture."""
+        fresh = {m: MODELS / f"voice_ssl_{m}_l6.json" for m in ("hubert", "wav2vec2")}
+        if all(path.exists() for path in fresh.values()):
+            return {"source": "data/models (python -m core.voice_ssl)",
+                    "models": {m: json.loads(path.read_text(encoding="utf-8")) for m, path in fresh.items()}}
+        path = FIXTURES / "voice_ssl_voc_als.json"
+        if not path.exists():
+            raise HTTPException(404, "no voice results: run `python -m core.voice_ssl` on VOC-ALS")
+        return json.loads(path.read_text(encoding="utf-8"))
+
     @app.get("/api/model/figure/{name}")
     def model_figure(name: str):
         path = FIGURES / name
