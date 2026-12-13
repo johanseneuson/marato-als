@@ -4,8 +4,8 @@
   "lane": "marato-als",
   "ticket": null,
   "branch": "",
-  "text": "shipped #342",
-  "at": "2026-12-13T11:12:40.670Z"
+  "text": "node scripts/hk.mjs ship --summary \"Phone tests section: removed code hint, trend method line, research and PRO-ACT footer note, and the syn",
+  "at": "2026-12-13T11:12:49.668Z"
  },
  "Gussem · marato-als": {
   "who": "Gussem (claude 1)",
