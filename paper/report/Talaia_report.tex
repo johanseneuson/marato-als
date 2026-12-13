@@ -1,0 +1,667 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,booktabs,tabularx,float,graphicx,xcolor}
+\expandafter\def\csname ver@epstopdf-base.sty\endcsname{}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage[numbers]{natbib}
+\PassOptionsToPackage{hyphens}{url}\usepackage[hidelinks]{hyperref}
+\graphicspath{{./}{../figures/}}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\setlength{\parskip}{0.35em}
+\title{Talaia: Anticipating Nutritional and Respiratory Milestones in ALS\\[4pt]
+\large Final report: the product, the methodology, the rationale and the results}
+\author{Iker Rodr\'iguez Silva \and Johan Sen\'e Us\'on \and Joan Gimbert Gallinad \and G\"ussem Yahia-Cheikh Benkherouf}
+\date{bitsxLaMarat\'o 2026 --- December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent In amyotrophic lateral sclerosis (ALS), a feeding tube placed too late is a risky procedure in a
+malnourished patient who breathes with difficulty, and one placed too early is an intervention nobody needed yet.
+\textbf{Talaia} (Catalan for \emph{watchtower}) is built to see that moment coming. It has two parts that share one
+record: a website on which the clinical team sees, at every visit, when nutritional and respiratory support are likely
+to be needed and which comes first; and a mobile application with which the patient performs a short movement and voice
+test at home. The forecast is trained and tested on the PRO-ACT trial database. On patients it had never seen, scored
+once each at 0, 6 and 12 months, the C-index was 0.76--0.84 for nutrition and 0.74--0.79 for non-invasive ventilation
+(NIV). A forecast made only at the first visit lost 0.07--0.18 by months 6 and 12. This report presents the product and
+its use, explains each methodological decision and the evidence behind it, and states what has not yet been shown.
+Talaia is a research prototype, not a certified medical device.
+\end{abstract}
+
+\setcounter{tocdepth}{1}\tableofcontents\newpage
+
+\section{Summary: what Talaia offers}
+The challenge asks when gastrostomy will be needed and whether respiratory decline will come first. Talaia answers it
+with something a clinic could use during an ordinary appointment.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.3cm}L}
+\toprule
+Need & What Talaia provides \\
+\midrule
+To act before it is too late & A date to \emph{act before}, with the probability of each milestone over time. \\
+To know which problem comes first & A probability that breathing declines before nutrition, or the reverse. \\
+To keep up with a changing disease & A new forecast at every visit, with the measurements that moved it. \\
+To prepare the clinic's agenda & An overview of all patients' forecasts, for the team to review. \\
+To follow patients between visits & A guided two-minute test at home, sent straight to the patient's record. \\
+To share the picture with families & A printable report with one note for the neurologist and a gentler one for the family. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Three things distinguish the proposal. It treats nutrition and breathing as \emph{one decision} instead of two separate
+predictions. It \emph{revises itself} at each visit instead of giving a single prognosis at diagnosis. And it is
+\emph{open about its own evidence}: every accuracy figure can be reproduced, and the places where the method fails are
+reported beside those where it works.
+
+\section{The problem and guiding principles}
+ALS is a progressive disease of the motor neurons. As the muscles of the mouth and throat weaken, eating becomes slow,
+tiring and unsafe, and weight falls. As the respiratory muscles weaken, ventilation support is eventually needed. A
+gastrostomy (a feeding tube placed through the abdominal wall) protects nutrition, but placing it requires the patient to
+tolerate a procedure, which becomes harder as breathing fails. The two declines progress at different speeds in
+different people: some lose speech and swallowing first, others breathing. A rule that is the same for everyone cannot
+capture this.
+
+Three groups are affected by the timing. The \textbf{neurologist} must decide when to raise the subject. The
+\textbf{patient} needs time to understand the option and to choose without the pressure of an emergency. The
+\textbf{family} must prepare for a change in daily care. All three benefit from foresight, which is what Talaia aims to
+give.
+
+Clinical guidance advises raising the subject early and repeatedly~\cite{vandamme2024}. Gastrostomy carries more risk
+once forced vital capacity (FVC) falls below 50\% of predicted~\cite{miller2009}, while the best timing remains poorly
+established~\cite{progas2015}. The clinical question therefore has two parts: \emph{when} nutritional support will be
+needed, and \emph{whether} respiratory decline will arrive first. Four principles follow from it and govern the design.
+
+\begin{enumerate}
+\item \textbf{Two outcomes, modelled together.} A date for gastrostomy without a view of breathing omits the factor
+that determines its safety.
+\item \textbf{Revision at every visit.} A progressive disease changes the patient's state between visits.
+\item \textbf{Routine measurements only.} ALSFRS-R, weight and FVC are collected in ordinary follow-up, so the method
+requires no new test.
+\item \textbf{Every claim must be testable.} Each reported number is produced by code in the project repository, and
+each design choice is compared with a simpler alternative wherever one exists.
+\end{enumerate}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[every node/.style={draw,rounded corners,align=center,font=\footnotesize,minimum height=1.25cm,
+  text width=2.55cm}, node distance=0.55cm, >={Stealth}]
+\node (data) {Visit data\\PRO-ACT};
+\node[right=of data] (event) {Proxy events\\nutrition, NIV};
+\node[right=of event] (lm) {Landmark rows\\past data only};
+\node[right=of lm] (model) {Weibull\\survival models};
+\node[below=0.8cm of model] (out) {Time to each, order,\\``act before'' day};
+\node[left=of out] (val) {Held-out patient\\validation};
+\draw[->] (data) -- (event); \draw[->] (event) -- (lm); \draw[->] (lm) -- (model);
+\draw[->] (model) -- (out); \draw[->] (out) -- (val);
+\end{tikzpicture}
+\caption{Overview of the analysis.}
+\end{figure}
+
+\section{Related work}
+Landmark models for the time to gastrostomy and NIV have been built on clinic cohorts with real procedure
+dates~\cite{schneck2025}, also treating death as a semi-competing risk~\cite{arguedas2025}. A logistic model predicts
+gastrostomy within six months from a single assessment~\cite{lizio2026}, and machine learning has been applied to
+gastrostomy timing~\cite{weinreich2025}. On PRO-ACT, the DREAM challenge predicted functional
+decline~\cite{kueffner2015}, and the ENCALS model predicts survival once, at diagnosis~\cite{westeneng2018}.
+
+Talaia does not claim a better algorithm than these, and its figures are not directly comparable with them because its
+outcomes are proxies. Its contribution is the combination: a direct test of updating against a single forecast, the
+order of the two milestones, and a working path from the patient's home to the clinician.
+
+\section{The product}\label{sec:product}
+Talaia closes a loop between the clinic and the home (Figure~\ref{fig:loop}). The clinician creates or opens a patient
+and receives a six-digit code; the patient types it into the application, performs the test and sends it; the result
+appears in that patient's record beside the forecast.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[every node/.style={draw,rounded corners,align=center,font=\footnotesize,minimum height=1.3cm,
+  text width=3.6cm}, >={Stealth}]
+\node (web) at (0,0) {\textbf{Clinic website}\\visit data, forecast, clinic overview};
+\node (app) at (8.4,0) {\textbf{Patient application}\\guided neck and voice test};
+\node (srv) at (4.2,-2.3) {\textbf{Talaia server}\\forecast model and records};
+\draw[->] (web) -- node[draw=none,above,minimum height=0pt,text width=3.2cm]{six-digit code} (app);
+\draw[<->] (web) -- (srv);
+\draw[->] (app) -- node[draw=none,below right,minimum height=0pt,text width=2cm]{test results} (srv);
+\end{tikzpicture}
+\caption{The loop between clinic and home.}\label{fig:loop}
+\end{figure}
+
+\subsection{The clinical website}
+\textbf{Why it is needed.} A model that produces a number in a script helps nobody. The clinician has a few minutes per
+patient and needs the answer, its uncertainty and its reason at a glance.
+
+\textbf{The patient view} (Figure~\ref{fig:web}) brings together:
+\begin{itemize}
+\item the date to \emph{act before}, the single most actionable output;
+\item both probability curves over time, with the median and range for each milestone, so that uncertainty is visible
+rather than hidden behind one date;
+\item the share of risk belonging to each milestone, which answers ``which comes first'';
+\item the previous forecast drawn behind the current one, and the changes that moved it (for example, a loss of weight),
+so that the clinician can judge whether the movement is credible;
+\item weight and FVC against their clinical thresholds, so that the forecast can be checked against the raw measurements;
+\item a three-dimensional body map showing which functions are affected, useful when explaining the situation;
+\item a printable report in Catalan, Spanish or English with a note for the neurologist and a separate, plainer one for
+the patient and family.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{web_forecast.png}
+\caption{Forecast for a \textbf{synthetic} patient: act-before date, both curves, order of the milestones, changes since
+the last visit and the underlying measurements.}\label{fig:web}
+\end{figure}
+
+\textbf{The clinic overview} (Figure~\ref{fig:clinic}) lists every patient with the current forecast, ordered by
+act-before date, and marks those who already meet a criterion. It is an aid for the team when preparing consultations:
+it assigns no appointments, resources or treatment, and every such decision remains with the clinicians, who see
+information the model does not (Section~\ref{sec:regulation}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{web_clinic.png}
+\caption{Clinic overview of 2{,}000 \textbf{synthetic} patients.}\label{fig:clinic}
+\end{figure}
+
+A further page on the website shows the validation results and limitations of the model, so that a clinician can see how
+far to trust it without leaving the tool.
+
+\subsection{The patient application}
+\textbf{Why it is needed.} Clinic visits are typically months apart, while the disease does not wait. Travelling is also
+increasingly difficult for people with ALS. A short test that can be done at home with devices the patient may already
+own offers a way to observe the intervals between visits.
+
+\textbf{How it works} (Figure~\ref{fig:app}). After entering the code from the doctor, the patient puts on AirPods, whose
+motion sensors measure head movement, and follows a spoken and illustrated guide through four steps: nodding, turning
+left and right, holding the head upright, and repeating \emph{pa}, \emph{ta}, \emph{ka} as fast and evenly as possible.
+A companion character gives the instructions, one per screen, which keeps the effort low for a person who tires easily.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{app_screens.png}
+\caption{The application: welcome, patient code, the four steps and a movement step in progress.}\label{fig:app}
+\end{figure}
+
+\textbf{Why these four measurements.} Each is linked in the literature to a function relevant to the two milestones
+(Table~\ref{tab:sensor}).
+
+\begin{table}[H]
+\centering\small
+\caption{Measurements collected by the application and their motivation.}\label{tab:sensor}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{4.4cm}L}
+\toprule
+Measurement & Meaning & Why collect it \\
+\midrule
+Peak angular velocity & How fast the head can move & Inertial sensors have measured slower head movement in
+ALS~\cite{pancani2017}. \\
+Smoothness (log dimensionless jerk) & How continuous or jerky the movement is & A description of motor control that
+speed alone does not give. \\
+Off-axis movement & How much the head strays from the requested direction & An indication of loss of control. \\
+Holding time & How long the head stays upright & Neck flexion weakness predicts respiratory dysfunction~\cite{pavey2026}. \\
+Syllable rate and irregularity & Agility of the speech muscles & Speech analysis tracks bulbar
+change~\cite{stegmann2020}. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Design choices and their reasons.}
+\begin{itemize}
+\item \emph{Computation on the phone.} Features are calculated on the device and only numbers are sent; the audio is
+never written to a file. This limits the personal data that leave the patient.
+\item \emph{A random code, not an identity.} The six-digit code is derived from no personal information. It pairs a test
+with a record without a name, e-mail or health number.
+\item \emph{One definition everywhere.} The application's movement calculations were verified to agree with the browser
+version of the test, and its speech calculations with the code used on the research recordings (largest difference of
+the order of $10^{-16}$, on synthetic signals).
+\end{itemize}
+
+\textbf{What it does not yet do.} These measurements have not been validated on people with ALS and do not change the
+forecast, because no available cohort contains both sensor data and outcomes. Their value today is that they make that
+study possible: a clinic using Talaia would accumulate dated, standardised measurements next to the outcomes needed to
+test them. The record shows the history of tests over time (Figure~\ref{fig:tests}). The pairing code is sufficient for
+a demonstration but is not access control; clinical use would require authentication, encryption and a data-protection
+assessment.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{web_apptests.png}
+\caption{Tests received in the record of a \textbf{synthetic} patient. Rows tagged \emph{sint\`etic} are generated data;
+the untagged ones were recorded by the team while testing the application.}\label{fig:tests}
+\end{figure}
+
+\subsection{A worked example}
+The synthetic patient of Figure~\ref{fig:web} has bulbar onset and three visits. At the third visit the forecast gives a
+median of 9 months to the nutritional milestone (range 3 to 20) and 24 months to the respiratory one (range 7 to 54),
+assigns 82\% of the chance to nutrition coming first, and advises acting within 5 months. Compared with the previous
+visit both medians moved later, and the record shows which measurements were responsible. A neurologist might take from this
+that gastrostomy is worth discussing now, while breathing is unlikely to be the obstacle, and reassess at the next visit.
+The example illustrates the reasoning; it is not evidence, since the patient is synthetic.
+
+\subsection{How it is built}
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{5.2cm}L}
+\toprule
+Part & Technology & Reason \\
+\midrule
+Forecast & Python, pandas, lifelines & Established and auditable survival-analysis tools. \\
+Server & FastAPI & One interface shared by the website and the application. \\
+Website & React, TypeScript, three.js & Runs in any clinic browser; three.js draws the body map. \\
+Application & SwiftUI, AirPods motion sensors & Access to head-motion data and on-device computation. \\
+Quality control & Automated tests and checks before every merge & A change that breaks a result or the build does not reach the main version. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+The team worked with AI coding agents that claimed separate tasks, tested them and merged them, while the members took
+the decisions and answered their questions.
+
+\section{Data}
+\subsection{Sources and the reason for each}
+\textbf{PRO-ACT}~\cite{atassi2014,zach2015} is used to train and validate the forecast because it is a large open
+database with repeated ALSFRS, weight and FVC measurements: 9{,}751 patients and 84{,}890 visits, a median of 8 visits
+and 307 days of follow-up per patient. \textbf{VOC-ALS}~\cite{dubbioso2024} (102 people with ALS, 51 healthy controls)
+is used for a separate, exploratory voice analysis. A seeded \textbf{synthetic} cohort of 2{,}000 patients was built so
+that development and public demonstration did not depend on, or expose, patient data. No performance figure in this report is
+computed on synthetic data.
+
+\subsection{Preparation}
+Each ALSFRS assessment defines a visit. Weight and FVC are attached from the nearest measurement within seven days and
+otherwise left missing. Two decisions merit explanation.
+\begin{itemize}
+\item \textbf{FVC recorded only in litres.} The NIV criterion is expressed as a percentage of predicted. Discarding
+these rows would have removed much of the respiratory information, so the predicted normal was estimated from height,
+age and sex, fitted on the 1{,}120 patients who had it (cross-validated $R^2$ 0.83, median relative error 3.6\%). This
+is an in-data calibration and not a published reference equation; its effect is checked in Section~\ref{sec:robust}.
+\item \textbf{Original ALSFRS visits.} The older scale lacks the orthopnoea and respiratory-insufficiency items. They
+are left missing rather than imputed, since an invented value could create or hide an event.
+\end{itemize}
+
+\subsection{Outcome definition}
+PRO-ACT records no gastrostomy or NIV initiation dates. We therefore predict clinical \emph{need}, approximated by
+measurable thresholds and dated at the first visit meeting them (Table~\ref{tab:events}). The weight and FVC thresholds
+are taken from the literature~\cite{lizio2026,pavey2026,miller2009}; the questionnaire cut-offs are our own assumption
+and are therefore varied in Section~\ref{sec:robust}.
+
+\begin{table}[H]
+\centering\small
+\caption{Proxy events.}\label{tab:events}
+\begin{tabularx}{\textwidth}{lL}
+\toprule
+Milestone & First visit at which any of the following holds \\
+\midrule
+Nutrition & Weight loss of at least 10\% from the first recorded weight; ALSFRS-R swallowing score $\leq 2$ \\
+NIV & FVC below 50\% of predicted; orthopnoea score $\leq 3$; respiratory-insufficiency score $\leq 3$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.82\textwidth]{flow_proact.png}
+\caption{Patient flow in PRO-ACT.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{km_events_proact.png}
+\caption{Time to each proxy event by site of onset (real PRO-ACT).}\label{fig:km}
+\end{figure}
+
+For patients meeting neither proxy at entry, the median time was 455 days to the nutrition milestone and 412 days to the
+NIV milestone. Bulbar onset reached the nutrition milestone far sooner than spinal onset (210 against 552 days;
+Figure~\ref{fig:km}), which is consistent with clinical expectation and supports the proxy.
+
+\section{Methodology and rationale}
+\subsection{Landmarking: how the forecast is updated}
+Every visit at which a patient has not yet reached a milestone becomes a \emph{landmark}. Predictors are computed from
+that visit and earlier ones only, and time is counted from it. This construction was chosen for three reasons: it
+produces a new estimate at each visit; it prevents information from the future entering a prediction; and it lets an
+ordinary survival model handle longitudinal data.
+
+\textbf{An example.} A patient with four visits, who has not reached the nutritional milestone at any of them,
+contributes four landmark rows: ``what was known at visit 1, and how long afterwards the milestone occurred'', and the
+same for visits 2, 3 and 4. A model trained on such rows learns to answer the question a clinician actually asks:
+\emph{given what I know today, how long is there?} It never learns from anything that happened after the visit it is
+describing.
+
+\textbf{Alternative considered.} Joint models of the measurement trajectories and the event, or recurrent networks over
+the visit sequence, use history more directly. They are harder to fit and to explain. We tested the recurrent option
+(Section~\ref{sec:ml}) and found no gain that would justify it.
+
+\subsection{Predictors}
+The predictors are age, sex, site of onset, time since onset, ALSFRS-R bulbar, motor and respiratory subscores, the
+speech and swallowing items, average points lost per month, weight and percentage weight loss, FVC, and the recent
+slopes of ALSFRS-R, swallowing, weight and FVC. All are available in routine care. Slopes are bounded to limit the
+influence of measurement noise. Missing values take the training median, and a separate indicator records that FVC was
+absent, because absence may itself be informative.
+
+\subsection{Survival model}
+For each milestone we fit a Weibull accelerated-failure-time model with a small penalty (0.01):
+\begin{equation*}
+S(t \mid x) = \exp\!\left[-\left(\frac{t}{\lambda(x)}\right)^{\rho}\right], \qquad
+\lambda(x) = \exp\!\left(\beta_0 + \beta^{\top} x\right).
+\end{equation*}
+Here $S(t \mid x)$ is the probability of \emph{not yet} having reached the milestone $t$ days after a visit with
+measurements $x$. The scale $\lambda(x)$ stretches or compresses time: a measurement associated with faster decline
+shortens it, and every probability arrives sooner. The shape $\rho$ describes whether risk rises or falls as time passes.
+The risk shown to the clinician is $1 - S(t \mid x)$, and the median is the time at which it reaches one half.
+
+The reasons are as follows.
+\begin{itemize}
+\item \textbf{Censoring.} Many patients leave follow-up before reaching a milestone; a survival model uses their
+information without assuming that the event never occurs.
+\item \textbf{A complete curve.} The parametric form gives the probability at any horizon, from which the median, an
+uncertainty range and the action date follow directly.
+\item \textbf{Interpretability.} Each coefficient lengthens or shortens expected time, so changes between visits can be
+attributed to specific measurements.
+\item \textbf{Low cost.} Fitting takes about two seconds on a laptop, which permits repeated validation.
+\end{itemize}
+Whether this simplicity sacrifices accuracy is an empirical question, answered in Section~\ref{sec:ml}.
+
+Landmark rows are left unweighted. Weighting every patient equally, which appears fairer, overstated risk by up to
+10 percentage points on a validation split and was rejected.
+
+\subsection{Which milestone comes first}
+The first approach combined the two curves assuming independence. Because one patient can experience only one
+\emph{first} event, and death competes with both, we then fitted cause-specific competing-risks models (nutrition, NIV,
+both at one visit, death). Both rank patients equally well (AUC 0.80), but competing risks are better calibrated (mean
+decile error 0.055 against 0.087) and are the default in the current implementation. Death is recorded for only 351 of
+1{,}476 test patients, so this part of the model is incomplete.
+
+\textbf{Why this matters.} Assuming independence ignores that the two declines are related and that death removes
+patients from risk. It overstated how often each milestone would come first within a year: 0.31 predicted against 0.24
+observed for nutrition, and 0.34 against 0.28 for NIV. Competing risks gave 0.25 and 0.28.
+
+\subsection{Explaining a change}
+When a forecast moves, the clinician needs to know why. For each group of measurements (swallowing, weight, FVC,
+respiratory items, motor function) the values of the previous visit are restored, the median is recalculated, and the
+difference is reported as the effect of that group. This is simple enough to explain in one sentence. It describes
+\emph{what the model reacted to}, not what caused the patient's change.
+
+\subsection{Notes in plain language}
+Each forecast is turned into two short texts. They can be written by a language model or, if none is available, by a
+fixed template. The language model receives only the facts of the forecast, and the family note is rejected if it
+contains any number (and either note if it contains a number absent from the facts), so that a sensitive prognosis is not handed to a family as a precise date by an automated text.
+
+\subsection{The action threshold}
+The ``act before'' day is the first day on which the estimated chance that either milestone has been met reaches 25\%.
+The value is a design choice and not a clinical rule; Section~\ref{sec:use} shows what it costs.
+
+\subsection{Validation design}
+\textbf{Split by patient.} Patients, not visits, are divided 80/20 (seed 2026), so that no individual contributes to
+both training and testing.
+
+\textbf{One row per patient.} Pooling all visits counts each patient many times and rewards a model merely for noticing
+that the patient has deteriorated. The primary analysis therefore scores each held-out patient once at 0, 6 and 12
+months.
+
+\textbf{Metrics.} Discrimination is measured by the C-index and time-dependent AUC (can the model order patients?),
+accuracy of the probabilities by the Brier score and calibration curves (does ``30\%'' mean 30\%?), and usefulness by
+decision-curve net benefit. Intervals are obtained by resampling patients. The work was checked against the
+TRIPOD+AI checklist~\cite{collins2024}; not all of its items are met (Section~\ref{sec:limits}).
+
+\textbf{Reading the metrics.} The C-index is the probability that, of two comparable patients, the one who reaches the
+milestone first was given the higher risk: 0.5 is a coin toss and 1 is perfect. The Brier score is the mean squared
+error of the predicted probabilities, so lower is better, and it is meaningful only against a reference that ignores the
+patient's data. A calibration curve groups patients by predicted risk and compares each group with what happened. Net
+benefit weighs correct warnings against unnecessary ones at a chosen threshold. A model can rank well and still give
+wrong probabilities, which is why all of these are reported.
+
+\textbf{Comparators.} Each tests a specific doubt (Table~\ref{tab:doubts}).
+
+\begin{table}[H]
+\centering\small
+\caption{Each comparator and the question it answers.}\label{tab:doubts}
+\begin{tabularx}{\textwidth}{LL}
+\toprule
+Comparator & Question \\
+\midrule
+Cox model at the first visit only, carried forward & Does updating matter? \\
+Cox model on the current visit, without slopes & Does patient history matter? \\
+Threshold-distance rule, straight-line extrapolation & Is a fitted model needed at all? \\
+Random survival forest~\cite{ishwaran2008}, gradient-boosted Cox & Do non-linear effects matter? \\
+DeepHit-style networks~\cite{lee2018}, including a recurrent one~\cite{lee2020} & Does deep learning on the raw history help? \\
+Published three-predictor specification~\cite{lizio2026}, refitted & How do we compare with prior work? \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Results}
+\subsection{Updating, history and model family}\label{sec:ml}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{models.pdf}
+\caption{Discrimination with one row per held-out patient (real PRO-ACT).}\label{fig:models}
+\end{figure}
+
+\begin{table}[H]
+\centering\small
+\caption{C-index with one row per held-out patient at 0, 6 and 12 months.}\label{tab:fixed}
+\begin{tabular}{lcccccc}
+\toprule
+& \multicolumn{3}{c}{Nutrition} & \multicolumn{3}{c}{NIV} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Model & 0 & 6 & 12 & 0 & 6 & 12 \\
+\midrule
+Weibull (ours) & 0.76 & 0.81 & 0.84 & 0.74 & 0.77 & 0.79 \\
+Current-visit Cox & 0.77 & 0.81 & 0.84 & 0.74 & 0.77 & 0.79 \\
+First-visit Cox & 0.76 & 0.71 & 0.66 & 0.73 & 0.70 & 0.64 \\
+Random survival forest & 0.78 & 0.82 & 0.84 & 0.75 & 0.78 & 0.81 \\
+Gradient-boosted Cox & 0.78 & 0.82 & 0.83 & 0.75 & 0.79 & 0.81 \\
+DeepHit-style network & 0.78 & 0.82 & 0.83 & 0.74 & 0.79 & 0.81 \\
+Recurrent network & 0.77 & 0.82 & 0.84 & 0.74 & 0.78 & 0.80 \\
+Threshold rule & 0.69 & 0.76 & 0.79 & 0.61 & 0.63 & 0.67 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Three conclusions follow. First, \textbf{updating matters}: the first-visit model equals ours at entry and falls behind by
+up to 0.18 later (Figure~\ref{fig:models}). Second, \textbf{the gain comes from today's measurements, not the
+trajectory}: a model without any slope matches ours, and a recurrent network reading the visit history does no better.
+This contradicted our expectation that the trajectory would add accuracy, and we do not claim it. Third,
+\textbf{complexity buys little}: at most 0.02, in line with a neutral benchmark of survival models~\cite{burk2026}. We
+retain the Weibull model for its interpretability and complete survival curves, not because it is the most accurate.
+
+Pooled over follow-up visits, the updated model reached a C-index of 0.81 and 0.78 against 0.71 and 0.70 for the
+carried-forward model. At 365 days its Brier score was 0.166 and 0.171, against 0.249 and 0.250 for a prediction
+without covariates.
+
+\textbf{What this means in practice.} A clinic gains more by re-assessing at every visit than by adopting a more
+sophisticated algorithm. This is a useful finding for adoption: the method can run on modest hardware, can be audited by
+reading its coefficients, and needs no specialised infrastructure.
+
+\subsection{Calibration}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{calibration_proact.png}
+\caption{Predicted against observed risk in held-out patients.}
+\end{figure}
+Predicted probabilities follow the observed ones closely. The mean predicted 365-day risk was 0.476 against 0.463
+observed for nutrition and 0.508 against 0.479 for NIV.
+
+\subsection{Order of the milestones}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.55\textwidth]{order_calibration_proact.png}
+\caption{Calibration of the probability that the NIV milestone comes first (independence formulation).}
+\end{figure}
+The order was observable for 667 held-out patients. The AUC was 0.77 at the first eligible visit and 0.80 across visits;
+NIV came first in 54.2\% against a mean prediction of 52.0\%. In bulbar onset, nutrition usually came first (NIV first
+in 33.1\%, predicted 34.4\%).
+
+\subsection{Robustness}\label{sec:robust}
+Since the outcomes and data carry assumptions, each was stressed separately (Table~\ref{tab:robust}).
+
+\begin{table}[H]
+\centering\small
+\caption{Objections and the corresponding checks.}\label{tab:robust}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.1cm}L}
+\toprule
+Objection & Finding \\
+\midrule
+The cut-offs were chosen to favour the model & Under all 7 definitions, updating beat the first-visit model at follow-up by 0.06--0.16. \\
+The predictors define the outcome (circularity) & Removing the defining measurements lowered the first-visit C-index from 0.76 to 0.74 (nutrition) and 0.73 to 0.68 (NIV). \\
+A straight line would do as well & Extrapolation gave 0.72 and 0.69 against 0.80 and 0.77 for the model. \\
+The proxy does not reflect real need & Where a feeding tube was later recorded (1{,}431 patients), the proxy had fired before in 78\% and at the same visit in 16\%, a median of 98 days earlier. \\
+Events fall between visits & Midpoint or interval-censored dating changed the C-index by 0.001 or less. \\
+Patients who drop out are sicker & Treating the fastest decliners as events lowered the C-index by 0.015 and 0.006 and raised predicted risk by about 0.03: censoring is mildly optimistic. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The proxy is sensitive but not specific: a tube was later recorded in 28\% of patients who reached it, against 1\% of
+those who never did. Against the organisers' labels, our milestones precede recorded BiPAP use by a median of 43 days
+and tube-feeding need by 92 days, with first-visit C-indices of 0.67 and 0.82 respectively.
+
+On the same six-month task, the refitted published specification~\cite{lizio2026} reached an AUC of 0.80 against 0.82
+for our model at the first visit, and 0.80 against 0.86 after six months of follow-up. Its originally published figure
+refers to real gastrostomy in clinic patients and is not comparable.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{subgroups_proact.png}
+\caption{Performance by subgroup.}\label{fig:sub}
+\end{figure}
+Accuracy was higher at later visits (0.76 to 0.82 for nutrition, 0.73 to 0.79 for NIV). Since history adds nothing
+measurable (Section~\ref{sec:ml}), this more probably reflects being closer to the event than learning from the past. Estimated FVC percentages
+performed no worse than recorded ones. The weak points are bulbar onset for nutrition (0.69 against 0.81 for spinal) and
+visits without FVC for NIV (0.70), which indicates that spirometry should not be omitted (Figure~\ref{fig:sub}).
+
+\subsection{Clinical usefulness}\label{sec:use}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\textwidth]{decision_curve_proact.png}
+\caption{Decision curves in held-out patients.}
+\end{figure}
+At a 25\% threshold and a one-year horizon, acting on the model gave a higher net benefit than acting for everyone or for
+no one, by 0.047 (nutrition) and 0.051 (NIV).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{lead_time_proact.png}
+\caption{Warning trade-off and lead time.}
+\end{figure}
+At a comparable rate of false warnings (about one in three), updating warned 57.6\% of patients before their first
+milestone, against 29.5\% with a single forecast. At the 25\% threshold, however, only 18.8\% were warned in time, with
+8.9\% false warnings; a 10\% threshold would warn 46.5\%, with 25.9\% false. \textbf{The current threshold is therefore
+conservative}, and its value should be set by clinicians according to the relative cost of a late and of an unnecessary
+conversation. When a warning was given, its median lead time was 120 days.
+
+\subsection{Exploratory analysis of voice}
+Speech reflects bulbar function~\cite{stegmann2020}, so we asked whether a short syllable-repetition recording
+(/pa/ /ta/ /ka/) carries a usable signal. Two representations were compared: hand-designed syllable rate and
+irregularity, and embeddings from frozen self-supervised speech models (HuBERT~\cite{hsu2021} and wav2vec~2.0). The
+models were frozen, and only a penalised logistic regression was trained, because 153 subjects are too few to fine-tune
+a deep network without overfitting. Cross-validation was by speaker.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{voice.pdf}
+\caption{Voice classification on VOC-ALS.}
+\end{figure}
+HuBERT improved the separation of patients from controls (0.76 against 0.63; paired gain 0.13, 95\% CI 0.04 to 0.25).
+The wav2vec~2.0 gain was not significant, and neither model clearly improved the detection of impaired swallowing. An
+earlier estimate of 0.77 for syllable rate had been obtained by choosing the direction of the score after seeing the
+data; cross-validation corrects it to 0.75. Voice is not used by the forecast, since PRO-ACT contains no recordings.
+The same reasoning applies to the head-movement measurements the prototype can collect: they have not been validated on
+patients and do not alter any prediction.
+
+\section{Value of the project}
+\textbf{For patients and families.} Earlier and better-informed conversations, with time to decide, and a way to take
+part in their own follow-up from home.
+
+\textbf{For clinicians.} A second opinion on timing that is updated at each visit, states its uncertainty, shows its
+reasons and gives an overview of the clinic. It informs a decision and does not take it.
+
+\textbf{For research.} A working path from a patient's phone to a dated, structured record beside clinical outcomes,
+which is the data needed to discover whether home measurements anticipate decline.
+
+\textbf{Feasibility.} The forecast runs on a laptop in milliseconds per patient, uses data already collected at routine
+visits, and the home test uses consumer devices.
+
+\section{What we learned}
+\begin{itemize}
+\item We expected the trajectory of a patient to improve prediction. It did not, measurably, and we changed our claim.
+\item Weighting every patient equally seemed fairer, but it distorted the probabilities.
+\item Pooling all visits gives flattering figures; scoring one row per patient is the honest test.
+\item Choosing the direction of a score after looking at the data inflated a voice result, which cross-validation
+corrected.
+\item Assuming the two milestones were independent gave acceptable rankings but poorer probabilities than modelling them
+as competing events.
+\end{itemize}
+
+\section{Regulatory position}\label{sec:regulation}
+Talaia informs decisions about real people's health, and we do not regard it as a low-risk tool. The following is our
+own assessment, not legal advice.
+
+\begin{itemize}
+\item \textbf{Medical device.} Software intended to provide information used to take therapeutic decisions is classified
+under Rule~11 of the Medical Device Regulation (EU) 2017/745 as at least class IIa, and higher where those decisions may
+cause serious harm. Such classes require assessment by a notified body.\footnote{\url{https://blog.johner-institute.com/regulatory-affairs/mdr-rule-11/}}
+\item \textbf{AI Act.} An AI system that is a medical device requiring that assessment is \emph{high-risk} under Article~6(1)
+of Regulation (EU) 2024/1689. We therefore expect a clinical version of Talaia to be high-risk, whatever wording the
+interface uses.\footnote{\url{https://www.taylorwessing.com/en/international-life-sciences-newsletter/life-sciences-legal-lens-vol-2/update-ai-enabled-medical-devices-and-ivds-confirmed-as-high-risk}} Following the 2026 amendment of the Act, these obligations are reported to apply from 2 August 2028.\footnote{\url{https://www.gibsondunn.com/eu-ai-act-omnibus-agreement-postponed-high-risk-deadlines-and-other-key-changes/}}
+\item \textbf{GDPR.} Health data are a special category (Article~9). Article~22 restricts decisions based solely on
+automated processing with significant effects; Talaia takes no decision, and a clinician must remain meaningfully
+involved. A data-protection impact assessment (Article~35) would be required.
+\item \textbf{Today.} This is a research prototype, not placed on the market or put into service, run on synthetic
+patients and de-identified research data.
+\end{itemize}
+
+\begin{table}[H]
+\centering\small
+\caption{Obligations for high-risk systems and the state of the prototype.}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.8cm}LL}
+\toprule
+Obligation & Already in place & Still missing \\
+\midrule
+Human oversight & The system only informs; uncertainty and reasons for change are shown. & Defined clinical procedure and user training. \\
+Transparency & Limitations and validation are published inside the tool. & Formal instructions for use. \\
+Accuracy and robustness & Held-out validation, calibration, sensitivity and subgroup analyses. & External and prospective validation. \\
+Data governance & Sources documented; synthetic data labelled. & Assessment of how representative and biased the data are. \\
+Records and security & Each result is reproducible from code. & Audit logging, authentication, encryption. \\
+Risk management & Known failure cases reported. & A formal risk-management and quality system. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Limitations}\label{sec:limits}
+\begin{enumerate}
+\item The outcomes are proxies of need, not dates of gastrostomy or NIV initiation.
+\item Validation is internal. Trial participants progress more slowly than clinic patients~\cite{zach2015}, so forecasts
+in routine care would probably come too late.
+\item No neurologist, patient or family member has yet evaluated the website, the application or the notes.
+\item The home test has not been run on people with ALS.
+\item Performance has not been examined by sex or age, so unfairness between groups cannot be excluded.
+\item The model's coefficients are not tabulated, and its calibration slope and intercept were not computed. No formal
+sample-size calculation was made.
+\item Informative dropout makes risk estimates slightly low.
+\item Death records are incomplete.
+\item A calibration problem was first noticed on the test split; the correction was confirmed on a validation split, but
+the reported calibration may be slightly optimistic.
+\item Machine-learning comparators were not tuned.
+\item The voice study is cross-sectional, single-centre and small.
+\end{enumerate}
+
+\section{Conclusions and next steps}
+Talaia turns routine visit data into a forecast that a clinician can act on, and links the clinic to the patient's home.
+Its core rests on tested evidence: a simple, interpretable survival model repeated at every visit ranks patients
+considerably better than a single forecast made at the first visit. The benefit comes from using current measurements rather than from model complexity or patient
+history. The system indicates which milestone is likely to come first and leaves the decision to the clinician. Before
+any clinical use it requires external validation on a clinic cohort with recorded procedure dates, a threshold agreed
+with neurologists, and prospective evaluation. A further idea, comparing everyday head movement with the patient's
+own baseline, has so far been explored only in simulation and is not evidence that it works.
+
+\section*{Declarations}
+\textbf{Use of AI.} Analysis code and draft text were produced with AI coding agents under the authors' direction. The
+authors are responsible for the content. \textbf{Data.} Secondary analysis of de-identified data; PRO-ACT and VOC-ALS
+are not redistributed. \textbf{Reproducibility.} The command behind each result is recorded in the project repository
+(\texttt{paper/results/}).
+
+\bibliographystyle{unsrtnat}
+\bibliography{refs}
+\end{document}
