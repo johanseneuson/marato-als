@@ -1,11 +1,13 @@
 import type { Visit } from "../types";
 
-// Six demo profiles, picked from real rows of the cohort by plain rules on the visits (no model involved),
+// Eight demo profiles, picked from real rows of the cohort by plain rules on the visits (no model involved),
 // so the same patients come back every time for the same data.
-export type ProfileKey = "early" | "slow" | "fast" | "bulbar" | "breathing" | "advanced";
-export const PROFILE_ORDER: ProfileKey[] = ["early", "slow", "bulbar", "breathing", "fast", "advanced"];
+export type ProfileKey = "early" | "slow" | "middle" | "limbs" | "fast" | "bulbar" | "breathing" | "advanced";
+// Card order, so also the 0001..0008 numbering on the page.
+export const PROFILE_ORDER: ProfileKey[] = ["early", "slow", "middle", "limbs", "bulbar", "breathing", "fast", "advanced"];
 
 const BULBAR = ["q1_speech", "q2_salivation", "q3_swallowing"];
+const MOTOR = ["q4_handwriting", "q5_cutting", "q6_dressing", "q7_turning", "q8_walking", "q9_stairs"];
 
 export interface Traits {
   id: string;
@@ -15,6 +17,7 @@ export interface Traits {
   slope: number; // points lost per month, first to last visit
   bulbar: number | null;
   fvcDrop: number | null; // FVC % predicted, first minus last
+  motor: number | null; // fine + gross motor (0 to 24) at the last visit
 }
 
 export function traitsOf(id: string, visits: Visit[]): Traits | null {
@@ -33,6 +36,7 @@ export function traitsOf(id: string, visits: Visit[]): Traits | null {
     total: last.alsfrs_total as number,
     slope: ((first.alsfrs_total as number) - (last.alsfrs_total as number)) / months,
     bulbar,
+    motor: MOTOR.some((q) => lastV.alsfrs[q] == null) ? null : MOTOR.reduce((s, q) => s + (lastV.alsfrs[q] as number), 0),
     fvcDrop: fvc.length >= 2 ? (fvc[0].fvc_pct_pred as number) - (fvc[fvc.length - 1].fvc_pct_pred as number) : null,
   };
 }
@@ -54,5 +58,9 @@ export function pickProfiles(pool: Traits[]): Partial<Record<ProfileKey, Traits>
   best("breathing", pool.filter((t) => t.fvcDrop !== null), (t) => t.fvcDrop as number);
   best("slow", followed.length ? followed : pool, (t) => -t.slope);
   best("fast", pool, (t) => t.slope);
+  // Picked last, so the six above stay the same patients as before.
+  best("middle", pool, (t) => -Math.abs(t.total - 30));
+  const limbs = pool.filter((t) => t.onset === "spinal" && t.motor !== null);
+  best("limbs", limbs.length ? limbs : pool.filter((t) => t.motor !== null), (t) => (t.bulbar ?? 0) - (t.motor as number));
   return out;
 }

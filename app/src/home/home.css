@@ -618,3 +618,6 @@
 }
 
 .home-app { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 12px; }
+
+.pp-back { display: inline-block; font-size: 13px; color: var(--muted, #6b6962); text-decoration: none; }
+.pp-back:hover { color: inherit; text-decoration: underline; }

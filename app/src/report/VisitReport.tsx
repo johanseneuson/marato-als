@@ -1,6 +1,7 @@
 import { createPortal } from "react-dom";
 import { localeOf, monthsIn, useLang, useT, type Lang } from "../i18n";
 import type { EventForecast, Forecast, Visit } from "../types";
+import { displayId } from "../home/PatientsHome";
 import "./report.css";
 
 // One-page A4 visit report. Hidden on screen; when the user prints (button in the patient header), report.css hides
@@ -104,7 +105,7 @@ export default function VisitReport({ visits, upTo, forecast }: { visits: Visit[
     <article className="visit-report" lang={lang}>
       <header className="vr-head">
         <div>
-          <h1>{s.title} · {t("patient")} {last.patient_id}</h1>
+          <h1>{s.title} · {t("patient")} {displayId(last.patient_id)}</h1>
           <p>
             {s.visit} {upTo + 1} {s.of} {visits.length} ({s.day} {last.visit_day})
             {[last.age && `${last.age} ${t("years")}`, last.sex, last.onset && `${t("onset")}: ${last.onset}`]

@@ -233,7 +233,6 @@ export default function PatientView({ id, onOffline }: Props) {
             <span>{t("fullFunction")}</span>
             <i className="ramp" />
             <span>{t("lostFunction")}</span>
-            <span className="pulse-note">{t("pulsingNote")}</span>
           </div>
           <div className="pv-anatomy-col pv-anatomy-neck">
             <h2>{t("neckReplay")}</h2>

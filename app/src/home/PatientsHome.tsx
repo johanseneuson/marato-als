@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
-import { createPatient, getForecast, getNewPatients, getPatients, getVisits } from "../api";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { createPatient, getForecast, getNewPatients, getPatients, getPatientTests, getVisits, type PatientTest } from "../api";
 import { fill, monthsIn, useLang, useT } from "../i18n";
 import { domainScore, lossColor, lost } from "../three/domains";
 import type { Forecast, PatientRow, Visit } from "../types";
@@ -7,7 +7,6 @@ import { pickProfiles, PROFILE_ORDER, type ProfileKey, traitsOf, type Traits } f
 import { type HomeKey, useHomeT } from "./strings";
 
 const POOL = 160; // patients read to pick the demo profiles from
-const PAGE = 24;
 
 // Kept for the session, so going back to the list does not pick again.
 interface CardEntry {
@@ -16,12 +15,34 @@ interface CardEntry {
 }
 let picked: { pool: number; profiles: Partial<Record<ProfileKey, Traits>>; cards: CardEntry[] } | null = null;
 const forecasts = new Map<string, Forecast>();
+// Pages that show a patient's number or profile re-render once the picks are known (they load in the background).
+let pickedVersion = 0;
+let appIds: string[] = []; // patients created for the phone app, numbered after the eight demo cards
+const pickListeners = new Set<() => void>();
+function setPicked(next: NonNullable<typeof picked>) {
+  picked = next;
+  pickedVersion++;
+  pickListeners.forEach((f) => f());
+}
+export function usePicks(): number {
+  return useSyncExternalStore(
+    (f) => (pickListeners.add(f), () => void pickListeners.delete(f)),
+    () => pickedVersion,
+  );
+}
 let prefetchStarted = false;
 
 /** Warm up patient visits + the 8 card forecasts in the background (e.g. during Splash). */
 export function prefetchPatientsHome() {
   if (prefetchStarted) return;
   prefetchStarted = true;
+  getNewPatients()
+    .then(({ data }) => {
+      appIds = data;
+      pickedVersion++;
+      pickListeners.forEach((f) => f());
+    })
+    .catch(() => undefined);
   getPatients()
     .then(({ data }) => {
       const pool = Math.min(POOL, data.length);
@@ -40,7 +61,7 @@ export function prefetchPatientsHome() {
           .slice(0, Math.max(0, 8 - primary.length))
           .map((p) => ({ key: null, p }));
         const nextCards = [...primary, ...extras].slice(0, 8);
-        picked = { pool, profiles, cards: nextCards };
+        setPicked({ pool, profiles, cards: nextCards });
         for (const { p } of nextCards) {
           if (forecasts.has(p.id)) continue;
           getForecast(p.visits, "ca")
@@ -68,6 +89,14 @@ const lastVisitedId = (): string | null => {
   }
 };
 
+/** The number shown for a demo patient: its card position, 0001..0008. Other patients keep their id. */
+export function displayId(id: string): string {
+  const i = picked ? picked.cards.findIndex((c) => c.p.id === id) : -1;
+  if (i >= 0) return String(i + 1).padStart(4, "0");
+  const j = appIds.indexOf(id);
+  return j >= 0 ? String(9 + j).padStart(4, "0") : id;
+}
+
 export function profileOf(id: string): ProfileKey | null {
   if (!picked) return null;
   return (PROFILE_ORDER.find((k) => picked!.profiles[k]?.id === id) as ProfileKey | undefined) ?? null;
@@ -85,8 +114,8 @@ const onsetKey = (o: string | null): HomeKey => (o === "bulbar" ? "onset_bulbar"
 // tracts, coloured with the exact same severity ramp as the 3D BodyMap.
 function OrganMini({ visits }: { visits: Visit[] }) {
   const last = visits[visits.length - 1];
-  const bulbar = domainScore(last, "bulbar");
-  const resp = domainScore(last, "respiratory");
+  const bulbar = last ? domainScore(last, "bulbar") : null; // no visits yet (app patient): grey, not measured
+  const resp = last ? domainScore(last, "respiratory") : null;
   const digFill = lossColor(lost(bulbar)).getStyle();
   const respFill = lossColor(lost(resp)).getStyle();
 
@@ -117,6 +146,21 @@ function OrganMini({ visits }: { visits: Visit[] }) {
         </g>
       </svg>
     </div>
+  );
+}
+
+// Neck peak speed over the phone tests of an app patient (no clinic visits, so no forecast to draw).
+function TestSpark({ tests }: { tests: PatientTest[] }) {
+  const W = 130, H = 64, P = 7;
+  const v = tests.map((x) => x.sensor.neck_peak_vel_dps as number);
+  if (v.length < 2) return null;
+  const lo = Math.min(...v), hi = Math.max(...v), span = hi - lo || 1;
+  const d = v.map((y, i) => `${i ? "L" : "M"}${(P + (i / (v.length - 1)) * (W - 2 * P)).toFixed(1)},${(H - P - ((y - lo) / span) * (H - 2 * P)).toFixed(1)}`).join("");
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none">
+      <line x1={P} x2={W - P} y1={H - P} y2={H - P} className="pc-axis" />
+      <path d={d} stroke="var(--nutrition)" />
+    </svg>
   );
 }
 
@@ -157,11 +201,19 @@ export default function PatientsHome({ patients }: { patients: PatientRow[] }) {
   const [cards, setCards] = useState<CardEntry[] | null>(picked?.cards ?? null);
   const [, bump] = useState(0);
   const [query, setQuery] = useState("");
-  const [onset, setOnset] = useState<"all" | "bulbar" | "spinal">("all");
-  const [limit, setLimit] = useState(PAGE);
-  const [added, setAdded] = useState<string[]>([]); // patients created for the phone app
+  const [added, setAdded] = useState<string[]>(appIds); // patients created for the phone app
+  const [appTests, setAppTests] = useState<Record<string, { code: string | null; tests: PatientTest[] }>>({});
   useEffect(() => {
-    getNewPatients().then(({ data }) => setAdded(data)).catch(() => undefined);
+    getNewPatients()
+      .then(({ data }) => {
+        appIds = data;
+        pickedVersion++;
+        pickListeners.forEach((f) => f());
+        setAdded(data);
+        return Promise.all(data.map((id) => getPatientTests(id).then(({ data: d }) => [id, d] as const)));
+      })
+      .then((rows) => setAppTests(Object.fromEntries(rows)))
+      .catch(() => undefined);
   }, []);
   const addPatient = () =>
     createPatient().then(({ data }) => {
@@ -191,7 +243,7 @@ export default function PatientsHome({ patients }: { patients: PatientRow[] }) {
         .slice(0, Math.max(0, 8 - primary.length))
         .map((p) => ({ key: null, p }));
       const nextCards = [...primary, ...extras].slice(0, 8);
-      picked = { pool, profiles, cards: nextCards };
+      setPicked({ pool, profiles, cards: nextCards });
       setCards(nextCards);
     });
     return () => void (live = false);
@@ -210,15 +262,12 @@ export default function PatientsHome({ patients }: { patients: PatientRow[] }) {
     return () => void (live = false);
   }, [cards, lang]);
 
-  const counts = useMemo(() => ({
-    all: patients.length,
-    bulbar: patients.filter((p) => p.onset === "bulbar").length,
-    spinal: patients.filter((p) => p.onset === "spinal").length,
-  }), [patients]);
   const q = query.trim().toLowerCase();
-  const list = patients.filter((p) => (onset === "all" || p.onset === onset) && p.patient_id.toLowerCase().includes(q));
+  // Search filters the eight cards by number or description.
+  const shown = (cards ?? []).filter(({ key: k, p }) => !q || `${displayId(p.id)} ${k ? h(k) : ""}`.toLowerCase().includes(q));
   const lastId = lastVisitedId();
-  const lastPatient = lastId ? patients.find((p) => p.patient_id === lastId) ?? null : null;
+  // Only the eight numbered patients are on this page now, so only offer to go back to one of them.
+  const lastPatient = lastId && displayId(lastId) !== lastId ? patients.find((p) => p.patient_id === lastId) ?? null : null;
   const backLabel = lang === "ca" ? "Torna a" : lang === "es" ? "Volver a" : "Back to";
   const act = (f?: Forecast) => (!f ? "–" : f.act_before_day > 0 ? monthsIn(lang, f.act_before_day) : t("now"));
 
@@ -233,7 +282,7 @@ export default function PatientsHome({ patients }: { patients: PatientRow[] }) {
               <path d="M10.8 10.8L14 14" strokeLinecap="round" />
             </svg>
             <input className="home-find" type="search" placeholder={h("find")} aria-label={h("find")} value={query}
-              onChange={(e) => { setQuery(e.target.value); setLimit(PAGE); }} />
+              onChange={(e) => setQuery(e.target.value)} />
           </div>
           <button type="button" className="home-add" onClick={addPatient}>
             <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
@@ -246,38 +295,60 @@ export default function PatientsHome({ patients }: { patients: PatientRow[] }) {
               <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
                 <path d="M10 3.5L5.5 8L10 12.5" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
-              <span>{backLabel} <strong>{lastPatient.patient_id}</strong></span>
+              <span>{backLabel} <strong>{displayId(lastPatient.patient_id)}</strong></span>
             </a>
           )}
         </div>
-        {added.length > 0 && (
-          <div className="home-app">
-            {added.map((id) => (
-              <a key={id} href={`#p/${id}`}>{id}</a>
-            ))}
-          </div>
-        )}
       </header>
 
-      {!q && (
+      {added.length > 0 && !q && (
+        <section className="home-sec" aria-labelledby="h-app">
+          <h2 id="h-app">{h("appSection")}</h2>
+          <div className="profile-grid">
+            {added.map((id) => {
+              const tests = (appTests[id]?.tests ?? []).filter((x) => x.sensor?.neck_peak_vel_dps != null);
+              const last = tests[tests.length - 1];
+              return (
+                <a key={id} className="pc" href={`#p/${id}`} aria-label={`${h("appPatient")}: ${fill(h("openPatient"), { id: displayId(id) })}`}>
+                  <div className="pc-thumb" aria-hidden="true">
+                    <div className="pc-curve"><TestSpark tests={tests} /></div>
+                    <OrganMini visits={[]} />
+                  </div>
+                  <div className="pc-body">
+                    <h3>{h("appPatient")}</h3>
+                    <p className="pc-sub">{displayId(id)} · {h("noVisits")}</p>
+                    <div className="pc-sys"><span>{h("appCode")} <strong>{appTests[id]?.code ?? "–"}</strong></span></div>
+                  </div>
+                  <dl className="pc-stats">
+                    <div><dt>{h("phoneTests")}</dt><dd>{tests.length}</dd></div>
+                    <div><dt>{h("lastTest")}</dt><dd>{last ? new Date(last.received_at).toLocaleDateString(lang, { day: "numeric", month: "short" }) : "–"}</dd></div>
+                  </dl>
+                </a>
+              );
+            })}
+          </div>
+        </section>
+      )}
+      {(
         <section className="home-sec" aria-labelledby="h-profiles">
           <h2 id="h-profiles">{h("profiles")}</h2>
           {!cards ? (
             <p className="home-wait" role="status"><span className="loading-line" />{fill(h("picking"), { n: pool })}</p>
           ) : (
             <div className="profile-grid">
-              {cards.map(({ key: k, p }) => {
+              {!shown.length && <p className="muted">{h("none")}</p>}
+              {shown.map(({ key: k, p }) => {
                 const f = forecasts.get(p.id);
                 const lastV = p.visits[p.visits.length - 1];
                 const bulbarScore = domainScore(lastV, "bulbar");
                 const respScore = domainScore(lastV, "respiratory");
-                const title = k ? h(k) : p.id;
+                const title = k ? h(k) : displayId(p.id);
                 return (
-                  <a key={p.id} className="pc" href={`#p/${p.id}`} aria-label={`${title}: ${fill(h("openPatient"), { id: p.id })}`}>
+                  <a key={p.id} className="pc" href={`#p/${p.id}`} aria-label={`${title}: ${fill(h("openPatient"), { id: displayId(p.id) })}`}>
                     <Thumb f={f} visits={p.visits} />
                     <div className="pc-body">
                       <h3>{title}</h3>
-                      <p className="pc-sub">{k ? `${p.id} · ` : ""}{h(onsetKey(p.onset))}</p>
+                      <p className="pc-sub">{k ? `${displayId(p.id)} · ` : ""}{h(onsetKey(p.onset))}</p>
                       <div className="pc-sys">
                         <span>
                           <i className="pc-sys-dot" style={{ background: lossColor(lost(bulbarScore)).getStyle() }} />
@@ -301,34 +372,6 @@ export default function PatientsHome({ patients }: { patients: PatientRow[] }) {
         </section>
       )}
 
-      <section className="home-sec" aria-labelledby="h-all">
-        <div className="home-sec-head">
-          <h2 id="h-all">{h("all")}</h2>
-          <div className="seg" role="group" aria-label={h("all")}>
-            {(["all", "bulbar", "spinal"] as const).map((o) => (
-              <button key={o} type="button" className={onset === o ? "on" : ""} aria-pressed={onset === o}
-                onClick={() => { setOnset(o); setLimit(PAGE); }}>
-                {h(o === "all" ? "chipAll" : o === "bulbar" ? "chipBulbar" : "chipSpinal")} <span className="seg-n">{counts[o]}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-        {list.length ? (
-          <div className="all-grid">
-            {list.slice(0, limit).map((p) => (
-              <a key={p.patient_id} className="row-card" href={`#p/${p.patient_id}`}>
-                <strong>{p.patient_id}</strong>
-                <span>{h(onsetKey(p.onset))} · {fill(h("visitsN"), { n: p.n_visits })}</span>
-              </a>
-            ))}
-          </div>
-        ) : (
-          <p className="muted">{h("none")}</p>
-        )}
-        {list.length > limit && (
-          <button type="button" className="btn home-more" onClick={() => setLimit((n) => n + PAGE * 2)}>{h("more")}</button>
-        )}
-      </section>
     </div>
   );
 }

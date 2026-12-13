@@ -1,5 +1,4 @@
 import { Component, lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from "react";
-import BrandMark from "../components/BrandMark";
 import HeaderLang from "../components/HeaderLang";
 import type { CloudDrive } from "../landing/sections/NeuronCloud";
 import { useHomeT } from "./strings";
@@ -74,7 +73,6 @@ export default function Splash({ onDone }: { onDone: () => void }) {
       </div>
       <main className="splash-copy">
         <h1 className="splash-word">
-          <BrandMark className="splash-mark" />
           Talaia
         </h1>
         <p className="splash-q">{h("splashQ")}</p>
