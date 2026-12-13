@@ -1,0 +1,1218 @@
+{
+ "S0014": [
+  {
+   "received_at": "2026-06-09T07:43:50+00:00",
+   "synthetic": true,
+   "sensor": {
+    "neck_peak_vel_dps": 215.4,
+    "neck_smoothness": -17.51,
+    "neck_offplane_ratio": 0.28,
+    "hold_s": 20.0,
+    "turn_peak_vel_dps": 225.4,
+    "turn_smoothness": -17.41,
+    "turn_offplane_ratio": 0.26,
+    "ddk_rate": 4.59,
+    "ddk_irregularity": 0.29
+   }
+  },
+  {
+   "received_at": "2026-06-30T02:23:50+00:00",
+   "synthetic": true,
+   "sensor": {
+    "neck_peak_vel_dps": 201.5,
+    "neck_smoothness": -17.63,
+    "neck_offplane_ratio": 0.26,
+    "hold_s": 20.0,
+    "turn_peak_vel_dps": 229.8,
+    "turn_smoothness": -17.91,
+    "turn_offplane_ratio": 0.29,
+    "ddk_rate": 4.24,
+    "ddk_irregularity": 0.3
+   }
+  },
+  {
+   "received_at": "2026-07-20T21:03:50+00:00",
+   "synthetic": true,
+   "sensor": {
+    "neck_peak_vel_dps": 193.7,
+    "neck_smoothness": -17.41,
+    "neck_offplane_ratio": 0.28,
+    "hold_s": 19.9,
+    "turn_peak_vel_dps": 224.6,
+    "turn_smoothness": -17.59,
+    "turn_offplane_ratio": 0.27,
+    "ddk_rate": 4.23,
+    "ddk_irregularity": 0.33
+   }
+  },
+  {
+   "received_at": "2026-08-10T15:43:50+00:00",
+   "synthetic": true,
+   "sensor": {
+    "neck_peak_vel_dps": 188.8,
+    "neck_smoothness": -17.33,
+    "neck_offplane_ratio": 0.27,
+    "hold_s": 20.0,
+    "turn_peak_vel_dps": 224.5,
+    "turn_smoothness": -18.04,
+    "turn_offplane_ratio": 0.27,
+    "ddk_rate": 3.95,
+    "ddk_irregularity": 0.34
+   }
+  },
+  {
+   "received_at": "2026-08-31T10:23:50+00:00",
+   "synthetic": true,
+   "sensor": {
+    "neck_peak_vel_dps": 195.4,
+    "neck_smoothness": -17.38,
+    "neck_offplane_ratio": 0.26,
+    "hold_s": 18.9,
+    "turn_peak_vel_dps": 213.4,
+    "turn_smoothness": -17.85,
+    "turn_offplane_ratio": 0.29,
+    "ddk_rate": 3.75,
+    "ddk_irregularity": 0.32
+   }
+  },
+  {
+   "received_at": "2026-09-21T05:03:50+00:00",
+   "synthetic": true,
+   "sensor": {
+    "neck_peak_vel_dps": 185.5,
+    "neck_smoothness": -17.28,
+    "neck_offplane_ratio": 0.29,
+    "hold_s": 19.9,
+    "turn_peak_vel_dps": 232.7,
+    "turn_smoothness": -18.1,
+    "turn_offplane_ratio": 0.28,
+    "ddk_rate": 3.48,
+    "ddk_irregularity": 0.36
+   }
+  },
+  {
+   "received_at": "2026-10-11T23:43:50+00:00",
+   "synthetic": true,
+   "sensor": {
+    "neck_peak_vel_dps": 196.4,
+    "neck_smoothness": -17.29,
+    "neck_offplane_ratio": 0.27,
+    "hold_s": 19.9,
+    "turn_peak_vel_dps": 233.4,
+    "turn_smoothness": -17.89,
+    "turn_offplane_ratio": 0.27,
+    "ddk_rate": 3.84,
+    "ddk_irregularity": 0.33
+   }
+  },
+  {
+   "received_at": "2026-11-01T18:23:50+00:00",
+   "synthetic": true,
+   "sensor": {
+    "neck_peak_vel_dps": 193.9,
+    "neck_smoothness": -16.99,
+    "neck_offplane_ratio": 0.28,
+    "hold_s": 20.0,
+    "turn_peak_vel_dps": 236.4,
+    "turn_smoothness": -17.6,
+    "turn_offplane_ratio": 0.27,
+    "ddk_rate": 4.06,
+    "ddk_irregularity": 0.33
+   }
+  },
+  {
+   "received_at": "2026-11-22T13:03:50+00:00",
+   "synthetic": true,
+   "sensor": {
+    "neck_peak_vel_dps": 205.2,
+    "neck_smoothness": -17.54,
+    "neck_offplane_ratio": 0.23,
+    "hold_s": 20.0,
+    "turn_peak_vel_dps": 226.4,
+    "turn_smoothness": -18.15,
+    "turn_offplane_ratio": 0.26,
+    "ddk_rate": 4.45,
+    "ddk_irregularity": 0.31
+   }
+  },
+  {
+   "received_at": "2026-12-13T07:43:50+00:00",
+   "synthetic": true,
+   "sensor": {
+    "neck_peak_vel_dps": 213.6,
+    "neck_smoothness": -17.33,
+    "neck_offplane_ratio": 0.25,
+    "hold_s": 20.0,
+    "turn_peak_vel_dps": 238.6,
+    "turn_smoothness": -17.51,
+    "turn_offplane_ratio": 0.26,
+    "ddk_rate": 4.31,
+    "ddk_irregularity": 0.28
+   }
+  }
+ ],
+ "S0008": [
+  {
+   "received_at": "2025-03-26T07:43:50+00:00",
+   "synthetic": true,
+   "sensor": {
+    "neck_peak_vel_dps": 209.8,
+    "neck_smoothness": -16.91,
+    "neck_offplane_ratio": 0.26,
+    "hold_s": 19.1,
+    "turn_peak_vel_dps": 227.5,
+    "turn_smoothness": -17.22,
+    "turn_offplane_ratio": 0.25,
+    "ddk_rate": 4.35,
+    "ddk_irregularity": 0.3
+   }
+  },
+  {
+   "received_at": "2025-06-03T23:43:50+00:00",
+   "synthetic": true,
+   "sensor": {
+    "neck_peak_vel_dps": 199.4,
+    "neck_smoothness": -17.47,
+    "neck_offplane_ratio": 0.25,
+    "hold_s": 18.7,
+    "turn_peak_vel_dps": 235.5,
+    "turn_smoothness": -17.77,
+    "turn_offplane_ratio": 0.26,
+    "ddk_rate": 4.58,
+    "ddk_irregularity": 0.3
+   }
+  },
+  {
+   "received_at": "2025-08-12T15:43:50+00:00",
+   "synthetic": true,
+   "sensor": {
+    "neck_peak_vel_dps": 194.0,
+    "neck_smoothness": -17.27,
+    "neck_offplane_ratio": 0.26,
+    "hold_s": 20.0,
+    "turn_peak_vel_dps": 233.1,
+    "turn_smoothness": -17.95,
+    "turn_offplane_ratio": 0.25,
+    "ddk_rate": 4.48,
+    "ddk_irregularity": 0.29
+   }
+  },
+  {
+   "received_at": "2025-10-21T07:43:50+00:00",
+   "synthetic": true,
+   "sensor": {
+    "neck_peak_vel_dps": 204.9,
+    "neck_smoothness": -17.14,
+    "neck_offplane_ratio": 0.25,
+    "hold_s": 20.0,
+    "turn_peak_vel_dps": 237.2,
+    "turn_smoothness": -17.82,
+    "turn_offplane_ratio": 0.26,
+    "ddk_rate": 4.66,
+    "ddk_irregularity": 0.27
+   }
+  },
+  {
+   "received_at": "2025-12-29T23:43:50+00:00",
+   "synthetic": true,
+   "sensor": {
+    "neck_peak_vel_dps": 211.6,
+    "neck_smoothness": -17.01,
+    "neck_offplane_ratio": 0.25,
+    "hold_s": 20.0,
+    "turn_peak_vel_dps": 242.4,
+    "turn_smoothness": -17.33,
+    "turn_offplane_ratio": 0.27,
+    "ddk_rate": 5.86,
+    "ddk_irregularity": 0.23
+   }
+  },
+  {
+   "received_at": "2026-03-09T15:43:50+00:00",
+   "synthetic": true,
+   "sensor": {
+    "neck_peak_vel_dps": 202.5,
+    "neck_smoothness": -17.14,
+    "neck_offplane_ratio": 0.26,
+    "hold_s": 19.5,
+    "turn_peak_vel_dps": 243.1,
+    "turn_smoothness": -17.82,
+    "turn_offplane_ratio": 0.26,
+    "ddk_rate": 5.57,
+    "ddk_irregularity": 0.22
+   }
+  },
+  {
+   "received_at": "2026-05-18T07:43:50+00:00",
+   "synthetic": true,
+   "sensor": {
+    "neck_peak_vel_dps": 198.1,
+    "neck_smoothness": -16.99,
+    "neck_offplane_ratio": 0.27,
+    "hold_s": 19.9,
+    "turn_peak_vel_dps": 227.7,
+    "turn_smoothness": -16.91,
+    "turn_offplane_ratio": 0.27,
+    "ddk_rate": 5.13,
+    "ddk_irregularity": 0.25
+   }
+  },
+  {
+   "received_at": "2026-07-26T23:43:50+00:00",
+   "synthetic": true,
+   "sensor": {
+    "neck_peak_vel_dps": 211.9,
+    "neck_smoothness": -17.33,
+    "neck_offplane_ratio": 0.27,
+    "hold_s": 19.5,
+    "turn_peak_vel_dps": 217.5,
+    "turn_smoothness": -18.14,
+    "turn_offplane_ratio": 0.28,
+    "ddk_rate": 4.53,
+    "ddk_irregularity": 0.28
+   }
+  },
+  {
+   "received_at": "2026-10-04T15:43:50+00:00",
+   "synthetic": true,
+   "sensor": {
+    "neck_peak_vel_dps": 201.2,
+    "neck_smoothness": -16.83,
+    "neck_offplane_ratio": 0.28,
+    "hold_s": 20.0,
+    "turn_peak_vel_dps": 228.5,
+    "turn_smoothness": -17.31,
+    "turn_offplane_ratio": 0.26,
+    "ddk_rate": 4.31,
+    "ddk_irregularity": 0.3
+   }
+  },
+  {
+   "received_at": "2026-12-13T07:43:50+00:00",
+   "synthetic": true,
+   "sensor": {
+    "neck_peak_vel_dps": 195.7,
+    "neck_smoothness": -17.39,
+    "neck_offplane_ratio": 0.27,
+    "hold_s": 19.4,
+    "turn_peak_vel_dps": 228.7,
+    "turn_smoothness": -17.43,
+    "turn_offplane_ratio": 0.26,
+    "ddk_rate": 5.75,
+    "ddk_irregularity": 0.23
+   }
+  }
+ ],
+ "S0007": [
+  {
+   "received_at": "2023-07-26T07:43:50+00:00",
+   "synthetic": true,
+   "sensor": {
+    "neck_peak_vel_dps": 181.8,
+    "neck_smoothness": -17.28,
+    "neck_offplane_ratio": 0.31,
+    "hold_s": 18.1,
+    "turn_peak_vel_dps": 213.0,
+    "turn_smoothness": -18.08,
+    "turn_offplane_ratio": 0.3,
+    "ddk_rate": 4.1,
+    "ddk_irregularity": 0.29
+   }
+  },
+  {
+   "received_at": "2023-12-10T15:43:50+00:00",
+   "synthetic": true,
+   "sensor": {
+    "neck_peak_vel_dps": 182.3,
+    "neck_smoothness": -18.07,
+    "neck_offplane_ratio": 0.32,
+    "hold_s": 17.0,
+    "turn_peak_vel_dps": 209.5,
+    "turn_smoothness": -18.34,
+    "turn_offplane_ratio": 0.3,
+    "ddk_rate": 4.45,
+    "ddk_irregularity": 0.3
+   }
+  },
+  {
+   "received_at": "2024-04-25T23:43:50+00:00",
+   "synthetic": true,
+   "sensor": {
+    "neck_peak_vel_dps": 163.0,
+    "neck_smoothness": -18.24,
+    "neck_offplane_ratio": 0.36,
+    "hold_s": 16.9,
+    "turn_peak_vel_dps": 184.7,
+    "turn_smoothness": -18.9,
+    "turn_offplane_ratio": 0.33,
+    "ddk_rate": 3.6,
+    "ddk_irregularity": 0.35
+   }
+  },
+  {
+   "received_at": "2024-09-10T07:43:50+00:00",
+   "synthetic": true,
+   "sensor": {
+    "neck_peak_vel_dps": 167.3,
+    "neck_smoothness": -18.25,
+    "neck_offplane_ratio": 0.41,
+    "hold_s": 15.8,
+    "turn_peak_vel_dps": 179.9,
+    "turn_smoothness": -18.69,
+    "turn_offplane_ratio": 0.35,
+    "ddk_rate": 3.09,
+    "ddk_irregularity": 0.38
+   }
+  },
+  {
+   "received_at": "2025-01-25T15:43:50+00:00",
+   "synthetic": true,
+   "sensor": {
+    "neck_peak_vel_dps": 153.9,
+    "neck_smoothness": -19.18,
+    "neck_offplane_ratio": 0.41,
+    "hold_s": 14.4,
+    "turn_peak_vel_dps": 165.6,
+    "turn_smoothness": -18.67,
+    "turn_offplane_ratio": 0.34,
+    "ddk_rate": 2.54,
+    "ddk_irregularity": 0.45
+   }
+  },
+  {
+   "received_at": "2025-06-11T23:43:50+00:00",
+   "synthetic": true,
+   "sensor": {
+    "neck_peak_vel_dps": 133.1,
+    "neck_smoothness": -18.9,
+    "neck_offplane_ratio": 0.41,
+    "hold_s": 14.1,
+    "turn_peak_vel_dps": 157.1,
+    "turn_smoothness": -19.08,
+    "turn_offplane_ratio": 0.36,
+    "ddk_rate": 2.15,
+    "ddk_irregularity": 0.49
+   }
+  },
+  {
+   "received_at": "2025-10-27T07:43:50+00:00",
+   "synthetic": true,
+   "sensor": {
+    "neck_peak_vel_dps": 130.7,
+    "neck_smoothness": -19.13,
+    "neck_offplane_ratio": 0.42,
+    "hold_s": 12.1,
+    "turn_peak_vel_dps": 154.3,
+    "turn_smoothness": -19.89,
+    "turn_offplane_ratio": 0.42,
+    "ddk_rate": null,
+    "ddk_irregularity": null
+   }
+  },
+  {
+   "received_at": "2026-03-13T15:43:50+00:00",
+   "synthetic": true,
+   "sensor": {
+    "neck_peak_vel_dps": 109.8,
+    "neck_smoothness": -19.2,
+    "neck_offplane_ratio": 0.45,
+    "hold_s": 12.2,
+    "turn_peak_vel_dps": 137.4,
+    "turn_smoothness": -20.24,
+    "turn_offplane_ratio": 0.46,
+    "ddk_rate": null,
+    "ddk_irregularity": null
+   }
+  },
+  {
+   "received_at": "2026-07-28T23:43:50+00:00",
+   "synthetic": true,
+   "sensor": {
+    "neck_peak_vel_dps": 99.4,
+    "neck_smoothness": -19.72,
+    "neck_offplane_ratio": 0.49,
+    "hold_s": 10.9,
+    "turn_peak_vel_dps": 117.0,
+    "turn_smoothness": -20.02,
+    "turn_offplane_ratio": 0.46,
+    "ddk_rate": null,
+    "ddk_irregularity": null
+   }
+  },
+  {
+   "received_at": "2026-12-13T07:43:50+00:00",
+   "synthetic": true,
+   "sensor": {
+    "neck_peak_vel_dps": 103.8,
+    "neck_smoothness": -20.21,
+    "neck_offplane_ratio": 0.52,
+    "hold_s": 10.8,
+    "turn_peak_vel_dps": 122.4,
+    "turn_smoothness": -20.61,
+    "turn_offplane_ratio": 0.46,
+    "ddk_rate": null,
+    "ddk_irregularity": null
+   }
+  }
+ ],
+ "S0151": [
+  {
+   "received_at": "2023-07-21T07:43:50+00:00",
+   "synthetic": true,
+   "sensor": {
+    "neck_peak_vel_dps": 219.4,
+    "neck_smoothness": -17.52,
+    "neck_offplane_ratio": 0.24,
+    "hold_s": 19.8,
+    "turn_peak_vel_dps": 241.0,
+    "turn_smoothness": -16.98,
+    "turn_offplane_ratio": 0.24,
+    "ddk_rate": 5.39,
+    "ddk_irregularity": 0.21
+   }
+  },
+  {
+   "received_at": "2023-12-06T05:03:50+00:00",
+   "synthetic": true,
+   "sensor": {
+    "neck_peak_vel_dps": 191.3,
+    "neck_smoothness": -17.41,
+    "neck_offplane_ratio": 0.26,
+    "hold_s": 18.2,
+    "turn_peak_vel_dps": 221.4,
+    "turn_smoothness": -17.9,
+    "turn_offplane_ratio": 0.28,
+    "ddk_rate": 4.14,
+    "ddk_irregularity": 0.31
+   }
+  },
+  {
+   "received_at": "2024-04-22T02:23:50+00:00",
+   "synthetic": true,
+   "sensor": {
+    "neck_peak_vel_dps": 197.9,
+    "neck_smoothness": -17.7,
+    "neck_offplane_ratio": 0.29,
+    "hold_s": 19.5,
+    "turn_peak_vel_dps": 236.1,
+    "turn_smoothness": -17.56,
+    "turn_offplane_ratio": 0.3,
+    "ddk_rate": 3.61,
+    "ddk_irregularity": 0.37
+   }
+  },
+  {
+   "received_at": "2024-09-06T23:43:50+00:00",
+   "synthetic": true,
+   "sensor": {
+    "neck_peak_vel_dps": 174.1,
+    "neck_smoothness": -18.13,
+    "neck_offplane_ratio": 0.33,
+    "hold_s": 17.4,
+    "turn_peak_vel_dps": 207.1,
+    "turn_smoothness": -18.84,
+    "turn_offplane_ratio": 0.32,
+    "ddk_rate": 3.38,
+    "ddk_irregularity": 0.35
+   }
+  },
+  {
+   "received_at": "2025-01-22T21:03:50+00:00",
+   "synthetic": true,
+   "sensor": {
+    "neck_peak_vel_dps": 165.3,
+    "neck_smoothness": -18.74,
+    "neck_offplane_ratio": 0.37,
+    "hold_s": 16.7,
+    "turn_peak_vel_dps": 203.4,
+    "turn_smoothness": -18.59,
+    "turn_offplane_ratio": 0.34,
+    "ddk_rate": 2.47,
+    "ddk_irregularity": 0.42
+   }
+  },
+  {
+   "received_at": "2025-06-09T18:23:50+00:00",
+   "synthetic": true,
+   "sensor": {
+    "neck_peak_vel_dps": 151.5,
+    "neck_smoothness": -18.94,
+    "neck_offplane_ratio": 0.39,
+    "hold_s": 14.2,
+    "turn_peak_vel_dps": 163.8,
+    "turn_smoothness": -19.26,
+    "turn_offplane_ratio": 0.38,
+    "ddk_rate": null,
+    "ddk_irregularity": null
+   }
+  },
+  {
+   "received_at": "2025-10-25T15:43:50+00:00",
+   "synthetic": true,
+   "sensor": {
+    "neck_peak_vel_dps": 123.1,
+    "neck_smoothness": -19.14,
+    "neck_offplane_ratio": 0.43,
+    "hold_s": 13.0,
+    "turn_peak_vel_dps": 148.5,
+    "turn_smoothness": -19.46,
+    "turn_offplane_ratio": 0.39,
+    "ddk_rate": null,
+    "ddk_irregularity": null
+   }
+  },
+  {
+   "received_at": "2026-03-12T13:03:50+00:00",
+   "synthetic": true,
+   "sensor": {
+    "neck_peak_vel_dps": 123.2,
+    "neck_smoothness": -18.87,
+    "neck_offplane_ratio": 0.43,
+    "hold_s": 13.1,
+    "turn_peak_vel_dps": 141.7,
+    "turn_smoothness": -19.73,
+    "turn_offplane_ratio": 0.39,
+    "ddk_rate": null,
+    "ddk_irregularity": null
+   }
+  },
+  {
+   "received_at": "2026-07-28T10:23:50+00:00",
+   "synthetic": true,
+   "sensor": {
+    "neck_peak_vel_dps": 118.6,
+    "neck_smoothness": -19.58,
+    "neck_offplane_ratio": 0.48,
+    "hold_s": 10.5,
+    "turn_peak_vel_dps": 126.2,
+    "turn_smoothness": -19.66,
+    "turn_offplane_ratio": 0.41,
+    "ddk_rate": null,
+    "ddk_irregularity": null
+   }
+  },
+  {
+   "received_at": "2026-12-13T07:43:50+00:00",
+   "synthetic": true,
+   "sensor": {
+    "neck_peak_vel_dps": 94.0,
+    "neck_smoothness": -20.3,
+    "neck_offplane_ratio": 0.52,
+    "hold_s": 9.6,
+    "turn_peak_vel_dps": 111.9,
+    "turn_smoothness": -20.57,
+    "turn_offplane_ratio": 0.48,
+    "ddk_rate": null,
+    "ddk_irregularity": null
+   }
+  }
+ ],
+ "S0083": [
+  {
+   "received_at": "2026-10-08T07:43:50+00:00",
+   "synthetic": true,
+   "sensor": {
+    "neck_peak_vel_dps": 129.2,
+    "neck_smoothness": -18.89,
+    "neck_offplane_ratio": 0.43,
+    "hold_s": 12.5,
+    "turn_peak_vel_dps": 144.5,
+    "turn_smoothness": -20.23,
+    "turn_offplane_ratio": 0.4,
+    "ddk_rate": 3.62,
+    "ddk_irregularity": 0.37
+   }
+  },
+  {
+   "received_at": "2026-10-15T15:43:50+00:00",
+   "synthetic": true,
+   "sensor": {
+    "neck_peak_vel_dps": 117.6,
+    "neck_smoothness": -18.89,
+    "neck_offplane_ratio": 0.45,
+    "hold_s": 12.7,
+    "turn_peak_vel_dps": 147.7,
+    "turn_smoothness": -19.92,
+    "turn_offplane_ratio": 0.44,
+    "ddk_rate": 3.3,
+    "ddk_irregularity": 0.36
+   }
+  },
+  {
+   "received_at": "2026-10-22T23:43:50+00:00",
+   "synthetic": true,
+   "sensor": {
+    "neck_peak_vel_dps": 126.4,
+    "neck_smoothness": -19.33,
+    "neck_offplane_ratio": 0.45,
+    "hold_s": 12.2,
+    "turn_peak_vel_dps": 144.7,
+    "turn_smoothness": -19.63,
+    "turn_offplane_ratio": 0.44,
+    "ddk_rate": 3.01,
+    "ddk_irregularity": 0.38
+   }
+  },
+  {
+   "received_at": "2026-10-30T07:43:50+00:00",
+   "synthetic": true,
+   "sensor": {
+    "neck_peak_vel_dps": 124.1,
+    "neck_smoothness": -19.12,
+    "neck_offplane_ratio": 0.47,
+    "hold_s": 12.6,
+    "turn_peak_vel_dps": 146.2,
+    "turn_smoothness": -19.55,
+    "turn_offplane_ratio": 0.43,
+    "ddk_rate": 3.21,
+    "ddk_irregularity": 0.39
+   }
+  },
+  {
+   "received_at": "2026-11-06T15:43:50+00:00",
+   "synthetic": true,
+   "sensor": {
+    "neck_peak_vel_dps": 129.6,
+    "neck_smoothness": -19.38,
+    "neck_offplane_ratio": 0.47,
+    "hold_s": 11.5,
+    "turn_peak_vel_dps": 142.2,
+    "turn_smoothness": -19.96,
+    "turn_offplane_ratio": 0.44,
+    "ddk_rate": 3.13,
+    "ddk_irregularity": 0.38
+   }
+  },
+  {
+   "received_at": "2026-11-13T23:43:50+00:00",
+   "synthetic": true,
+   "sensor": {
+    "neck_peak_vel_dps": 119.1,
+    "neck_smoothness": -18.9,
+    "neck_offplane_ratio": 0.46,
+    "hold_s": 12.2,
+    "turn_peak_vel_dps": 140.9,
+    "turn_smoothness": -19.71,
+    "turn_offplane_ratio": 0.41,
+    "ddk_rate": 3.13,
+    "ddk_irregularity": 0.41
+   }
+  },
+  {
+   "received_at": "2026-11-21T07:43:50+00:00",
+   "synthetic": true,
+   "sensor": {
+    "neck_peak_vel_dps": 116.1,
+    "neck_smoothness": -19.6,
+    "neck_offplane_ratio": 0.44,
+    "hold_s": 11.8,
+    "turn_peak_vel_dps": 136.3,
+    "turn_smoothness": -19.57,
+    "turn_offplane_ratio": 0.43,
+    "ddk_rate": 2.74,
+    "ddk_irregularity": 0.41
+   }
+  },
+  {
+   "received_at": "2026-11-28T15:43:50+00:00",
+   "synthetic": true,
+   "sensor": {
+    "neck_peak_vel_dps": 117.1,
+    "neck_smoothness": -19.66,
+    "neck_offplane_ratio": 0.45,
+    "hold_s": 11.7,
+    "turn_peak_vel_dps": 131.7,
+    "turn_smoothness": -20.19,
+    "turn_offplane_ratio": 0.46,
+    "ddk_rate": 2.69,
+    "ddk_irregularity": 0.38
+   }
+  },
+  {
+   "received_at": "2026-12-05T23:43:50+00:00",
+   "synthetic": true,
+   "sensor": {
+    "neck_peak_vel_dps": 115.6,
+    "neck_smoothness": -19.67,
+    "neck_offplane_ratio": 0.47,
+    "hold_s": 11.4,
+    "turn_peak_vel_dps": 132.9,
+    "turn_smoothness": -20.34,
+    "turn_offplane_ratio": 0.45,
+    "ddk_rate": 2.64,
+    "ddk_irregularity": 0.42
+   }
+  },
+  {
+   "received_at": "2026-12-13T07:43:50+00:00",
+   "synthetic": true,
+   "sensor": {
+    "neck_peak_vel_dps": 111.9,
+    "neck_smoothness": -19.94,
+    "neck_offplane_ratio": 0.48,
+    "hold_s": 12.0,
+    "turn_peak_vel_dps": 133.7,
+    "turn_smoothness": -20.6,
+    "turn_offplane_ratio": 0.5,
+    "ddk_rate": 2.56,
+    "ddk_irregularity": 0.42
+   }
+  }
+ ],
+ "S0026": [
+  {
+   "received_at": "2026-02-15T07:43:50+00:00",
+   "synthetic": true,
+   "sensor": {
+    "neck_peak_vel_dps": 57.8,
+    "neck_smoothness": -20.58,
+    "neck_offplane_ratio": 0.62,
+    "hold_s": 6.0,
+    "turn_peak_vel_dps": 69.6,
+    "turn_smoothness": -21.02,
+    "turn_offplane_ratio": 0.57,
+    "ddk_rate": null,
+    "ddk_irregularity": null
+   }
+  },
+  {
+   "received_at": "2026-03-20T18:23:50+00:00",
+   "synthetic": true,
+   "sensor": {
+    "neck_peak_vel_dps": 59.2,
+    "neck_smoothness": -21.51,
+    "neck_offplane_ratio": 0.59,
+    "hold_s": 5.6,
+    "turn_peak_vel_dps": 76.1,
+    "turn_smoothness": -21.68,
+    "turn_offplane_ratio": 0.55,
+    "ddk_rate": null,
+    "ddk_irregularity": null
+   }
+  },
+  {
+   "received_at": "2026-04-23T05:03:50+00:00",
+   "synthetic": true,
+   "sensor": {
+    "neck_peak_vel_dps": 62.9,
+    "neck_smoothness": -21.06,
+    "neck_offplane_ratio": 0.62,
+    "hold_s": 6.1,
+    "turn_peak_vel_dps": 72.3,
+    "turn_smoothness": -21.84,
+    "turn_offplane_ratio": 0.53,
+    "ddk_rate": null,
+    "ddk_irregularity": null
+   }
+  },
+  {
+   "received_at": "2026-05-26T15:43:50+00:00",
+   "synthetic": true,
+   "sensor": {
+    "neck_peak_vel_dps": 63.4,
+    "neck_smoothness": -20.66,
+    "neck_offplane_ratio": 0.61,
+    "hold_s": 5.7,
+    "turn_peak_vel_dps": 74.4,
+    "turn_smoothness": -21.33,
+    "turn_offplane_ratio": 0.57,
+    "ddk_rate": null,
+    "ddk_irregularity": null
+   }
+  },
+  {
+   "received_at": "2026-06-29T02:23:50+00:00",
+   "synthetic": true,
+   "sensor": {
+    "neck_peak_vel_dps": 59.3,
+    "neck_smoothness": -21.52,
+    "neck_offplane_ratio": 0.61,
+    "hold_s": 5.8,
+    "turn_peak_vel_dps": 69.0,
+    "turn_smoothness": -21.61,
+    "turn_offplane_ratio": 0.53,
+    "ddk_rate": null,
+    "ddk_irregularity": null
+   }
+  },
+  {
+   "received_at": "2026-08-01T13:03:50+00:00",
+   "synthetic": true,
+   "sensor": {
+    "neck_peak_vel_dps": 63.8,
+    "neck_smoothness": -21.29,
+    "neck_offplane_ratio": 0.64,
+    "hold_s": 6.3,
+    "turn_peak_vel_dps": 67.5,
+    "turn_smoothness": -22.14,
+    "turn_offplane_ratio": 0.6,
+    "ddk_rate": null,
+    "ddk_irregularity": null
+   }
+  },
+  {
+   "received_at": "2026-09-03T23:43:50+00:00",
+   "synthetic": true,
+   "sensor": {
+    "neck_peak_vel_dps": 61.5,
+    "neck_smoothness": -21.58,
+    "neck_offplane_ratio": 0.58,
+    "hold_s": 6.4,
+    "turn_peak_vel_dps": 69.3,
+    "turn_smoothness": -21.86,
+    "turn_offplane_ratio": 0.55,
+    "ddk_rate": null,
+    "ddk_irregularity": null
+   }
+  },
+  {
+   "received_at": "2026-10-07T10:23:50+00:00",
+   "synthetic": true,
+   "sensor": {
+    "neck_peak_vel_dps": 63.5,
+    "neck_smoothness": -21.59,
+    "neck_offplane_ratio": 0.56,
+    "hold_s": 6.0,
+    "turn_peak_vel_dps": 70.8,
+    "turn_smoothness": -21.02,
+    "turn_offplane_ratio": 0.56,
+    "ddk_rate": null,
+    "ddk_irregularity": null
+   }
+  },
+  {
+   "received_at": "2026-11-09T21:03:50+00:00",
+   "synthetic": true,
+   "sensor": {
+    "neck_peak_vel_dps": 61.4,
+    "neck_smoothness": -20.76,
+    "neck_offplane_ratio": 0.6,
+    "hold_s": 6.3,
+    "turn_peak_vel_dps": 71.7,
+    "turn_smoothness": -21.14,
+    "turn_offplane_ratio": 0.53,
+    "ddk_rate": null,
+    "ddk_irregularity": null
+   }
+  },
+  {
+   "received_at": "2026-12-13T07:43:50+00:00",
+   "synthetic": true,
+   "sensor": {
+    "neck_peak_vel_dps": 62.7,
+    "neck_smoothness": -20.92,
+    "neck_offplane_ratio": 0.57,
+    "hold_s": 5.9,
+    "turn_peak_vel_dps": 68.7,
+    "turn_smoothness": -21.37,
+    "turn_offplane_ratio": 0.49,
+    "ddk_rate": null,
+    "ddk_irregularity": null
+   }
+  }
+ ],
+ "S0001": [
+  {
+   "received_at": "2026-06-16T07:43:50+00:00",
+   "synthetic": true,
+   "sensor": {
+    "neck_peak_vel_dps": 195.0,
+    "neck_smoothness": -17.47,
+    "neck_offplane_ratio": 0.28,
+    "hold_s": 18.6,
+    "turn_peak_vel_dps": 219.4,
+    "turn_smoothness": -17.85,
+    "turn_offplane_ratio": 0.28,
+    "ddk_rate": 5.44,
+    "ddk_irregularity": 0.22
+   }
+  },
+  {
+   "received_at": "2026-07-06T07:43:50+00:00",
+   "synthetic": true,
+   "sensor": {
+    "neck_peak_vel_dps": 192.2,
+    "neck_smoothness": -17.74,
+    "neck_offplane_ratio": 0.29,
+    "hold_s": 18.7,
+    "turn_peak_vel_dps": 216.3,
+    "turn_smoothness": -17.78,
+    "turn_offplane_ratio": 0.28,
+    "ddk_rate": 4.87,
+    "ddk_irregularity": 0.24
+   }
+  },
+  {
+   "received_at": "2026-07-26T07:43:50+00:00",
+   "synthetic": true,
+   "sensor": {
+    "neck_peak_vel_dps": 179.3,
+    "neck_smoothness": -18.04,
+    "neck_offplane_ratio": 0.3,
+    "hold_s": 18.3,
+    "turn_peak_vel_dps": 217.2,
+    "turn_smoothness": -17.95,
+    "turn_offplane_ratio": 0.31,
+    "ddk_rate": 5.25,
+    "ddk_irregularity": 0.26
+   }
+  },
+  {
+   "received_at": "2026-08-15T07:43:50+00:00",
+   "synthetic": true,
+   "sensor": {
+    "neck_peak_vel_dps": 182.3,
+    "neck_smoothness": -17.77,
+    "neck_offplane_ratio": 0.31,
+    "hold_s": 18.9,
+    "turn_peak_vel_dps": 217.1,
+    "turn_smoothness": -17.52,
+    "turn_offplane_ratio": 0.31,
+    "ddk_rate": 5.1,
+    "ddk_irregularity": 0.25
+   }
+  },
+  {
+   "received_at": "2026-09-04T07:43:50+00:00",
+   "synthetic": true,
+   "sensor": {
+    "neck_peak_vel_dps": 190.1,
+    "neck_smoothness": -17.83,
+    "neck_offplane_ratio": 0.3,
+    "hold_s": 18.0,
+    "turn_peak_vel_dps": 215.7,
+    "turn_smoothness": -18.25,
+    "turn_offplane_ratio": 0.34,
+    "ddk_rate": 4.63,
+    "ddk_irregularity": 0.26
+   }
+  },
+  {
+   "received_at": "2026-09-24T07:43:50+00:00",
+   "synthetic": true,
+   "sensor": {
+    "neck_peak_vel_dps": 184.5,
+    "neck_smoothness": -17.31,
+    "neck_offplane_ratio": 0.33,
+    "hold_s": 16.6,
+    "turn_peak_vel_dps": 210.9,
+    "turn_smoothness": -18.44,
+    "turn_offplane_ratio": 0.32,
+    "ddk_rate": 4.4,
+    "ddk_irregularity": 0.28
+   }
+  },
+  {
+   "received_at": "2026-10-14T07:43:50+00:00",
+   "synthetic": true,
+   "sensor": {
+    "neck_peak_vel_dps": 182.8,
+    "neck_smoothness": -17.48,
+    "neck_offplane_ratio": 0.31,
+    "hold_s": 17.6,
+    "turn_peak_vel_dps": 195.2,
+    "turn_smoothness": -17.69,
+    "turn_offplane_ratio": 0.3,
+    "ddk_rate": 4.07,
+    "ddk_irregularity": 0.31
+   }
+  },
+  {
+   "received_at": "2026-11-03T07:43:50+00:00",
+   "synthetic": true,
+   "sensor": {
+    "neck_peak_vel_dps": 173.5,
+    "neck_smoothness": -18.35,
+    "neck_offplane_ratio": 0.33,
+    "hold_s": 17.9,
+    "turn_peak_vel_dps": 212.3,
+    "turn_smoothness": -18.19,
+    "turn_offplane_ratio": 0.32,
+    "ddk_rate": 3.76,
+    "ddk_irregularity": 0.33
+   }
+  },
+  {
+   "received_at": "2026-11-23T07:43:50+00:00",
+   "synthetic": true,
+   "sensor": {
+    "neck_peak_vel_dps": 174.9,
+    "neck_smoothness": -18.07,
+    "neck_offplane_ratio": 0.34,
+    "hold_s": 17.9,
+    "turn_peak_vel_dps": 209.4,
+    "turn_smoothness": -19.06,
+    "turn_offplane_ratio": 0.3,
+    "ddk_rate": 4.02,
+    "ddk_irregularity": 0.35
+   }
+  },
+  {
+   "received_at": "2026-12-13T07:43:50+00:00",
+   "synthetic": true,
+   "sensor": {
+    "neck_peak_vel_dps": 161.5,
+    "neck_smoothness": -18.23,
+    "neck_offplane_ratio": 0.32,
+    "hold_s": 17.3,
+    "turn_peak_vel_dps": 192.0,
+    "turn_smoothness": -19.2,
+    "turn_offplane_ratio": 0.34,
+    "ddk_rate": 3.6,
+    "ddk_irregularity": 0.37
+   }
+  }
+ ],
+ "S0002": [
+  {
+   "received_at": "2026-04-19T07:43:50+00:00",
+   "synthetic": true,
+   "sensor": {
+    "neck_peak_vel_dps": 173.6,
+    "neck_smoothness": -17.95,
+    "neck_offplane_ratio": 0.35,
+    "hold_s": 17.3,
+    "turn_peak_vel_dps": 198.9,
+    "turn_smoothness": -18.86,
+    "turn_offplane_ratio": 0.34,
+    "ddk_rate": 5.81,
+    "ddk_irregularity": 0.22
+   }
+  },
+  {
+   "received_at": "2026-05-15T18:23:50+00:00",
+   "synthetic": true,
+   "sensor": {
+    "neck_peak_vel_dps": 160.0,
+    "neck_smoothness": -18.28,
+    "neck_offplane_ratio": 0.37,
+    "hold_s": 17.3,
+    "turn_peak_vel_dps": 181.4,
+    "turn_smoothness": -18.7,
+    "turn_offplane_ratio": 0.35,
+    "ddk_rate": 4.9,
+    "ddk_irregularity": 0.25
+   }
+  },
+  {
+   "received_at": "2026-06-11T05:03:50+00:00",
+   "synthetic": true,
+   "sensor": {
+    "neck_peak_vel_dps": 157.6,
+    "neck_smoothness": -18.68,
+    "neck_offplane_ratio": 0.39,
+    "hold_s": 16.0,
+    "turn_peak_vel_dps": 180.8,
+    "turn_smoothness": -18.72,
+    "turn_offplane_ratio": 0.37,
+    "ddk_rate": 4.97,
+    "ddk_irregularity": 0.24
+   }
+  },
+  {
+   "received_at": "2026-07-07T15:43:50+00:00",
+   "synthetic": true,
+   "sensor": {
+    "neck_peak_vel_dps": 158.4,
+    "neck_smoothness": -18.67,
+    "neck_offplane_ratio": 0.37,
+    "hold_s": 14.0,
+    "turn_peak_vel_dps": 184.9,
+    "turn_smoothness": -18.81,
+    "turn_offplane_ratio": 0.37,
+    "ddk_rate": 4.69,
+    "ddk_irregularity": 0.29
+   }
+  },
+  {
+   "received_at": "2026-08-03T02:23:50+00:00",
+   "synthetic": true,
+   "sensor": {
+    "neck_peak_vel_dps": 137.8,
+    "neck_smoothness": -18.31,
+    "neck_offplane_ratio": 0.43,
+    "hold_s": 14.6,
+    "turn_peak_vel_dps": 161.4,
+    "turn_smoothness": -19.57,
+    "turn_offplane_ratio": 0.39,
+    "ddk_rate": 4.45,
+    "ddk_irregularity": 0.29
+   }
+  },
+  {
+   "received_at": "2026-08-29T13:03:50+00:00",
+   "synthetic": true,
+   "sensor": {
+    "neck_peak_vel_dps": 138.7,
+    "neck_smoothness": -19.24,
+    "neck_offplane_ratio": 0.41,
+    "hold_s": 13.3,
+    "turn_peak_vel_dps": 151.3,
+    "turn_smoothness": -20.09,
+    "turn_offplane_ratio": 0.42,
+    "ddk_rate": 4.65,
+    "ddk_irregularity": 0.29
+   }
+  },
+  {
+   "received_at": "2026-09-24T23:43:50+00:00",
+   "synthetic": true,
+   "sensor": {
+    "neck_peak_vel_dps": 127.5,
+    "neck_smoothness": -19.21,
+    "neck_offplane_ratio": 0.43,
+    "hold_s": 12.5,
+    "turn_peak_vel_dps": 139.2,
+    "turn_smoothness": -20.37,
+    "turn_offplane_ratio": 0.42,
+    "ddk_rate": 4.69,
+    "ddk_irregularity": 0.27
+   }
+  },
+  {
+   "received_at": "2026-10-21T10:23:50+00:00",
+   "synthetic": true,
+   "sensor": {
+    "neck_peak_vel_dps": 119.7,
+    "neck_smoothness": -19.41,
+    "neck_offplane_ratio": 0.47,
+    "hold_s": 11.7,
+    "turn_peak_vel_dps": 139.7,
+    "turn_smoothness": -20.22,
+    "turn_offplane_ratio": 0.4,
+    "ddk_rate": 4.79,
+    "ddk_irregularity": 0.3
+   }
+  },
+  {
+   "received_at": "2026-11-16T21:03:50+00:00",
+   "synthetic": true,
+   "sensor": {
+    "neck_peak_vel_dps": 110.4,
+    "neck_smoothness": -19.49,
+    "neck_offplane_ratio": 0.48,
+    "hold_s": 11.2,
+    "turn_peak_vel_dps": 132.0,
+    "turn_smoothness": -19.78,
+    "turn_offplane_ratio": 0.45,
+    "ddk_rate": 4.45,
+    "ddk_irregularity": 0.27
+   }
+  },
+  {
+   "received_at": "2026-12-13T07:43:50+00:00",
+   "synthetic": true,
+   "sensor": {
+    "neck_peak_vel_dps": 104.8,
+    "neck_smoothness": -19.78,
+    "neck_offplane_ratio": 0.49,
+    "hold_s": 9.1,
+    "turn_peak_vel_dps": 118.4,
+    "turn_smoothness": -20.63,
+    "turn_offplane_ratio": 0.45,
+    "ddk_rate": 4.72,
+    "ddk_irregularity": 0.27
+   }
+  }
+ ]
+}

@@ -59,7 +59,8 @@ export default function SensorCard({ patientId, onReading }: {
     const poll = () =>
       getPatientTests(patientId)
         .then(({ data, offline }) => {
-          if (!live || offline) return;
+          if (!live) return;
+          if (offline) { setTests(data.tests); return; } // bundled synthetic tests only: nothing live to listen to
           setCode(data.code);
           setTests(data.tests);
           if (count.current !== null && data.tests.length > count.current) {
