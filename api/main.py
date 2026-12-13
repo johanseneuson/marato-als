@@ -1,4 +1,4 @@
-"""Talaia API (memory/CONTRACT.md). Serves synthetic patients only; real data never leaves data/.
+"""Talaia API. Serves synthetic patients only; real data never leaves data/.
 
     python -m api.main                  # http://localhost:8000
     python -m api.main --host 0.0.0.0   # also reachable from a phone on the same network (NeckSense)
@@ -9,16 +9,13 @@ import argparse
 import copy
 import json
 import threading
-import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
-import re
 
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
-from fastapi.responses import FileResponse
 from fastapi.middleware.cors import CORSMiddleware
 from typing import Annotated
 
@@ -32,8 +29,6 @@ from core.synth import load_visits
 
 ROOT = Path(__file__).resolve().parent.parent
 FIXTURES = ROOT / "fixtures"
-MODELS = ROOT / "data" / "models"
-FIGURES = ROOT / "paper" / "figures"
 
 
 # Plausible ranges: anything outside is a typo or a broken client, answered with 422 instead of a silent forecast.
@@ -92,11 +87,6 @@ class ForecastIn(BaseModel):
     visits: Annotated[list[VisitIn], Field(max_length=MAX_VISITS)]
 
 
-class SummaryIn(BaseModel):
-    forecast: dict
-    lang: str = "en"
-
-
 def load_patients() -> dict[str, list[dict]]:
     """The synthetic cohort if generated, else the committed fixture; the demo patient always comes first."""
     demo = json.loads((FIXTURES / "patient_example.json").read_text(encoding="utf-8"))
@@ -113,47 +103,11 @@ def load_patients() -> dict[str, list[dict]]:
     return patients
 
 
-class CohortForecasts:
-    """Latest-visit forecast of every patient for the clinic view: computed once per loaded model, in the background."""
-
-    def __init__(self, model, patients: dict[str, list[dict]]):
-        self.model, self.patients = model, patients
-        self.id = uuid.uuid4().hex  # lets the page drop rows cached from an earlier server run
-        self.rows: list[dict] = []
-        self.failed = 0
-        self._lock = threading.Lock()
-        self._thread: threading.Thread | None = None
-
-    def start(self) -> None:
-        with self._lock:
-            if self._thread is None:
-                self._thread = threading.Thread(target=self._run, daemon=True)
-                self._thread.start()
-
-    def wait(self) -> None:
-        self.start()
-        self._thread.join()
-
-    def _run(self) -> None:
-        for pid, visits in list(self.patients.items()):
-            try:
-                f = self.model.predict(sorted(visits, key=lambda v: v["visit_day"]))
-                self.rows.append({
-                    "patient": {"patient_id": pid, "synthetic": visits[0]["synthetic"], "n_visits": len(visits),
-                                "onset": visits[0]["onset"]},
-                    "forecast": {**{e: {k: f[e][k] for k in ("median_days", "p90_days")} for e in ("nutrition", "niv")},
-                                 "p_resp_first": f["p_resp_first"], "act_before_day": f["act_before_day"]},
-                })
-            except Exception:  # one bad record must not stop the list; it is counted and shown
-                self.failed += 1
-
-
 def create_app(model=None, patients: dict[str, list[dict]] | None = None, links: Links | None = None) -> FastAPI:
     patients = load_patients() if patients is None else patients
     current = {"patient_id": next(iter(patients), None)}  # the patient on screen, for sensor readings
     latest = {"seq": 0, "patient_id": None, "received_at": None}  # last NeckSense reading, for the live dashboard
     app = FastAPI(title="Talaia API (research prototype)")
-    app.state.cohort = None if model is None else CohortForecasts(model, patients)
     forecast_cache: dict[str, dict] = {}
     cache_lock = threading.Lock()
 
@@ -210,16 +164,6 @@ def create_app(model=None, patients: dict[str, list[dict]] | None = None, links:
         return [{"patient_id": pid, "synthetic": v[0]["synthetic"], "n_visits": len(v), "onset": v[0]["onset"]}
                 for pid, v in patients.items()]
 
-    @app.get("/api/cohort")
-    def cohort(offset: int = Query(0, ge=0)) -> dict:
-        """Triage rows from `offset` on; poll until done + failed == total. Does not change the current patient."""
-        c = app.state.cohort
-        if c is None:
-            raise HTTPException(404, "no model: the page forecasts patient by patient")
-        c.start()
-        done = len(c.rows)
-        return {"id": c.id, "total": len(c.patients), "done": done, "failed": c.failed, "rows": c.rows[offset:done]}
-
     def known(patient_id: str) -> str:
         if patient_id not in patients and patient_id not in links.new:
             raise HTTPException(404, f"unknown patient {patient_id}")
@@ -273,7 +217,7 @@ def create_app(model=None, patients: dict[str, list[dict]] | None = None, links:
         last = max((v.model_dump() for v in body.visits), key=lambda v: v["visit_day"])
         out["guidelines"] = guidelines.checklist(out, last, lang)
         out["drivers"] = explain.localize(out.get("drivers", []), lang)
-        if lang != "en":  # fast template notes; POST /api/summary asks Claude
+        if lang != "en":  # template notes in the chosen language
             out |= summaries.template(out, lang)
         return out
 
@@ -296,43 +240,6 @@ def create_app(model=None, patients: dict[str, list[dict]] | None = None, links:
             return _predict_cached(visits)
         except (ValueError, KeyError, TypeError, ZeroDivisionError, OverflowError) as e:
             raise HTTPException(422, f"cannot forecast from these visits: {e}") from e
-
-    @app.post("/api/summary")
-    def summary(body: SummaryIn) -> dict:
-        if body.lang not in summaries.LANGS:
-            raise HTTPException(422, f"lang must be one of {summaries.LANGS}")
-        try:
-            return summaries.summarize(body.forecast, body.lang)
-        except (KeyError, TypeError, AttributeError, ValueError, IndexError) as e:
-            raise HTTPException(422, f"not a forecast: {type(e).__name__} {e}") from e
-
-    @app.get("/api/model")
-    def model_card() -> dict:
-        """Validation numbers written by `python -m core.forecast train` (real PRO-ACT preferred over synthetic)."""
-        for name in ("proact", "synth"):
-            path = MODELS / f"metrics_{name}.json"
-            if path.exists():
-                return json.loads(path.read_text(encoding="utf-8"))
-        raise HTTPException(404, "no model card yet: run `python -m core.forecast train --data proact` (or synth)")
-
-    @app.get("/api/model/voice")
-    def model_voice() -> dict:
-        """T254 voice AI on real VOC-ALS (aggregates only): fresh results in data/models win over the fixture."""
-        fresh = {m: MODELS / f"voice_ssl_{m}_l6.json" for m in ("hubert", "wav2vec2")}
-        if all(path.exists() for path in fresh.values()):
-            return {"source": "data/models (python -m core.voice_ssl)",
-                    "models": {m: json.loads(path.read_text(encoding="utf-8")) for m, path in fresh.items()}}
-        path = FIXTURES / "voice_ssl_voc_als.json"
-        if not path.exists():
-            raise HTTPException(404, "no voice results: run `python -m core.voice_ssl` on VOC-ALS")
-        return json.loads(path.read_text(encoding="utf-8"))
-
-    @app.get("/api/model/figure/{name}")
-    def model_figure(name: str):
-        path = FIGURES / name
-        if not re.fullmatch(r"[a-z0-9_]+\.png", name) or not path.exists():
-            raise HTTPException(404, "no such figure")
-        return FileResponse(path, media_type="image/png")
 
     @app.post("/api/sensor")
     def sensor(body: SensorPost) -> dict:
@@ -375,8 +282,6 @@ def main() -> None:
     ap.add_argument("--port", type=int, default=8000)
     args = ap.parse_args()
     app = create_app(_model_or_none(), links=Links(ROOT / "data" / "sensor" / "links.json"))
-    if app.state.cohort:
-        app.state.cohort.start()  # ready before anyone opens the clinic view
     uvicorn.run(app, host=args.host, port=args.port)
 
 

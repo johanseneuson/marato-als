@@ -1,6 +1,6 @@
 """Fixed-landmark evaluation: one row per patient, so no patient counts more than once.
 
-The headline metrics in T7/T72/T140 pool every landmark visit of the test patients (about 6.6 rows per patient on
+The headline metrics of core.forecast pool every landmark visit of the test patients (about 6.6 rows per patient on
 PRO-ACT). Two rows of one patient share one event day, so the later row always has less time left and the pair is
 almost free for any model that sees the current visit. Here each test patient contributes at most one row per
 landmark: the last visit at or before 0, 6 and 12 months after their first visit (within WINDOW days), event-free at

@@ -1,7 +1,7 @@
 # NeckSense for iPhone + AirPods
 
 Measures neck movement with the AirPods' head-motion sensors (`CMHeadphoneMotionManager`, 50 Hz measured on an iPhone 14) and sends
-the results to the Talaia API (`POST /api/sensor`, see `memory/CONTRACT.md`). It's a research prototype, not a medical device.
+the results to the Talaia API (`POST /api/sensor`, see `docs/CONTRACT.md`). It's a research prototype, not a medical device.
 
 **Needs:** a Mac with Xcode 15 or newer, an iPhone on iOS 16 or newer, and AirPods with head tracking. Apple supports head motion on AirPods Pro, AirPods Max and
 AirPods (3rd gen) and later `[unconfirmed]`.
@@ -63,8 +63,7 @@ The app's source files:
 - `SpikeView.swift`: team screen measuring background delivery, rate, wear events and battery (writes `spike.log`)
 - `ExerciseAnimation.swift`, `GLBHead.swift`: the dashboard's 3D head (`app/public/models/head_airpods.glb`) with the same
   motion as `app/src/three/HeadReplay.tsx`
-- `Voice/`: the spoken Catalan instructions, AI-generated once with Google Gemini TTS (voice "Laomedeia",
-  `gemini-3.8-flash-tts`); the app plays these files and sends no audio or text anywhere to speak
+- `Voice/`: the spoken Catalan instructions, AI-generated once; the app plays these files and sends no audio or text anywhere to speak
 - `WelcomeView.swift`: the first page. `tools/icon.swift` makes the app icon from `tools/icon.svg`
 - `BrainDoctor.swift`, `Companion.swift`: the brain doctor guide, drawn and animated in code (own design), and its speech bubble
 - `NeckFeatures.swift`: the maths, pure Swift with no frameworks

@@ -143,26 +143,6 @@ if (write && pid) {
   }
 } else rows.push({ name: "POST /api/sensor", result: "SKIP", note: "--no-write", ms: 0 });
 
-// 6. model card
-await check("GET /api/model (validation page)", async () => {
-  const r = await req("/api/model");
-  if (r.status === 404) return { warn: "no metrics json: run python -m core.forecast train --data proact" };
-  must(r.status === 200 && r.data.metrics, `HTTP ${r.status}`);
-  const fig = await req(`/api/model/figure/${r.data.calibration_figure}`);
-  must(fig.status === 200, `calibration figure HTTP ${fig.status}`);
-  const c = r.data.metrics.nutrition.c_index;
-  return r.data.synthetic ? { warn: `SYNTHETIC metrics shown (C ${c.toFixed(2)})` } : { note: `real PRO-ACT, C-index ${c.toFixed(2)}` };
-});
-
-// 6b. figures the demo and Q&A may open (served by the API from paper/figures)
-await check("paper figures via /api/model/figure", async () => {
-  const names = ["calibration_proact.png", "baseline_vs_dynamic_proact.png", "subgroups_proact.png",
-    "order_calibration_proact.png", "flow_proact.png", "km_events_proact.png", "vocals_voc_als.png"];
-  const missing = [];
-  for (const n of names) if ((await req(`/api/model/figure/${n}`)).status !== 200) missing.push(n);
-  must(missing.length < names.length, "no figure served (API older than #70?)");
-  return missing.length ? { warn: `missing: ${missing.join(", ")}` } : { note: `${names.length} figures` };
-});
 
 // 7. NeckSense page through the app proxy
 await check("NeckSense page /necksense/", async () => {

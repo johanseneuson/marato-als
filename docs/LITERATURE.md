@@ -1,8 +1,8 @@
 # Literature: verified claims
 
 Rule: `[confirmed]` = we opened the source (the PDF in the team Drive `Bibliografia/`, or the abstract via the Europe PMC API, or the PMC page) and the quote below is copied from it.
-`[unconfirmed]` = not checked yet, do not state as fact. BibTeX keys are in `paper/refs.bib` (only confirmed entries).
-Checked 2026-12-12 (ticket #16).
+`[unconfirmed]` = not checked yet, do not state as fact.
+Checked 2026-12-12.
 
 ## The challenge's reference model
 **Lizio et al. 2026** `lizio2026` · BMJ Neurol Open 8:e001336 · doi:10.1136/bmjno-2025-001336 · Drive PDF `[confirmed]`

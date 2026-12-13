@@ -1,4 +1,4 @@
-"""Nutrition and NIV events per patient (proxies defined in memory/CONTRACT.md), with right censoring.
+"""Nutrition and NIV events per patient (proxies defined in docs/CONTRACT.md), with right censoring.
 
 Input: a visit table with one row per visit and contract field names as flat columns (see core.synth.to_frame).
 Run: python -m core.outcomes [visits.parquet]

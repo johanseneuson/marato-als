@@ -17,7 +17,7 @@ with `node scripts/vendor_mediapipe.mjs` (into `sensor/web/vendor/`, not in git)
 4. Look up, 5 s.
 5. Hold the head upright while reading aloud, 20 s.
 
-Pancani et al. 2017 found extension and lateral flexion the most affected movements in ALS (see `memory/LITERATURE.md`).
+Pancani et al. 2017 found extension and lateral flexion the most affected movements in ALS (see `docs/LITERATURE.md`).
 
 **Features:** defined in `features.mjs`, the same maths as `sensor/ios/NeckSense/NeckFeatures.swift`.
 - The first three come from the nod segment: `neck_peak_vel_dps`, `neck_smoothness` (LDLJ) and `neck_offplane_ratio`.

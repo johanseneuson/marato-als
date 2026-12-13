@@ -1,5 +1,5 @@
 // Syllable-repetition (pa-ta-ka) features: a line-by-line port of core/vocals.py (syllable_onsets, ddk_features),
-// so the browser gives the same numbers as the analysis on real VOC-ALS recordings (paper/results/T98.md).
+// so the browser gives the same numbers as the analysis on real VOC-ALS recordings (core/vocals.py).
 // Pure functions, no DOM: used by voice.html and checked against Python by voice_check.mjs.
 
 export function percentile(values, p) {
@@ -77,7 +77,7 @@ export function ddkFeatures(x, sr) {
   return { ddk_rate: (times.length - 1) / (times.at(-1) - times[0]), ddk_irregularity: sd / mean, syllables: times.length, times };
 }
 
-// Reference: syllable rate (/s) in real VOC-ALS recordings, median and IQR per group (paper/results/T104.md, from
+// Reference: syllable rate (/s) in real VOC-ALS recordings, median and IQR per group (core/vocals.py, from
 // python -m core.vocals data). 8 kHz phone recordings in Italian; indicative only.
 export const VOC_ALS_REFERENCE = [
   { group: "healthy", n: 51, q25: 2.19, median: 2.76, q75: 3.27 },

@@ -1,6 +1,6 @@
 """SYNTHETIC ALS cohort generator. No real patients; every record has synthetic=True.
 
-Rates are loosely calibrated to published ranges (see paper/results/T4.md, all [unconfirmed]);
+Rates are loosely calibrated to published ranges (all [unconfirmed]);
 the rest are modelling assumptions. Run: python -m core.synth
 """
 from __future__ import annotations

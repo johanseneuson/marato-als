@@ -1,8 +1,8 @@
-"""Cohort figures for the paper's data section (all numbers computed here, from the processed visits).
+"""Cohort figures (all numbers computed here, from the processed visits).
 
 flow_<data>.png        patients → event-free at first visit → train / held-out split, usable per outcome
 km_events_<data>.png   Kaplan-Meier from the first visit to each proxy, bulbar vs spinal onset, numbers at risk
-                       (patients event-free for both proxies at their first visit, as in T6)
+                       (patients event-free for both proxies at their first visit)
 
 Run:  python -m core.figures_cohort [--data proact]
 """
@@ -126,7 +126,7 @@ def main(argv=None):
     a = ap.parse_args(argv)
     label = "real PRO-ACT" if a.data == "proact" else "SYNTHETIC data"
     visits = pd.read_parquet(ROOT / "data" / "processed" / f"{a.data}_visits.parquet")
-    out = ROOT / "paper" / "figures"
+    out = ROOT / "data" / "figures"
     out.mkdir(parents=True, exist_ok=True)
     counts = cohort_counts(visits)
     flow_figure(counts, out / f"flow_{a.data}.png", label)

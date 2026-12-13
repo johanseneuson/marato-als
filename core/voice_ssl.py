@@ -1,12 +1,12 @@
 """Voice AI on VOC-ALS (real data, exploratory): self-supervised speech embeddings vs our hand-made syllable features.
 
-T98 measured syllable rate and irregularity from the /pa/ /ta/ /ka/ recordings with a hand-written peak detector. Here a
+core.vocals measures syllable rate and irregularity from the /pa/ /ta/ /ka/ recordings with a hand-written peak detector. Here a
 self-supervised speech model (HuBERT base, trained on 960 h of unlabelled LibriSpeech; or wav2vec 2.0 base) turns the
 same recordings into a 768-number embedding per subject: one transformer layer, averaged over time and over the three
 syllable files. Nothing in the speech model is trained on ALS; only a small classifier on top is.
 
 Classifiers (scikit-learn, fitted inside each training fold only):
-  hand_ddk   syllable rate + irregularity (T98)            -> standardise -> logistic regression
+  hand_ddk   syllable rate + irregularity (core.vocals)         -> standardise -> logistic regression
   hand_all   + the dataset's Praat vowel values (HNR, jitter, shimmer, F0 SD)
   ssl        speech-model embedding -> standardise -> PCA (16) -> logistic regression (C = 0.1)
   ssl_ddk    embedding PCA + syllable features
@@ -14,7 +14,7 @@ Classifiers (scikit-learn, fitted inside each training fold only):
 Tasks: ALS vs healthy control (all subjects); impaired swallowing (ALSFRS-R swallowing item <= 3) within ALS.
 Each subject is one row, so subject-level 5-fold CV (stratified, repeated 10 times) never puts one speaker in train and
 test at once. Reported: AUC of the out-of-fold probability (averaged over repeats), 95% CI from 1,000 subject
-bootstraps of those probabilities. Unlike T98's max(AUC, 1 - AUC), the direction is learnt in the training folds.
+bootstraps of those probabilities. Unlike an earlier max(AUC, 1 - AUC), the direction is learnt in the training folds.
 
     pip install -r requirements-ml.txt            (torch, torchaudio, scikit-learn)
     python -m core.voice_ssl [--dir data/raw/vocals] [--model hubert|wav2vec2] [--layer 6]

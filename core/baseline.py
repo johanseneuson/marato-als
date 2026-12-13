@@ -149,7 +149,7 @@ def carried_forward(model, lm: pd.DataFrame, rows: pd.Series, event: str):
 
 
 def evaluate(train: pd.DataFrame, test: pd.DataFrame, data: str) -> dict:
-    from core.forecast import Forecaster, features  # dynamic model, ticket #7
+    from core.forecast import Forecaster, features
 
     models = {"dfs_rule": DfsRule().fit(train), "first_visit_cox": FirstVisitCox().fit(train),
               "dynamic": Forecaster().fit(train, data)}
@@ -209,7 +209,7 @@ def main() -> None:
     train, test = split_patients(lm)
     metrics = evaluate(train, test, args.data)
     label = "real PRO-ACT" if args.data == "proact" else "SYNTHETIC data"
-    plot(metrics, ROOT / "paper" / "figures" / f"baseline_vs_dynamic_{args.data}.png", label)
+    plot(metrics, ROOT / "data" / "figures" / f"baseline_vs_dynamic_{args.data}.png", label)
     print(label)
     print(json.dumps(metrics, indent=1, default=float))
 

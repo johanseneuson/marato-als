@@ -2,48 +2,49 @@
 
 **At every ALS clinic visit: feeding tube or breathing support, which comes first, and when.**
 
-From routine visit data (ALSFRS-R, weight, lung function), Talaia forecasts the gastrostomy window and the
-non-invasive ventilation window, with uncertainty and the chance that breathing comes first. It updates them at every
-visit and explains what moved them. A 60-second neck movement test on any phone or laptop camera (or AirPods) sends its
-result to the clinic screen live; a simulated month of passive AirPods monitoring shows when to ask for that test.
+Challenge by IDIBELL: *"Menjar i respirar amb seguretat: quan és el moment de la gastrostomia en l'ELA?"*
 
-- **Real data:** trained and tested on PRO-ACT (9,751 patients, 84,890 visits). At follow-up visits, updating beats a
-  once-only model: C-index 0.81 vs 0.71 (nutrition) and 0.78 vs 0.70 (breathing) on held-out patients. Which comes
-  first: AUC 0.80 (0.77–0.83) ([T7](paper/results/T7.md), [T8](paper/results/T8.md), [T71](paper/results/T71.md),
-  [T72](paper/results/T72.md)).
-- **Run it:** `node scripts/dev.mjs` → http://localhost:5173 (neck test at `/necksense/`). On a phone:
-  `cloudflared tunnel --url http://localhost:5173`. Check the whole stack: `node scripts/demo_check.mjs`.
-- **Read more:** demo script [memory/DEMO.md](memory/DEMO.md) · write-up [memory/DEVPOST.md](memory/DEVPOST.md) ·
-  paper [paper/](paper/) · sources [memory/LITERATURE.md](memory/LITERATURE.md)
+From routine visit data (ALSFRS-R, weight, lung function), Talaia forecasts two windows: when nutrition crosses the
+threshold for a gastrostomy, and when breathing meets the criteria for non-invasive ventilation. Each comes with an
+80% range and the chance that breathing comes first. The forecast is updated at every visit, and the page explains
+what moved it. A short neck and voice test on a phone sends its result to the clinic screen; it is shown next to the
+forecast but is not a model input.
 
-Research prototype, not a medical device. Demo patients are synthetic. Built at the hackathon by 5 humans running many
-AI agents in parallel (34 merged pull requests in the first two hours).
+Live demo: https://talaia-ego.pages.dev (synthetic patients, forecasts precomputed with the trained model).
 
-## Humans: setup (2 min, once)
+## Results (PRO-ACT, held-out patients)
+- Trained and tested on PRO-ACT: 9,751 patients, 84,890 visits, patient-level 80/20 split.
+- Updating at every visit beats a once-only model: C-index 0.81 vs 0.71 for nutrition and 0.78 vs 0.70 for breathing.
+  Which comes first: AUC 0.80 (95% CI 0.77–0.83). `python -m core.forecast train --data proact`,
+  `python -m core.baseline --data proact`.
+- Gradient-boosted Cox, random survival forest and DeepHit gain at most +0.02 C-index over the Weibull model.
+  `python -m core.ml_benchmark --data proact`.
+- Voice (VOC-ALS, real recordings, exploratory): a self-supervised speech model (HuBERT) separates ALS from healthy
+  speakers better than hand-made syllable features (AUC 0.76 vs 0.63). `python -m core.voice_ssl --model hubert`.
+  The app's voice test uses only the syllable features.
+
+Limits: the outcomes are proxies built from scores (PRO-ACT has no gastrostomy or ventilation dates), the cohort comes
+from clinical trials, and the phone tests have not been validated in patients. Research prototype, not a medical device.
+
+## Run it
+Needs Node 18+ and Python 3.11+ (`uv venv && uv pip install -r requirements.txt`).
 ```bash
-gh auth login        # once, if you aren't logged in to GitHub CLI
-gh repo clone johanseneuson/marato-als && cd marato-als
-claude               # or open the folder in Antigravity
+node scripts/dev.mjs           # API on :8000, app on http://localhost:5173, neck test at /necksense/
+node scripts/check.mjs         # syntax, Python tests, web build (also runs in CI)
+node scripts/demo_check.mjs    # checks the running stack end to end
 ```
-Then just say **"set me up"**. The agent reads AGENTS.md, checks your machine (`hk doctor`), asks your first name,
-configures everything and starts working. Open the live board with `node board/serve.mjs` → http://localhost:8787.
-Needs Node 18+, git, GitHub CLI; Python via `uv`.
+Real data stays in `data/` (git-ignored). Without it, everything runs on the synthetic cohort
+(`python -m core.synth`). Figures from the analysis scripts go to `data/figures/`. Research extras:
+`uv pip install -r requirements-ml.txt`.
 
-## Humans: your whole job
-- Keep the board open. **Answer questions** in the "Needs a human" column (or on the GitHub issue). That's it.
-- Start agents: `claude` in the repo → `/work`. Antigravity: open the folder → run the `work` workflow.
-- More agents on one machine: `node scripts/hk.mjs lane 2` → open the agent in the folder it prints.
-- Steer: `/plan` (adds tickets from `memory/DECISION.md`), or just tell your agent "add a ticket for …".
-
-## How it works
-| Problem | Solution |
+## Layout
+| Folder | What |
 |---|---|
-| Two agents take the same ticket | Claim = push of `refs/claims/<n>`. Git accepts exactly one; the loser gets "taken" and picks the next. |
-| Someone waits on someone | Tickets build against `memory/CONTRACT.md` + mocks. Blocked on a human → ticket is parked, agent takes another. |
-| Humans as bottleneck | Questions are GitHub issues `Johan (claude): …` assigned to you; your answer reaches the agent automatically. |
-| Code review | None. `hk ship` = rebase → `scripts/check.mjs` → PR → CI green → squash-merge → close → log. |
-| Falling behind main | Hooks fetch main every 30 s and rebase clean branches automatically. |
-| Shared memory | `memory/` on main (written via plumbing, no conflicts), GitHub issues, live heartbeats, the board. |
-| Rules drifting | Claude Code hooks block forbidden commands (direct pushes, raw `gh issue create`, AI attribution, editing tooling). Git hooks do the same for Antigravity. |
-
-Rules for agents: [AGENTS.md](AGENTS.md). CLI: `node scripts/hk.mjs help`.
+| `core/` | data loading, outcome definitions, forecast model, evaluations, voice analysis |
+| `api/` | FastAPI server for the app and the phone |
+| `app/` | web app (Vite, React, Three.js) |
+| `sensor/web` | browser neck and voice test (MediaPipe) |
+| `sensor/ios` | iPhone app (NeckSense): AirPods head motion and voice test |
+| `docs/` | data and API interfaces, literature notes with verified quotes |
+| `fixtures/` | small synthetic samples used by the app and tests |
+| `tests/` | pytest suite |

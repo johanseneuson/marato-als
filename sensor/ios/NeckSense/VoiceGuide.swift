@@ -23,7 +23,7 @@ struct Phrases {
         greeting: "Quan vulguis, comencem. Segueix aquests quatre passos.",
         results: "Ja està! Aquí tens el que he mesurat.")
 
-    /// The Catalan sentences recorded in NeckSense/Voice with an AI voice (Google Gemini TTS, "Laomedeia").
+    /// The Catalan sentences recorded in NeckSense/Voice with an AI-generated voice.
     /// Change a sentence above and its recording must be made again, or the app keeps saying the old one.
     static let recordings: [String: String] = [
         catalan.ready: "voice_ready", catalan.nod: "voice_nod", catalan.turn: "voice_turn", catalan.hold: "voice_hold",

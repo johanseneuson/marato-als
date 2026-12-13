@@ -1,5 +1,5 @@
 {
-  "source": "paper/results/T98.md and T104.md (python -m core.vocals); real VOC-ALS data, aggregates only",
+  "source": "python -m core.vocals; real VOC-ALS data, aggregates only",
   "unit": "syllables per second, pa/ta/ka repetition",
   "spearman_swallowing": 0.51,
   "auc_impaired_swallowing": 0.77,

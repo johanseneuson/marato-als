@@ -3,7 +3,7 @@ import CoreMotion
 import SwiftUI
 import UIKit
 
-/// Team measurement screen (ticket #56, memory/PASSIVE_MONITORING.md Q1): does AirPods motion keep arriving with the
+/// Team measurement screen: does AirPods motion keep arriving with the
 /// screen locked, at what rate, when are the AirPods reported as gone, and what does it cost in battery. It writes a
 /// text log to Documents/spike.log: timing, app state and battery only, no head angles.
 final class Spike: NSObject, ObservableObject, CMHeadphoneMotionManagerDelegate {

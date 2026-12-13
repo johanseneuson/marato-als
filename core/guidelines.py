@@ -2,7 +2,7 @@
 
 Every line keeps three things apart so a clinician can check each one:
   measured   what the visit shows (no model involved)
-  guideline  a verbatim quote from memory/LITERATURE.md, with its source
+  guideline  a verbatim quote from docs/LITERATURE.md, with its source
   estimate   the forecast, labelled as a research proxy that is not validated
 Lines are prompts to discuss, never directives. `fired` says whether the line applies to this visit; the card shows
 fired lines first. Quotes stay in English (their source language); titles and labels follow `lang`.

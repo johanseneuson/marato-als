@@ -8,7 +8,7 @@ Kaplan-Meier estimate, so censored rows count without pretending to know their o
     TP/n = P(flagged) * (1 - S_flagged(tau)),  FP/n = P(flagged) * S_flagged(tau)
 
 Compared with "act for everyone" (all rows flagged) and "act for no one" (NB = 0), at 180 and 365 days for both
-outcomes. Same split and model as T7/T72: patient-level 80/20, seed 2026, refitted on the training patients, scored on
+outcomes. Same split and model as core.forecast: patient-level 80/20, seed 2026, refitted on the training patients, scored on
 every landmark visit of the held-out patients (a decision is made at each visit). The 95% CI of the net benefit at
 25% comes from a patient-level bootstrap.
 
@@ -165,7 +165,7 @@ def main(argv=None):
     a = ap.parse_args(argv)
     res = run(a.data, a.boot)
     label = "real PRO-ACT" if a.data == "proact" else "SYNTHETIC data"
-    path = ROOT / "paper" / "figures" / f"decision_curve_{a.data}.png"
+    path = ROOT / "data" / "figures" / f"decision_curve_{a.data}.png"
     plot(res, path, label)
     print(table(res))
     print(f"figure: {path.relative_to(ROOT)}")

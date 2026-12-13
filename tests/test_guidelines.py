@@ -12,7 +12,7 @@ MET = {"median_days": 0, "p10_days": 0, "p90_days": 0, "curve": [[0, 0.0]]}
 
 
 def test_quotes_are_verbatim_from_literature():
-    lit = (ROOT / "memory" / "LITERATURE.md").read_text(encoding="utf-8")
+    lit = (ROOT / "docs" / "LITERATURE.md").read_text(encoding="utf-8")
     for quote, _source in QUOTES.values():
         assert quote in lit
 
