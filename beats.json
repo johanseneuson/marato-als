@@ -10,10 +10,10 @@
  "Gussem · marato-als": {
   "who": "Gussem (claude 1)",
   "lane": "marato-als",
-  "ticket": null,
-  "branch": "",
-  "text": "Check how the API stores and reloads tests",
-  "at": "2026-12-13T09:59:39.106Z"
+  "ticket": 325,
+  "branch": "gussem/t325-synthetic-phone-test-series-fo",
+  "text": "claimed #325",
+  "at": "2026-12-13T10:00:15.744Z"
  },
  "Joan · marato-als": {
   "who": "Joan (claude 1)",
