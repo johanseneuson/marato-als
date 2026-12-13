@@ -4,8 +4,8 @@
   "lane": "marato-als",
   "ticket": null,
   "branch": "",
-  "text": "shipped #328",
-  "at": "2026-12-13T10:19:19.525Z"
+  "text": "git fetch -q origin && git show origin/main:memory/LOG.md | grep -i \"gussem\" | head -8; echo ---; gh issue list --state all --limit 60 --jso",
+  "at": "2026-12-13T10:19:34.653Z"
  },
  "Gussem · marato-als": {
   "who": "Gussem (claude 1)",
