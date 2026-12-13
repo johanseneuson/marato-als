@@ -22,15 +22,35 @@ GROUPS = {
 MIN_EFFECT_DAYS = 3
 
 
-def _text(group: str, before: float, after: float, row: pd.Series) -> str:
+NAMES = {
+    "en": {"q3_swallowing": "Swallowing score", "fvc_pct_pred": "FVC (% predicted)",
+           "respiratory": "Respiratory subscore", "alsfrs_total": "ALSFRS-R total"},
+    "es": {"q3_swallowing": "Puntuación de deglución", "fvc_pct_pred": "CVF (% del teórico)",
+           "respiratory": "Subescala respiratoria", "alsfrs_total": "ALSFRS-R total"},
+    "ca": {"q3_swallowing": "Puntuació de deglució", "fvc_pct_pred": "CVF (% del teòric)",
+           "respiratory": "Subescala respiratòria", "alsfrs_total": "ALSFRS-R total"},
+}
+WORDS = {  # dropped, rose, lost, gained, "kg since last visit", "below baseline"
+    "en": ("dropped", "rose", "Lost", "Gained", "kg since last visit", "below baseline"),
+    "es": ("bajó", "subió", "Ha perdido", "Ha ganado", "kg desde la última visita", "por debajo del inicio"),
+    "ca": ("ha baixat", "ha pujat", "Ha perdut", "Ha guanyat", "kg des de l'última visita", "per sota de l'inici"),
+}
+
+
+def _text(group: str, before: float, after: float, loss_pct: float | None, lang: str = "en") -> str:
+    lang = lang if lang in WORDS else "en"
+    dropped, rose, lost, gained, kg_since, below = WORDS[lang]
     down = after < before
     if group == "weight_kg":
-        loss = row["weight_loss_pct"]
-        since = f" ({loss:.0f}% below baseline)" if loss >= 0.5 else ""
-        return f"{'Lost' if down else 'Gained'} {abs(after - before):.1f} kg since last visit{since}"
-    name = {"q3_swallowing": "Swallowing score", "fvc_pct_pred": "FVC (% predicted)",
-            "respiratory": "Respiratory subscore", "alsfrs_total": "ALSFRS-R total"}[group]
-    return f"{name} {'dropped' if down else 'rose'} {before:.0f}→{after:.0f}"
+        since = f" ({loss_pct:.0f}% {below})" if loss_pct is not None and loss_pct >= 0.5 else ""
+        return f"{lost if down else gained} {abs(after - before):.1f} {kg_since}{since}"
+    return f"{NAMES[lang][group]} {dropped if down else rose} {before:.0f}→{after:.0f}"
+
+
+def localize(drivers: list[dict], lang: str) -> list[dict]:
+    """The same drivers with their text in `lang` (en, es, ca). Returns new dicts: the API caches forecasts."""
+    return [d | {"text": _text(d["feature"], d["before"], d["after"], d.get("loss_pct"), lang)}
+            if "before" in d else dict(d) for d in drivers]
 
 
 def drivers(now: pd.Series, before: pd.Series | None, raw_now: pd.Series, raw_before: pd.Series | None,
@@ -48,8 +68,11 @@ def drivers(now: pd.Series, before: pd.Series | None, raw_now: pd.Series, raw_be
         reverted[features] = before[features]
         effect = current - median_first(reverted)
         if abs(effect) >= MIN_EFFECT_DAYS:
+            loss = raw_now.get("weight_loss_pct")
+            loss = None if loss is None or pd.isna(loss) else float(loss)
             out.append({"feature": group, "change": round(float(b - a), 1), "effect_days": int(round(effect)),
-                        "text": _text(group, float(a), float(b), raw_now)})
+                        "before": float(a), "after": float(b), "loss_pct": loss,
+                        "text": _text(group, float(a), float(b), loss)})
     return sorted(out, key=lambda d: -abs(d["effect_days"]))[:top]
 
 
