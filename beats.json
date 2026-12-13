@@ -10,10 +10,10 @@
  "Gussem · marato-als": {
   "who": "Gussem (claude 1)",
   "lane": "marato-als",
-  "ticket": null,
-  "branch": "",
-  "text": "Inspect existing demo patients and seeded tests",
-  "at": "2026-12-13T09:10:30.591Z"
+  "ticket": 315,
+  "branch": "gussem/t315-doctor-view-per-patient-linear",
+  "text": "claimed #315",
+  "at": "2026-12-13T09:14:19.495Z"
  },
  "Joan · marato-als": {
   "who": "Joan (claude 1)",
