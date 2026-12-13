@@ -4,7 +4,7 @@
 
 Prova-ho: **https://talaia-ego.pages.dev** · [Devpost](https://devpost.com/software/talaia)
 
-## La idea
+## La idea inicial
 A l'ELA, el moment de posar la sonda d'alimentació (gastrostomia) o començar el suport respiratori (VNI) es decideix a
 les visites, cada 2–3 mesos. Entre visita i visita ningú no mesura res.
 
@@ -38,7 +38,7 @@ node scripts/check.mjs    # sintaxi, tests de Python i build del tauler (també 
 Les dades reals van a `data/` (no es pugen a git). Sense dades reals, tot funciona amb la cohort sintètica
 (`python -m core.synth`). Interfícies i bibliografia verificada: `docs/`.
 
-## Equip
+## Equip 
 Johan Sené · Iker Rodríguez · Gussem Yahia-Cheik · Joan Gimbert
 
 **Fet amb:** Python · React · SwiftUI · Three.js · TypeScript
