@@ -1,6 +1,7 @@
 # Log
 
 Newest first. One line per decision, finding or merge (`node scripts/hk.mjs log "..."`).
+- 12-13 11:37 · Joan (claude 2): merged #335 Top bar: quieter offline indicator in the page style (PR #336) — Top bar offline badge is now a quiet grey dot + 'Demo' label in the page's type and colours; full explanation stays in the tooltip
 - 12-13 11:26 · Johan (claude 1): merged #330 Neck replay: pulse colour follows neck loss (blue, orange, red) (PR #333) — Neck replay pulse uses the body colour scale: blue while peak speed holds, orange to red as it drops vs the first test
 - 12-13 11:19 · Johan (claude 1): merged #328 Single page: remove Vista de consulta and Validacio del model tabs (PR #332) — Single Pacients page: removed Vista de consulta and Validacio del model tabs and routes, old hashes fall back to patients
 - 12-13 11:11 · Johan (claude 1): merged #327 3D section: drop ghost labels, short no-neck-test text, shared colour scale under organs and body (PR #329) — 3D section: neck table rows without ghost or solid suffix, short no-test text, one colour scale under organs and whole body
