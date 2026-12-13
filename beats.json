@@ -20,8 +20,8 @@
   "lane": "marato-als",
   "ticket": null,
   "branch": "",
-  "text": "Ship paper v8 again",
-  "at": "2026-12-12T21:18:39.327Z"
+  "text": "cd C:/Users/Usuari/Desktop/3rAi/marato-als-lane2 && git status --short; gh issue view 309 --repo johanseneuson/marato-als --json title,body ",
+  "at": "2026-12-13T09:04:54.328Z"
  },
  "Johan · corsfix": {
   "who": "Johan (claude)",
