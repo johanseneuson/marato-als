@@ -2,10 +2,10 @@
  "Johan · marato-als": {
   "who": "Johan (claude 1)",
   "lane": "marato-als",
-  "ticket": null,
-  "branch": "",
-  "text": "git checkout -q origin/main 2>&1; git log -1 --oneline; grep -n \"175px\\|three-legend\\|three-scale\\|replay-table\\|height\" app/src/three/three",
-  "at": "2026-12-13T10:04:18.700Z"
+  "ticket": 327,
+  "branch": "johan/t327-3d-section-drop-ghost-labels-s",
+  "text": "claimed #327",
+  "at": "2026-12-13T10:04:55.687Z"
  },
  "Gussem · marato-als": {
   "who": "Gussem (claude 1)",
