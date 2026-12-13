@@ -1,10 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { flushSync } from "react-dom";
 import { getPatients } from "./api";
-import CohortView from "./cohort/CohortView";
-import { useCohortT } from "./cohort/strings";
 import HeaderLang from "./components/HeaderLang";
-import ModelCard from "./components/ModelCard";
 import PatientView from "./components/PatientView";
 import "./home/home.css";
 import PatientsHome, { prefetchPatientsHome, profileOf, rememberPatient } from "./home/PatientsHome";
@@ -18,19 +15,15 @@ import type { PatientRow } from "./types";
 //   ""                 firing-neuron intro (Splash), transitions into #pacients
 //   #pacients          patients chooser (6 demo profiles + full cohort search)
 //   #p/S0001           unified clinician view: evolution graph + live 3D digestive/respiratory organs + thresholds
-//   #consulta, #model  clinic triage and real PRO-ACT model validation
+//   anything else      falls back to #pacients (the clinic and model-validation pages were removed, #328)
 type Route =
   | { view: "splash" }
   | { view: "home" }
-  | { view: "cohort" }
-  | { view: "model" }
   | { view: "patient"; id: string };
 
 function parse(hash: string): Route {
   const h = decodeURIComponent(hash.replace(/^#/, ""));
   if (!h) return { view: "splash" };
-  if (h === "consulta") return { view: "cohort" };
-  if (h === "model") return { view: "model" };
   const m = h.match(/^p\/([^/]+)/);
   if (m) return { view: "patient", id: m[1] };
   return { view: "home" };
@@ -70,7 +63,6 @@ function Shell({ route }: { route: Exclude<Route, { view: "splash" }> }) {
   const [patients, setPatients] = useState<PatientRow[]>([]);
   const [offline, setOffline] = useState(false);
   const t = useT();
-  const tc = useCohortT();
   const h = useHomeT();
   const onOffline = useCallback((value: boolean) => setOffline(value), []);
 
@@ -91,12 +83,6 @@ function Shell({ route }: { route: Exclude<Route, { view: "splash" }> }) {
             <a href="#pacients" className={inPatients ? "on" : ""} aria-current={inPatients ? "page" : undefined}>
               {h("patients")}
             </a>
-            <a href="#consulta" className={route.view === "cohort" ? "on" : ""} aria-current={route.view === "cohort" ? "page" : undefined}>
-              {tc("nav")} <span className="tab-count">{patients.length || ""}</span>
-            </a>
-            <a href="#model" className={route.view === "model" ? "on" : ""} aria-current={route.view === "model" ? "page" : undefined}>
-              {t("modelValidation")}
-            </a>
           </nav>
 
           <div className="topbar-right">
@@ -113,15 +99,6 @@ function Shell({ route }: { route: Exclude<Route, { view: "splash" }> }) {
       <main className="workspace">
         {route.view === "home" ? (
           <PatientsHome patients={patients} />
-        ) : route.view === "cohort" ? (
-          <CohortView
-            patients={patients}
-            onOpen={(id) => {
-              window.location.hash = `p/${id}`;
-            }}
-          />
-        ) : route.view === "model" ? (
-          <ModelCard />
         ) : (
           <PatientPage
             key={route.id}
