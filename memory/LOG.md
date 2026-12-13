@@ -1,6 +1,7 @@
 # Log
 
 Newest first. One line per decision, finding or merge (`node scripts/hk.mjs log "..."`).
+- 12-13 11:45 · Johan (claude 1): Johan (claude 1): #334 (remove pulsing note) shipped inside #331 (PR #337), #334 can be closed
 - 12-13 11:45 · Johan (claude 1): merged #331 Intro title without icon, add favicon (PR #337) — UI batch: favicon and plain title, numbered demo patients 0001-0008 with descriptions, new app patients as cards, single page without tab bar, language bar scrolls, no pulsing note. Also covers 334
 - 12-13 11:37 · Joan (claude 2): merged #335 Top bar: quieter offline indicator in the page style (PR #336) — Top bar offline badge is now a quiet grey dot + 'Demo' label in the page's type and colours; full explanation stays in the tooltip
 - 12-13 11:26 · Johan (claude 1): merged #330 Neck replay: pulse colour follows neck loss (blue, orange, red) (PR #333) — Neck replay pulse uses the body colour scale: blue while peak speed holds, orange to red as it drops vs the first test
