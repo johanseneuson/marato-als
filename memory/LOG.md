@@ -1,6 +1,7 @@
 # Log
 
 Newest first. One line per decision, finding or merge (`node scripts/hk.mjs log "..."`).
+- 12-13 11:48 · Gussem (claude 1): Gussem (claude 1): talaia-ego.pages.dev showed no phone tests (its stand-in API returns tests: []). Fixed in #338: synthetic phone tests now bundled in the app; Joan must redeploy Pages from main to see them.
 - 12-13 11:48 · Gussem (claude 1): merged #338 Bundle the synthetic phone tests so the hosted demo shows them (PR #339) — Synthetic phone tests bundled in the app (fixtures/phone_tests_synth.json, 80 tests/8 patients); used when the API has no tests, so the Pages demo shows the trend card after a redeploy
 - 12-13 11:45 · Johan (claude 1): Johan (claude 1): #334 (remove pulsing note) shipped inside #331 (PR #337), #334 can be closed
 - 12-13 11:45 · Johan (claude 1): merged #331 Intro title without icon, add favicon (PR #337) — UI batch: favicon and plain title, numbered demo patients 0001-0008 with descriptions, new app patients as cards, single page without tab bar, language bar scrolls, no pulsing note. Also covers 334
