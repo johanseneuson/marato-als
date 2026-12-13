@@ -36,6 +36,7 @@ FEATURES = {
 }
 PERCENT = {"neck_peak_vel_dps", "turn_peak_vel_dps", "hold_s", "ddk_rate"}
 MIN_SESSIONS = 4
+RECENT = 4  # tests in the "recent" window for the accelerating flag [assumed]
 Z95 = 1.959963984540054
 
 
@@ -89,6 +90,20 @@ def describe(feature: str, f: dict) -> dict:
     return out
 
 
+def acceleration(x: list[float], y: list[float], higher_is_better: bool = True) -> dict | None:
+    """Recent vs earlier slope: the last RECENT tests against all tests before them (both Theil-Sen).
+    'accelerating' when the recent slope goes the worse way and lies beyond the earlier fit's 95% bound on that side.
+    A heuristic [assumed], not a curve fit: too few tests per patient to tell curve shapes apart. None below 2*RECENT."""
+    pts = [(a, b) for a, b in zip(x, y) if b is not None and math.isfinite(b)]
+    if len(pts) < 2 * RECENT:
+        return None
+    early = fit([a for a, _ in pts[:-RECENT]], [b for _, b in pts[:-RECENT]])
+    recent = fit([a for a, _ in pts[-RECENT:]], [b for _, b in pts[-RECENT:]])
+    worse = (lambda s: s < 0) if higher_is_better else (lambda s: s > 0)
+    beyond = recent["slope"] < early["lo"] if higher_is_better else recent["slope"] > early["hi"]
+    return {"early": early, "recent": recent, "accelerating": worse(recent["slope"]) and beyond}
+
+
 def patient_trends(tests: list[dict], since: str | None = None) -> dict:
     real = [t for t in tests if not t.get("synthetic") and (since is None or t["received_at"] >= since)]
     real.sort(key=lambda t: t["received_at"])
@@ -99,7 +114,15 @@ def patient_trends(tests: list[dict], since: str | None = None) -> dict:
         keep = [(a, b) for a, b in zip(x, y) if b is not None]
         f = fit([a for a, _ in keep], [b for _, b in keep])
         if f:
-            out["features"][feat] = describe(feat, f)
+            d = describe(feat, f)
+            acc = acceleration([a for a, _ in keep], [b for _, b in keep], FEATURES[feat])
+            if acc:
+                d["accelerating"] = acc["accelerating"]
+                d["early_slope"], d["recent_slope"] = acc["early"]["slope"], acc["recent"]["slope"]
+                if "pct" in d:
+                    d["early_pct"] = 100 * acc["early"]["slope"] / f["start"]
+                    d["recent_pct"] = 100 * acc["recent"]["slope"] / f["start"]
+            out["features"][feat] = d
     return out
 
 
@@ -111,8 +134,9 @@ def main() -> None:
     args = ap.parse_args()
     data = json.loads(args.links.read_text())
     ids = args.ids or sorted(p for p, ts in data["tests"].items() if any(not t.get("synthetic") for t in ts))
-    print("| patient | sessions | feature | slope / session | 95% CI | % per session | 95% CI (%) | noise (% of start) | verdict |")
-    print("|---|---|---|---|---|---|---|---|---|")
+    print("| patient | sessions | feature | slope / session | 95% CI | % per session | 95% CI (%) | noise (% of start) | verdict "
+          f"| earlier vs last {RECENT} (% per session) |")
+    print("|---|---|---|---|---|---|---|---|---|---|")
     for pid in ids:
         r = patient_trends(data["tests"].get(pid, []), args.since)
         if not r["features"]:
@@ -121,8 +145,13 @@ def main() -> None:
             pct = f"{f['pct']:+.1f}%" if "pct" in f else "–"
             pci = f"{f['pct_lo']:+.1f} to {f['pct_hi']:+.1f}" if "pct" in f else "–"
             noise = f"{f['noise_pct']:.1f}%" if "noise_pct" in f else "–"
+            acc = "–"
+            if "accelerating" in f:
+                acc = (f"{f['early_pct']:+.1f} vs {f['recent_pct']:+.1f}" if "early_pct" in f
+                       else f"{f['early_slope']:+.2f} vs {f['recent_slope']:+.2f}")
+                acc += " (accelerating)" if f["accelerating"] else ""
             print(f"| {pid} | {f['n']} | {feat} | {f['slope']:+.2f} | {f['lo']:+.2f} to {f['hi']:+.2f} | {pct} | {pci} "
-                  f"| {noise} | {f['verdict']} |")
+                  f"| {noise} | {f['verdict']} | {acc} |")
 
 
 if __name__ == "__main__":
