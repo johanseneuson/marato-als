@@ -12,8 +12,8 @@
   "lane": "marato-als",
   "ticket": null,
   "branch": "",
-  "text": "Commit and ship the bundled fallback",
-  "at": "2026-12-13T10:48:19.670Z"
+  "text": "Check how the app builds the server URL",
+  "at": "2026-12-13T10:52:24.688Z"
  },
  "Joan · marato-als": {
   "who": "Joan (claude 1)",
