@@ -4,8 +4,8 @@
   "lane": "marato-als",
   "ticket": null,
   "branch": "",
-  "text": "shipped #331",
-  "at": "2026-12-13T10:45:37.413Z"
+  "text": "Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -match 'uvicorn|api.main|api/main' } | Select-Object ProcessId, Name, CommandL",
+  "at": "2026-12-13T10:47:56.997Z"
  },
  "Gussem · marato-als": {
   "who": "Gussem (claude 1)",
