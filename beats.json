@@ -20,8 +20,8 @@
   "lane": "marato-als",
   "ticket": null,
   "branch": "",
-  "text": "K=C:/Users/Usuari/Desktop/3rAi/talaia_cloudflare; L=C:/Users/Usuari/Desktop/3rAi/marato-als-lane2; cd $L && git fetch -q && git checkout -q ",
-  "at": "2026-12-13T11:17:11.082Z"
+  "text": "cd C:/Users/Usuari/Desktop/3rAi/marato-als-lane2 && git grep -n \"paper/\\|FIGURES\\|figures\" -- '*.py' '*.mjs' '*.ts' '*.tsx' '*.yml' | grep -",
+  "at": "2026-12-13T11:21:27.872Z"
  },
  "Johan · corsfix": {
   "who": "Johan (claude)",
