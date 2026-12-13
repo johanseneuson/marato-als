@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { getPatientTests, makeCode, type PatientTest } from "../api";
 import { useLang, useT, type Key } from "../i18n";
 import type { Sensor } from "../types";
+import TrendCard from "./TrendCard";
 import "./SensorCard.css";
 
 const POLL_MS = 3000;
@@ -143,6 +144,7 @@ export default function SensorCard({ patientId, onReading }: {
               </table>
             </>
           )}
+          <TrendCard tests={tests} />
           <p className="muted small">{t("researchMeasures")}</p>
         </>
       ) : (
