@@ -20,8 +20,8 @@
   "lane": "marato-als",
   "ticket": null,
   "branch": "",
-  "text": "cd /c/Users/Usuari/Desktop/3rAi/marato-als-lane2 && git checkout -q --detach origin/main 2>/dev/null; sed -n 1,35p core/forecast.py; sed -n ",
-  "at": "2026-12-13T12:42:21.562Z"
+  "text": "cd /c/Users/Usuari/Desktop/3rAi/marato-als-lane2 && sed -n 1,40p core/ml_benchmark.py; grep -n \"RandomSurvivalForest\\|GradientBoosting\\|n_es",
+  "at": "2026-12-13T12:55:28.797Z"
  },
  "Johan · corsfix": {
   "who": "Johan (claude)",
