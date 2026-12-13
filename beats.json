@@ -4,8 +4,8 @@
   "lane": "marato-als",
   "ticket": null,
   "branch": "",
-  "text": "D=\"C:/Users/Admin/AppData/Local/Temp/claude/s/832220373552/scratchpad/mh\"; cat > $D/build_body.py <<'EOF'",
-  "at": "2026-12-13T09:22:56.860Z"
+  "text": "D=\"C:/Users/Admin/AppData/Local/Temp/claude/s/832220373552/scratchpad/mh\"; cd $D; sed -i 's/w\\*=(V\\[:13380,1\\] < s\\[1\\]+0.6) | (lat > abs(s\\",
+  "at": "2026-12-13T09:27:07.402Z"
  },
  "Gussem · marato-als": {
   "who": "Gussem (claude 1)",
