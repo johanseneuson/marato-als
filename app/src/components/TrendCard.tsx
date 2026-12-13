@@ -1,7 +1,7 @@
 import type { PatientTest } from "../api";
 import { useLang } from "../i18n";
 import type { Sensor } from "../types";
-import { featureFit, MIN_SESSIONS, RECENT, trendSessions, type Acceleration, type Fit } from "./trend";
+import { featureFit, MIN_SESSIONS, trendSessions, type Fit } from "./trend";
 import "./TrendCard.css";
 
 // Doctor view only: a straight line through this patient's own real phone tests (#315, core/trend.py).
@@ -13,9 +13,9 @@ const TEXT: Record<Lang, {
 }> = {
   en: {
     title: "Trend across this patient's phone tests",
-    method: "Straight-line fit (Theil-Sen) through this patient's own tests, x = test number; real and synthetic tests are never mixed. It describes this patient's own series; it is not a prediction.",
+    method: "Straight-line fit (Theil-Sen) through this patient's tests. Not a prediction.",
     demo: "Demo: recorded by healthy team members; any decline is acted on purpose.",
-    synth: "SYNTHETIC: simulated tests made from this patient's ALSFRS-R, not real phone tests. Real tests replace them from the 4th one.",
+    synth: "synthetic tests",
     few: (n) => `${n} real test${n === 1 ? "" : "s"} so far: the trend needs at least ${MIN_SESSIONS}.`,
     perTest: "per test", ci: "95% CI", down: "Declining", up: "Improving", flat: "No clear change", test: "test",
     noise: "test-to-test noise",
@@ -25,9 +25,9 @@ const TEXT: Record<Lang, {
   },
   es: {
     title: "Tendencia en las pruebas del móvil de este paciente",
-    method: "Recta ajustada (Theil-Sen) con las pruebas del propio paciente, x = número de prueba; nunca mezcla reales y sintéticas. Describe la serie del propio paciente; no es una predicción.",
+    method: "Recta ajustada (Theil-Sen) a las pruebas de este paciente. No es una predicción.",
     demo: "Demo: grabado por miembros sanos del equipo; cualquier descenso es simulado a propósito.",
-    synth: "SINTÉTICO: pruebas simuladas a partir del ALSFRS-R de este paciente, no pruebas reales del móvil. Las reales las sustituyen a partir de la 4.ª.",
+    synth: "pruebas sintéticas",
     few: (n) => `${n} prueba${n === 1 ? "" : "s"} real${n === 1 ? "" : "es"} por ahora: la tendencia necesita al menos ${MIN_SESSIONS}.`,
     perTest: "por prueba", ci: "IC 95%", down: "Empeora", up: "Mejora", flat: "Sin cambio claro", test: "prueba",
     noise: "ruido entre pruebas",
@@ -37,9 +37,9 @@ const TEXT: Record<Lang, {
   },
   ca: {
     title: "Tendència a les proves del mòbil d'aquest pacient",
-    method: "Recta ajustada (Theil-Sen) amb les proves del mateix pacient, x = número de prova; mai barreja reals i sintètiques. Descriu la sèrie del mateix pacient; no és una predicció.",
+    method: "Recta ajustada (Theil-Sen) a les proves d'aquest pacient. No és una predicció.",
     demo: "Demo: enregistrat per membres sans de l'equip; qualsevol descens és simulat expressament.",
-    synth: "SINTÈTIC: proves simulades a partir de l'ALSFRS-R d'aquest pacient, no proves reals del mòbil. Les reals les substitueixen a partir de la 4a.",
+    synth: "proves sintètiques",
     few: (n) => `${n} prova${n === 1 ? "" : "es"} real${n === 1 ? "" : "s"} de moment: la tendència en necessita almenys ${MIN_SESSIONS}.`,
     perTest: "per prova", ci: "IC 95%", down: "Empitjora", up: "Millora", flat: "Sense canvi clar", test: "prova",
     noise: "soroll entre proves",
@@ -60,7 +60,7 @@ const FEATURES: { key: keyof Sensor; pct: boolean; unit: string; digits: number 
 
 const W = 240, H = 70, P = 6;
 
-function Chart({ points, f, acc, label }: { points: [number, number][]; f: Fit; acc: Acceleration | null; label: string }) {
+function Chart({ points, f, label }: { points: [number, number][]; f: Fit; label: string }) {
   const xs = points.map(([x]) => x), ys = points.map(([, y]) => y);
   const x0 = Math.min(...xs), x1 = Math.max(...xs);
   // The 95% band: lines with the low and high slopes, pivoting on the fit at the middle test.
@@ -77,10 +77,6 @@ function Chart({ points, f, acc, label }: { points: [number, number][]; f: Fit; 
       <polygon className="trend-band"
         points={`${X(x0)},${Y(loA)} ${X(x1)},${Y(loB)} ${X(x1)},${Y(hiB)} ${X(x0)},${Y(hiA)}`} />
       <line className="trend-fit" x1={X(x0)} y1={Y(fitA)} x2={X(x1)} y2={Y(fitB)} />
-      {acc?.accelerating && (() => {
-        const r = acc.recent, a = points[points.length - RECENT][0];
-        return <line className="trend-recent" x1={X(a)} y1={Y(r.intercept + r.slope * a)} x2={X(x1)} y2={Y(r.intercept + r.slope * x1)} />;
-      })()}
       {points.map(([x, y]) => <circle key={x} className="trend-dot" cx={X(x)} cy={Y(y)} r={3} />)}
     </svg>
   );
@@ -95,12 +91,11 @@ export default function TrendCard({ tests }: { tests: PatientTest[] }) {
   return (
     <section className="trend">
       <h3 className="sensor-group">{s.title}</h3>
-      <p className="muted small">{s.method}</p>
+      <p className="muted small">{s.method}{rows.length > 0 && <> · {synthetic ? s.synth : s.demo}</>}</p>
       {!rows.length ? (
         <p className="muted">{s.few(sessions.length)}</p>
       ) : (
         <>
-          <p className="trend-demo small">{synthetic ? s.synth : s.demo}</p>
           <div className="trend-grid">
             {rows.map((r) => {
               const f = r.fit as Fit;
@@ -113,22 +108,13 @@ export default function TrendCard({ tests }: { tests: PatientTest[] }) {
                 <div key={r.key} className="trend-row">
                   <div className="trend-head">
                     <strong>{s.features[r.key]}</strong>
-                    <span className="trend-chips">
-                      {r.acc?.accelerating && <span className="trend-chip trend-faster">{s.faster}</span>}
-                      <span className={`trend-chip trend-${verdict}`}>{s[verdict]}</span>
-                    </span>
+                    <span className="trend-chip">{s[verdict]}</span>
                   </div>
-                  <Chart points={r.points} f={f} acc={r.acc} label={`${s.features[r.key]}: ${f.n} ${s.test}`} />
+                  <Chart points={r.points} f={f} label={`${s.features[r.key]}: ${f.n} ${s.test}`} />
                   <p className="trend-num">
                     <b>{num(f.slope * k, d)}{unit}</b> {s.perTest}
-                    <span className="muted small"> · {s.ci} [{num(f.lo * k, d)}, {num(f.hi * k, d)}]
-                      {" "}· n = {f.n}{usePct ? ` · ${s.noise} ${(100 * f.residSd / f.start).toFixed(1)}%` : ""}</span>
+                    <span className="muted small"> · {s.ci} [{num(f.lo * k, d)}, {num(f.hi * k, d)}]</span>
                   </p>
-                  {r.acc?.accelerating && (
-                    <p className="trend-acc small">
-                      {s.lastVs(RECENT, `${num(r.acc.recent.slope * k, d)}${unit}`, `${num(r.acc.early.slope * k, d)}${unit}`)}
-                    </p>
-                  )}
                 </div>
               );
             })}
