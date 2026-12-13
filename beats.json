@@ -4,8 +4,8 @@
   "lane": "marato-als",
   "ticket": null,
   "branch": "",
-  "text": "Read who ran T247 on PRO-ACT and the real results",
-  "at": "2026-12-12T21:03:34.410Z"
+  "text": "git fetch --all -q 2>&1 | tail -2; git branch -r --sort=-committerdate | head -40; echo ---; git for-each-ref --sort=-committerdate refs/rem",
+  "at": "2026-12-13T09:14:14.501Z"
  },
  "Gussem · marato-als": {
   "who": "Gussem (claude 1)",
