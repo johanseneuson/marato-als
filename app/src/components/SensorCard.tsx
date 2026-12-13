@@ -84,19 +84,17 @@ export default function SensorCard({ patientId, onReading }: {
   const latest = tests[tests.length - 1];
   const date = (iso: string) => new Date(iso).toLocaleString(lang, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
   const value = (sensor: Sensor, f: Field) => (sensor[f.key] == null ? "–" : f.format(sensor[f.key] as number));
+  // One compact row per test part, like the 3D legends.
   const values = (sensor: Sensor, fields: Field[], label: string) =>
     has(sensor, fields) && (
-      <>
-        <h3 className="sensor-group">{label}</h3>
-        <dl className="sensor-values">
-          {fields.map((f) => (
-            <div key={f.key}>
-              <dt>{t(f.label)}</dt>
-              <dd>{value(sensor, f)}</dd>
-            </div>
-          ))}
-        </dl>
-      </>
+      <li>
+        <span className="sensor-part">{label}</span>
+        {fields.map((f) => (
+          <span key={f.key} className="sensor-val">
+            {t(f.label)} <strong>{value(sensor, f)}</strong>
+          </span>
+        ))}
+      </li>
     );
   const columns = [FIELDS[0], FIELDS[3], TURN_FIELDS[0], VOICE_FIELDS[0]];
 
@@ -119,14 +117,20 @@ export default function SensorCard({ patientId, onReading }: {
       {latest ? (
         <>
           <p className="muted small" aria-live="polite">
-            {s.last}: {date(latest.received_at)}{latest.synthetic && <span className="sensor-tag">{s.synthetic}</span>}
+            {s.last}: {date(latest.received_at)}{latest.synthetic && ` · ${s.synthetic}`}
           </p>
-          {values(latest.sensor, FIELDS, s.neck)}
-          {values(latest.sensor, TURN_FIELDS, t("turnGroup"))}
-          {values(latest.sensor, VOICE_FIELDS, t("voiceGroup"))}
+          <ul className="sensor-values">
+            {values(latest.sensor, FIELDS, s.neck)}
+            {values(latest.sensor, TURN_FIELDS, t("turnGroup"))}
+            {values(latest.sensor, VOICE_FIELDS, t("voiceGroup"))}
+          </ul>
           {tests.length > 1 && (
             <>
-              <h3 className="sensor-group">{s.earlier}</h3>
+              <h3 className="sensor-group">
+                {s.earlier}
+                {tests.every((x) => x.synthetic) && <span className="muted"> · {s.synthetic}</span>}
+              </h3>
+              <div className="sensor-history-wrap">
               <table className="sensor-history">
                 <thead>
                   <tr>
@@ -137,21 +141,27 @@ export default function SensorCard({ patientId, onReading }: {
                 <tbody>
                   {[...tests].reverse().map((test, i) => (
                     <tr key={`${test.received_at}-${i}`}>
-                      <td>{date(test.received_at)}{test.synthetic && <span className="sensor-tag">{s.synthetic}</span>}</td>
+                      <td>
+                        {date(test.received_at)}
+                        {test.synthetic && !tests.every((x) => x.synthetic) && <span className="sensor-tag">{s.synthetic}</span>}
+                      </td>
                       {columns.map((f) => <td key={f.key}>{value(test.sensor, f)}</td>)}
                     </tr>
                   ))}
                 </tbody>
               </table>
+              </div>
             </>
           )}
           <TrendCard tests={tests} />
-          <p className="muted small">{t("researchMeasures")}</p>
         </>
       ) : (
         <p className="muted">{s.none}</p>
       )}
-      <p className="muted small">{t("sensorNote")}</p>
+      <p className="muted small">
+        {latest && `${t("researchMeasures")} `}
+        {t("sensorNote")}
+      </p>
 
       {fresh && <div className="sensor-toast" role="status">{s.fresh}</div>}
     </section>

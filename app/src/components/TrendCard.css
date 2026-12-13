@@ -1,17 +1,10 @@
 .trend { margin-top: 18px; }
-.trend-demo { margin: 6px 0 10px; display: inline-block; padding: 3px 10px; border-radius: 999px; background: var(--synth-bg); border: 1px solid var(--synth-line); color: var(--synth); }
-.trend-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
-.trend-row { border: 1px solid var(--line); border-radius: var(--r); padding: 10px 12px; }
-.trend-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 14px; }
-.trend-chip { font-size: 11px; font-weight: 600; border-radius: 999px; padding: 2px 8px; border: 1px solid var(--line); color: var(--ink-2); white-space: nowrap; }
-.trend-down { color: var(--alert); border-color: #f2b8b5; background: #fdecea; }
-.trend-up { color: var(--ok); border-color: #d5e3cb; background: #f1f6ee; }
-.trend-chart { width: 100%; height: auto; display: block; margin: 6px 0 2px; }
+.trend-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-top: 8px; }
+.trend-row { border: 1px solid var(--line); border-radius: var(--r); padding: 8px 10px; }
+.trend-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; }
+.trend-chip { font-size: 11px; border-radius: 999px; padding: 1px 7px; border: 1px solid var(--line); color: var(--ink-2); white-space: nowrap; }
+.trend-chart { width: 100%; height: auto; display: block; margin: 4px 0 2px; }
 .trend-band { fill: var(--accent); opacity: .1; }
 .trend-fit { stroke: var(--accent); stroke-width: 2; }
 .trend-dot { fill: var(--ink); }
-.trend-num { margin: 2px 0 0; font-variant-numeric: tabular-nums; }
-.trend-chips { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
-.trend-faster { color: #fff; background: var(--alert); border-color: var(--alert); }
-.trend-recent { stroke: var(--alert); stroke-width: 2.5; stroke-dasharray: 5 3; }
-.trend-acc { margin: 4px 0 0; color: var(--alert); font-weight: 600; }
+.trend-num { margin: 2px 0 0; font-size: 13px; font-variant-numeric: tabular-nums; }

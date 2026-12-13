@@ -7,22 +7,23 @@
 .sensor-actions button.on { border-color: #d5e3cb; background: #f1f6ee; color: #2f6b1f; font-weight: 600; }
 .sensor-live { margin: 12px 0 0; padding: 8px 12px; border-radius: var(--r); font-size: 14px; background: #f1f6ee; border: 1px solid #d5e3cb; }
 .sensor-live.off { background: #fdecea; border-color: #f2b8b5; color: #8c1d18; }
-.sensor-values { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 14px 0 6px; }
-.sensor-values div { border: 1px solid var(--line); border-radius: var(--r); padding: 10px 12px; }
-.sensor-values dt { font-size: 12px; color: #6b6b6b; }
-.sensor-values dd { margin: 4px 0 0; font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.sensor-values { list-style: none; margin: 8px 0 6px; padding: 0; font-size: 13px; border-top: 1px solid var(--line); }
+.sensor-values li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 18px; padding: 6px 6px; border-bottom: 1px solid var(--line); }
+.sensor-part { width: 170px; font-weight: 600; color: var(--ink-2, #52514e); }
+.sensor-val { color: #6b6b6b; }
+.sensor-val strong { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; margin-left: 4px; }
 .sensor-fresh { animation: sensor-glow 2.4s ease-out; }
-.sensor-fresh .sensor-values dd { animation: sensor-pop .8s ease-out; }
+.sensor-fresh .sensor-values strong { animation: sensor-pop .8s ease-out; }
 .sensor-toast { position: fixed; right: 20px; bottom: 20px; z-index: 50; background: #1f3b1a; color: #fff; padding: 12px 18px; border-radius: 10px; font-weight: 600; box-shadow: 0 6px 24px rgba(0, 0, 0, .18); animation: sensor-toast 4s ease-out forwards; }
 @keyframes sensor-glow { 0% { box-shadow: 0 0 0 0 rgba(28, 92, 171, .55); border-color: var(--accent); } 100% { box-shadow: 0 0 0 18px rgba(28, 92, 171, 0); } }
 @keyframes sensor-pop { 0% { transform: scale(.85); opacity: .2; } 60% { transform: scale(1.08); } 100% { transform: scale(1); opacity: 1; } }
 @keyframes sensor-toast { 0% { transform: translateY(20px); opacity: 0; } 10%, 85% { transform: translateY(0); opacity: 1; } 100% { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .sensor-fresh, .sensor-fresh .sensor-values dd, .sensor-toast { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .sensor-fresh, .sensor-fresh .sensor-values strong, .sensor-toast { animation: none; } }
 .sensor-group { margin: 14px 0 0; font-size: 13px; font-weight: 600; color: var(--ink-2, #52514e); }
 .sensor-code { margin: 0; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
 .sensor-code strong { font-size: 30px; letter-spacing: 3px; font-variant-numeric: tabular-nums; }
 .sensor-connect { border: 0; background: #161616; color: #fff; border-radius: var(--r); padding: 9px 16px; cursor: pointer; font: inherit; }
 .sensor-tag { margin-left: 8px; font-size: 11px; border: 1px solid var(--line); border-radius: 999px; padding: 1px 7px; color: #6b6b6b; }
-.sensor-history { width: 100%; margin: 8px 0; }
-.sensor-values { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.sensor-history { width: 100%; margin: 0; font-size: 13px; }
+.sensor-history-wrap { max-height: 175px; overflow-y: auto; margin: 8px 0; border-top: 1px solid var(--line); }
 
