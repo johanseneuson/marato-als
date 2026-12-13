@@ -103,7 +103,7 @@ export default function BodyFull({ shown }: { shown: Visit[] }) {
   return (
     <div className="three-panel">
       <div className="three-canvas" aria-label="3D full body: arms, legs and neck coloured by ALSFRS-R domain">
-        <Canvas camera={{ position: [0.3, 0.08, 2.55], fov: 36 }} dpr={[1, 2]}>
+        <Canvas camera={{ position: [0.3, 0.05, 2.95], fov: 36 }} dpr={[1, 2]}>
           <color attach="background" args={["#f6f6f5"]} />
           <ambientLight intensity={0.55} />
           <directionalLight position={[2.5, 4.5, 4]} intensity={1.3} />

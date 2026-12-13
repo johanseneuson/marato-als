@@ -44,12 +44,10 @@ export function regionStates(shown: Visit[], t: (key: Key) => string = (k) => k)
   return out;
 }
 
-const LABELS: Record<Region, Key> = {
+// Only what this view shows; neck, fine and gross motor are listed in the whole-body view (BodyFull).
+const LABELS: Partial<Record<Region, Key>> = {
   bulbar: "domBulbar",
-  neck: "domNeck",
   respiratory: "domResp",
-  fine: "domFine",
-  gross: "domGross",
 };
 
 function OrganMesh({
@@ -218,7 +216,7 @@ export default function BodyMap({ shown }: { shown: Visit[] }) {
         {(Object.keys(LABELS) as Region[]).map((r) => (
           <li key={r} className={r === hover ? "on" : ""} onMouseEnter={() => setHover(r)} onMouseLeave={() => setHover(null)}>
             <i style={{ background: `#${colors[r].getHexString()}` }} />
-            <span>{t(LABELS[r])}</span>
+            <span>{t(LABELS[r] as Key)}</span>
             <strong className={states[r].worse ? "sooner" : ""}>{states[r].text}</strong>
           </li>
         ))}
