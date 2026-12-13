@@ -25,7 +25,7 @@ from typing import Annotated
 from pydantic import BaseModel, ConfigDict, Field
 
 from api.links import Links
-from core import guidelines, summaries
+from core import explain, guidelines, summaries
 from core.forecast import load_model
 from core.schema import ALSFRS_ITEMS
 from core.synth import load_visits
@@ -272,6 +272,7 @@ def create_app(model=None, patients: dict[str, list[dict]] | None = None, links:
         out = _forecast(body)
         last = max((v.model_dump() for v in body.visits), key=lambda v: v["visit_day"])
         out["guidelines"] = guidelines.checklist(out, last, lang)
+        out["drivers"] = explain.localize(out.get("drivers", []), lang)
         if lang != "en":  # fast template notes; POST /api/summary asks Claude
             out |= summaries.template(out, lang)
         return out
