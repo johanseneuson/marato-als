@@ -88,7 +88,8 @@ function Shell({ route }: { route: Exclude<Route, { view: "splash" }> }) {
           <div className="topbar-right">
             {offline && (
               <span className="offline-pill" title={t("offline")}>
-                Offline
+                <span className="offline-dot" aria-hidden="true" />
+                Demo
               </span>
             )}
             <HeaderLang />

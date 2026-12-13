@@ -352,12 +352,20 @@ select {
 }
 
 .offline-pill {
-  font-size: 11px;
-  color: var(--synth);
-  background: var(--synth-bg);
-  border: 1px solid var(--synth-line);
-  border-radius: 3px;
-  padding: 2px 7px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-s);
+  color: var(--dim);
+  letter-spacing: 0.02em;
+  cursor: help;
+}
+
+.offline-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--line-strong);
 }
 
 .workspace {
