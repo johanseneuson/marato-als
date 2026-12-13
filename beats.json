@@ -4,8 +4,8 @@
   "lane": "marato-als",
   "ticket": null,
   "branch": "",
-  "text": "Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -match 'uvicorn|api.main|api/main' } | Select-Object ProcessId, Name, CommandL",
-  "at": "2026-12-13T10:47:56.997Z"
+  "text": "git fetch -q && git status --short | head -3; git branch --show-current; wc -l app/src/components/TrendCard.tsx app/src/components/SensorCar",
+  "at": "2026-12-13T10:53:14.262Z"
  },
  "Gussem · marato-als": {
   "who": "Gussem (claude 1)",
