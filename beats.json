@@ -20,8 +20,8 @@
   "lane": "marato-als",
   "ticket": null,
   "branch": "",
-  "text": "cd C:/Users/Usuari/Desktop/3rAi/marato-als-lane2 && sed -n 1,60p paper/results/T254.md; sed -n 1,40p core/voice_ssl.py; grep -n -i \"voc\" pap",
-  "at": "2026-12-13T09:59:25.350Z"
+  "text": "cd C:/Users/Usuari/Desktop/3rAi/marato-als-lane2 && git pull -q; grep -rli \"hubert\\|voice_ssl\" app/src sensor api core --include=*.ts --incl",
+  "at": "2026-12-13T10:08:48.647Z"
  },
  "Johan · corsfix": {
   "who": "Johan (claude)",
