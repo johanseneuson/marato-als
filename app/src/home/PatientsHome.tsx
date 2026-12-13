@@ -1,5 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { createPatient, getForecast, getNewPatients, getPatients, getVisits } from "../api";
+import { createPatient, getForecast, getNewPatients, getPatients, getPatientTests, getVisits, type PatientTest } from "../api";
 import { fill, monthsIn, useLang, useT } from "../i18n";
 import { domainScore, lossColor, lost } from "../three/domains";
 import type { Forecast, PatientRow, Visit } from "../types";
@@ -17,6 +17,7 @@ let picked: { pool: number; profiles: Partial<Record<ProfileKey, Traits>>; cards
 const forecasts = new Map<string, Forecast>();
 // Pages that show a patient's number or profile re-render once the picks are known (they load in the background).
 let pickedVersion = 0;
+let appIds: string[] = []; // patients created for the phone app, numbered after the eight demo cards
 const pickListeners = new Set<() => void>();
 function setPicked(next: NonNullable<typeof picked>) {
   picked = next;
@@ -35,6 +36,13 @@ let prefetchStarted = false;
 export function prefetchPatientsHome() {
   if (prefetchStarted) return;
   prefetchStarted = true;
+  getNewPatients()
+    .then(({ data }) => {
+      appIds = data;
+      pickedVersion++;
+      pickListeners.forEach((f) => f());
+    })
+    .catch(() => undefined);
   getPatients()
     .then(({ data }) => {
       const pool = Math.min(POOL, data.length);
@@ -84,7 +92,9 @@ const lastVisitedId = (): string | null => {
 /** The number shown for a demo patient: its card position, 0001..0008. Other patients keep their id. */
 export function displayId(id: string): string {
   const i = picked ? picked.cards.findIndex((c) => c.p.id === id) : -1;
-  return i >= 0 ? String(i + 1).padStart(4, "0") : id;
+  if (i >= 0) return String(i + 1).padStart(4, "0");
+  const j = appIds.indexOf(id);
+  return j >= 0 ? String(9 + j).padStart(4, "0") : id;
 }
 
 export function profileOf(id: string): ProfileKey | null {
@@ -104,8 +114,8 @@ const onsetKey = (o: string | null): HomeKey => (o === "bulbar" ? "onset_bulbar"
 // tracts, coloured with the exact same severity ramp as the 3D BodyMap.
 function OrganMini({ visits }: { visits: Visit[] }) {
   const last = visits[visits.length - 1];
-  const bulbar = domainScore(last, "bulbar");
-  const resp = domainScore(last, "respiratory");
+  const bulbar = last ? domainScore(last, "bulbar") : null; // no visits yet (app patient): grey, not measured
+  const resp = last ? domainScore(last, "respiratory") : null;
   const digFill = lossColor(lost(bulbar)).getStyle();
   const respFill = lossColor(lost(resp)).getStyle();
 
@@ -136,6 +146,21 @@ function OrganMini({ visits }: { visits: Visit[] }) {
         </g>
       </svg>
     </div>
+  );
+}
+
+// Neck peak speed over the phone tests of an app patient (no clinic visits, so no forecast to draw).
+function TestSpark({ tests }: { tests: PatientTest[] }) {
+  const W = 130, H = 64, P = 7;
+  const v = tests.map((x) => x.sensor.neck_peak_vel_dps as number);
+  if (v.length < 2) return null;
+  const lo = Math.min(...v), hi = Math.max(...v), span = hi - lo || 1;
+  const d = v.map((y, i) => `${i ? "L" : "M"}${(P + (i / (v.length - 1)) * (W - 2 * P)).toFixed(1)},${(H - P - ((y - lo) / span) * (H - 2 * P)).toFixed(1)}`).join("");
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none">
+      <line x1={P} x2={W - P} y1={H - P} y2={H - P} className="pc-axis" />
+      <path d={d} stroke="var(--nutrition)" />
+    </svg>
   );
 }
 
@@ -176,9 +201,19 @@ export default function PatientsHome({ patients }: { patients: PatientRow[] }) {
   const [cards, setCards] = useState<CardEntry[] | null>(picked?.cards ?? null);
   const [, bump] = useState(0);
   const [query, setQuery] = useState("");
-  const [added, setAdded] = useState<string[]>([]); // patients created for the phone app
+  const [added, setAdded] = useState<string[]>(appIds); // patients created for the phone app
+  const [appTests, setAppTests] = useState<Record<string, { code: string | null; tests: PatientTest[] }>>({});
   useEffect(() => {
-    getNewPatients().then(({ data }) => setAdded(data)).catch(() => undefined);
+    getNewPatients()
+      .then(({ data }) => {
+        appIds = data;
+        pickedVersion++;
+        pickListeners.forEach((f) => f());
+        setAdded(data);
+        return Promise.all(data.map((id) => getPatientTests(id).then(({ data: d }) => [id, d] as const)));
+      })
+      .then((rows) => setAppTests(Object.fromEntries(rows)))
+      .catch(() => undefined);
   }, []);
   const addPatient = () =>
     createPatient().then(({ data }) => {
@@ -264,13 +299,6 @@ export default function PatientsHome({ patients }: { patients: PatientRow[] }) {
             </a>
           )}
         </div>
-        {added.length > 0 && (
-          <div className="home-app">
-            {added.map((id) => (
-              <a key={id} href={`#p/${id}`}>{id}</a>
-            ))}
-          </div>
-        )}
       </header>
 
       {(
@@ -316,6 +344,34 @@ export default function PatientsHome({ patients }: { patients: PatientRow[] }) {
         </section>
       )}
 
+      {added.length > 0 && !q && (
+        <section className="home-sec" aria-labelledby="h-app">
+          <h2 id="h-app">{h("appSection")}</h2>
+          <div className="profile-grid">
+            {added.map((id) => {
+              const tests = (appTests[id]?.tests ?? []).filter((x) => x.sensor?.neck_peak_vel_dps != null);
+              const last = tests[tests.length - 1];
+              return (
+                <a key={id} className="pc" href={`#p/${id}`} aria-label={`${h("appPatient")}: ${fill(h("openPatient"), { id: displayId(id) })}`}>
+                  <div className="pc-thumb" aria-hidden="true">
+                    <div className="pc-curve"><TestSpark tests={tests} /></div>
+                    <OrganMini visits={[]} />
+                  </div>
+                  <div className="pc-body">
+                    <h3>{h("appPatient")}</h3>
+                    <p className="pc-sub">{displayId(id)} · {h("noVisits")}</p>
+                    <div className="pc-sys"><span>{h("appCode")} <strong>{appTests[id]?.code ?? "–"}</strong></span></div>
+                  </div>
+                  <dl className="pc-stats">
+                    <div><dt>{h("phoneTests")}</dt><dd>{tests.length}</dd></div>
+                    <div><dt>{h("lastTest")}</dt><dd>{last ? new Date(last.received_at).toLocaleDateString(lang, { day: "numeric", month: "short" }) : "–"}</dd></div>
+                  </dl>
+                </a>
+              );
+            })}
+          </div>
+        </section>
+      )}
     </div>
   );
 }
