@@ -10,10 +10,10 @@
  "Gussem · marato-als": {
   "who": "Gussem (claude 1)",
   "lane": "marato-als",
-  "ticket": 325,
-  "branch": "gussem/t325-synthetic-phone-test-series-fo",
-  "text": "claimed #325",
-  "at": "2026-12-13T10:00:15.744Z"
+  "ticket": null,
+  "branch": "",
+  "text": "shipped #325",
+  "at": "2026-12-13T10:05:24.440Z"
  },
  "Joan · marato-als": {
   "who": "Joan (claude 1)",
