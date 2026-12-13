@@ -12,6 +12,7 @@ import "../three/three.css";
 import "./PatientView.css";
 
 const BodyMap = lazy(() => import("../three/BodyMap"));
+const BodyFull = lazy(() => import("../three/BodyFull"));
 const HeadReplay = lazy(() => import("../three/HeadReplay"));
 
 const sum = (v: Visit, items: string[]) =>
@@ -212,13 +213,19 @@ export default function PatientView({ id, onOffline }: Props) {
 
       <SensorCard patientId={id} onReading={onReading} />
 
-      {/* Dedicated 3D section: Digestive & Respiratory system (left) + Cervical neck movement replay (right) */}
+      {/* Dedicated 3D section: digestive & respiratory organs, whole body (no organs), cervical neck movement replay */}
       <section className="pv-anatomy-section">
         <div className="pv-anatomy-grid">
           <div className="pv-anatomy-col">
             <h2>{fill(t("bodyMapAt"), { n: shown.length })}</h2>
             <Suspense fallback={<p className="muted small">{t("loading3d")}</p>}>
               <BodyMap shown={shown} />
+            </Suspense>
+          </div>
+          <div className="pv-anatomy-col">
+            <h2>{fill(t("bodyFullAt"), { n: shown.length })}</h2>
+            <Suspense fallback={<p className="muted small">{t("loading3d")}</p>}>
+              <BodyFull shown={shown} />
             </Suspense>
           </div>
           <div className="pv-anatomy-col">

@@ -1,0 +1,17 @@
+{
+ "targets": {
+  "caucasian-male-young.target": 1.0
+ },
+ "scale": 0.26,
+ "head_z": 0.53,
+ "dy": 0.04,
+ "arm_lower": 28,
+ "arm_x0": 1.5,
+ "arm_blend": 0.5,
+ "leg_y": -0.2,
+ "arm_x": 1.85,
+ "neck_lo": 5.95,
+ "neck_hi": 6.7,
+ "neck_x": 0.85,
+ "height_m": 1.75
+}
