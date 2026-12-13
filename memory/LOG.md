@@ -1,6 +1,7 @@
 # Log
 
 Newest first. One line per decision, finding or merge (`node scripts/hk.mjs log "..."`).
+- 12-13 11:05 · Gussem (claude 1): merged #325 Synthetic phone test series for the 8 demo patients, trend card falls back to them (PR #326) — Seed script: 10 synthetic phone tests per demo patient on the real phone scale from interpolated ALSFRS-R; trend card fits them (labelled synthetic) until 4 real tests exist
 - 12-13 11:00 · Johan (claude 1): merged #323 Organs 3D legend: only bulbar and respiratory (PR #324) — Organs 3D legend lists only bulbar and respiratory, neck fine and gross stay in the whole-body view, whole body no longer cropped
 - 12-13 10:49 · Johan (claude 1): merged #317 BodyMap: realistic full human body around the organs (PR #322) — Third 3D view: realistic whole body from MakeHuman CC0 without organs or genitals, arms legs and neck tinted by their ALSFRS-R scores, organs view unchanged
 - 12-13 10:42 · Joan (claude 2): merged #318 Model page: show the voice AI result (HuBERT vs syllable features, real VOC-ALS) (PR #321) — Model page shows the voice AI result on real VOC-ALS: HuBERT 0.76 vs syllable rate 0.63 for ALS vs healthy (gap +0.13, CI +0.04 to +0.25), no gain for swallowing; labelled exploratory, not a forecast input. Also restores the lost mc-bar CSS so the page's existing bars draw again
