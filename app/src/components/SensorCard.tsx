@@ -105,7 +105,6 @@ export default function SensorCard({ patientId, onReading }: {
         {code ? (
           <p className="sensor-code">
             {s.code} <strong>{code.slice(0, 3)} {code.slice(3)}</strong>
-            <span className="muted small">{s.hint}</span>
           </p>
         ) : (
           <button type="button" className="sensor-connect" onClick={() => makeCode(patientId).then(({ data }) => setCode(data.code || null))}>
@@ -117,7 +116,7 @@ export default function SensorCard({ patientId, onReading }: {
       {latest ? (
         <>
           <p className="muted small" aria-live="polite">
-            {s.last}: {date(latest.received_at)}{latest.synthetic && ` · ${s.synthetic}`}
+            {s.last}: {date(latest.received_at)}
           </p>
           <ul className="sensor-values">
             {values(latest.sensor, FIELDS, s.neck)}
@@ -126,10 +125,7 @@ export default function SensorCard({ patientId, onReading }: {
           </ul>
           {tests.length > 1 && (
             <>
-              <h3 className="sensor-group">
-                {s.earlier}
-                {tests.every((x) => x.synthetic) && <span className="muted"> · {s.synthetic}</span>}
-              </h3>
+              <h3 className="sensor-group">{s.earlier}</h3>
               <div className="sensor-history-wrap">
               <table className="sensor-history">
                 <thead>
@@ -158,10 +154,6 @@ export default function SensorCard({ patientId, onReading }: {
       ) : (
         <p className="muted">{s.none}</p>
       )}
-      <p className="muted small">
-        {latest && `${t("researchMeasures")} `}
-        {t("sensorNote")}
-      </p>
 
       {fresh && <div className="sensor-toast" role="status">{s.fresh}</div>}
     </section>
