@@ -1,6 +1,4 @@
-# Contract: interfaces every ticket builds against
-
-Change it with care: edit, `hk publish memory/CONTRACT.md`, `hk log "contract: ..."`. Build against it with mocks; never wait.
+# Interfaces: data, API and outcome definitions
 
 ## Layout
 ```
@@ -12,7 +10,7 @@ core/                 python package: data loading, cohort, models (uv + require
 api/                  FastAPI server (port 8000) serving the model to the app
 app/                  web app (Vite + React + TypeScript + Three.js), port 5173, proxies /api → 8000
 sensor/               head-motion capture: sensor/web (webcam, MediaPipe) and sensor/ios (AirPods, optional)
-paper/                LaTeX paper; paper/results/T<n>.md one per result; paper/figures/
+docs/                 this file and the literature notes
 fixtures/             small JSON samples committed to git, used by app mocks and tests
 ```
 
@@ -41,7 +39,7 @@ fields: the test is saved to that patient (unknown code: 404); without it, to th
 `GET /api/patients/{id}/tests` → `{code, tests:[{received_at, synthetic, sensor}]}`, oldest first. Kept in
 `data/sensor/links.json` (git-ignored). Seeded history (`scripts/seed_tests.py`) is `synthetic: true`.
 
-## Outcome definitions (initial; the model ticket may refine and must log changes)
+## Outcome definitions
 - **Nutrition event** (gastrostomy window): first visit with weight loss ≥ 10% from baseline, OR `q3_swallowing` ≤ 2.
 - **NIV event**: first visit with `fvc_pct_pred` < 50, OR `q11_orthopnea` ≤ 3 (orthopnea), OR `q12_resp_insufficiency` ≤ 3.
 These are proxies (PRO-ACT has no direct dates). Cite the source of each threshold in the paper or mark it `[assumed]`.
@@ -60,7 +58,7 @@ These are proxies (PRO-ACT has no direct dates). Cite the source of each thresho
 ```
 `curve` = probability of still being event-free at day t from `as_of_day`.
 `POST /api/forecast` also returns `guidelines` (not in the fixture): `[{id, fired, title, measured, guideline: {quote, source},
-estimate}]` from core/guidelines.py, fired lines first. Quotes are verbatim from memory/LITERATURE.md; `title` and the
+estimate}]` from core/guidelines.py, fired lines first. Quotes are verbatim from docs/LITERATURE.md; `title` and the
 labels follow `?lang=`; estimates are labelled as research proxies. Lines are prompts to discuss, not directives.
 `GET /api/patients` → `[{patient_id, synthetic, n_visits, onset}]` · `GET /api/patients/{id}` → `{ visits: [Visit] }`
 `POST /api/sensor` body: sensor dict → `{ ok: true }` (attaches to the current demo patient's latest visit).

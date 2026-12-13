@@ -7,7 +7,7 @@ the earliest crossing. No training. Two rates:
 Weight has no value at onset, so it only uses the recorded history. A patient whose line never crosses gets the cap,
 ordered among themselves by overall ALSFRS-R points lost per month (a tie-break that favours the rule).
 
-    python -m core.naive_slope --data synth|proact     # same held-out patients as T7
+    python -m core.naive_slope --data synth|proact     # same held-out patients as core.forecast
 """
 from __future__ import annotations
 

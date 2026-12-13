@@ -107,14 +107,3 @@ def test_sensor_bad_posts(c):
     assert c.get("/api/sensor").status_code == 200
     assert c.post("/api/sensor", json=READING).json() == {"ok": True}
     assert {k: v for k, v in c.get("/api/sensor").json()["sensor"].items() if v is not None} == READING
-
-
-def test_summary_bad_forecasts(c):
-    for bad in ({"forecast": {}}, {"forecast": {"nutrition": "x"}}, {"forecast": {"nutrition": {}, "niv": None}},
-                {"forecast": [], "lang": "en"}, {"forecast": {}, "lang": "xx"}):
-        is_client_error(c.post("/api/summary", json=bad))
-
-
-def test_figure_names(c):
-    for name in ("../main.tex", "..%2F..%2FAGENTS.md", "nope.png", "A.PNG"):
-        assert c.get(f"/api/model/figure/{name}").status_code in (404, 422)

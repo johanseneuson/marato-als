@@ -1,6 +1,6 @@
 """Which comes first, breathing support (NIV) or the nutrition threshold? Validation of p_resp_first.
 
-On held-out patients (same patient-level split as T7), at landmark visits where the person is event-free for both
+On held-out patients (same patient-level split as core.forecast), at landmark visits where the person is event-free for both
 outcomes, we compare the model's p_resp_first with the order actually observed afterwards.
 
 The order is only *known* when the first observed event happens before the other outcome is censored:
@@ -8,7 +8,7 @@ The order is only *known* when the first observed event happens before the other
   nutrition first  : the mirror case
   same visit       : both observed at the same time (reported, excluded from AUC/calibration)
   unknown          : the first observed event comes after the other outcome was censored, or no event at all
-(The T7 metric treated censored times as infinite, which mislabels some "unknown" cases; this module does not.)
+(The pooled metric in core.forecast treats censored times as infinite, which mislabels some "unknown" cases; this module does not.)
 
 Outputs: AUC (Mann-Whitney) with a patient bootstrap 95% CI, calibration by decile (figure), % NIV first, all overall
 and by onset site. Run:  python -m core.eval_order [--data proact|synth]
@@ -118,7 +118,7 @@ def run(data: str = "proact", boot: int = 200) -> list[dict]:
                ("bulbar onset", (rows.onset == "bulbar").to_numpy()), ("spinal onset", (rows.onset == "spinal").to_numpy())]
     results = [summarize(rows[m].reset_index(drop=True), p[m], name, boot) for name, m in subsets]
     label = "real PRO-ACT" if data == "proact" else "SYNTHETIC data"
-    plot(results, ROOT / "paper" / "figures" / f"order_calibration_{data}.png", label)
+    plot(results, ROOT / "data" / "figures" / f"order_calibration_{data}.png", label)
     return results
 
 

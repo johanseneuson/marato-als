@@ -1,6 +1,6 @@
 """Lead time: how much warning does the dashboard's "act before" give, on held-out patients?
 
-Same split and model as T7 (patient-level 80/20, seed 2026). Patients event-free for both proxies at their first visit.
+Same split and model as core.forecast (patient-level 80/20, seed 2026). Patients event-free for both proxies at their first visit.
 At each visit v the app shows act_before_day (days from v until a 25% chance that either proxy has been met). It
 "warns" at v if that day falls before the next visit (act_before_day <= gap to the next visit): waiting for the next
 visit would be too late. For a patient whose first proxy is observed at day E:
@@ -151,7 +151,7 @@ def main(argv=None):
     a = ap.parse_args(argv)
     res, tables = run(a.data)
     label = "real PRO-ACT" if a.data == "proact" else "SYNTHETIC data"
-    figure(tables, res["sweep"], ROOT / "paper" / "figures" / f"lead_time_{a.data}.png", label)
+    figure(tables, res["sweep"], ROOT / "data" / "figures" / f"lead_time_{a.data}.png", label)
     print(json.dumps(res, indent=1))
 
 

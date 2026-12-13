@@ -1,7 +1,7 @@
 import Foundation
 
 /// Syllable-repetition (pa-ta-ka) features: a port of core/vocals.py and sensor/web/voice.mjs, so the app gives the
-/// same numbers as the analysis on real VOC-ALS recordings (paper/results/T98.md). Pure Swift, no frameworks.
+/// same numbers as the analysis on real VOC-ALS recordings (core/vocals.py). Pure Swift, no frameworks.
 enum Syllables {
     struct Result {
         let syllables: Int
@@ -80,7 +80,7 @@ enum Syllables {
     }
 
     /// Median and interquartile range of syllable rate in real VOC-ALS recordings (fixtures/voice_reference.json,
-    /// paper/results/T104.md). Italian, one phone model, apparently paced: indicative only.
+    /// core/vocals.py). Italian, one phone model, apparently paced: indicative only.
     static let reference: [(group: String, median: Double, q25: Double, q75: Double)] = [
         ("Persones sanes", 2.76, 2.19, 3.27),
         ("ELA, deglució normal", 2.66, 2.13, 3.14),

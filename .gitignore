@@ -10,12 +10,5 @@ __pycache__/
 dist/
 build/
 .DS_Store
-paper/*.aux
-paper/*.log
-paper/*.out
-paper/*.bbl
-paper/*.blg
-paper/*.synctex.gz
 *.tmp
-paper/main.pdf
 sensor/web/vendor/

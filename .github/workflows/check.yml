@@ -1,5 +1,5 @@
 name: check
-# The merge gate. `hk ship` waits for this before it merges. Also runs on main so a red main is visible on the board.
+# CI: syntax, Python tests and the web build (scripts/check.mjs), on every push and pull request.
 on:
   pull_request:
     branches: [main, "design/**"]

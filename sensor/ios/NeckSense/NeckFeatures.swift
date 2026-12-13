@@ -8,7 +8,7 @@ struct HeadSample: Codable {
     let roll: Double   // lateral tilt
 }
 
-/// Features sent to POST /api/sensor. Field names follow memory/CONTRACT.md `sensor`.
+/// Features sent to POST /api/sensor. Field names follow docs/CONTRACT.md `sensor`.
 struct NeckFeatures: Codable {
     let neck_peak_vel_dps: Double     // 95th percentile |angular velocity| in the task plane, deg/s
     let neck_smoothness: Double       // log dimensionless jerk of the task-plane velocity (closer to 0 = smoother)

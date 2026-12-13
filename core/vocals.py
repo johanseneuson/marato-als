@@ -200,7 +200,7 @@ def main(argv=None):
     folder = Path(a.dir)
     df = add_ddk(load_subjects(folder), folder)
     res = analyse(df, a.boot)
-    figure(df, res, ROOT / "paper" / "figures" / "vocals_voc_als.png")
+    figure(df, res, ROOT / "data" / "figures" / "vocals_voc_als.png")
     print(json.dumps(res, indent=1))
 
 

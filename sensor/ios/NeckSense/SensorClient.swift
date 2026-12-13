@@ -1,6 +1,6 @@
 import Foundation
 
-/// Body of POST /api/sensor (memory/CONTRACT.md). One reading replaces the previous one on the server, so everything
+/// Body of POST /api/sensor (docs/CONTRACT.md). One reading replaces the previous one on the server, so everything
 /// measured goes together. What was not measured is nil and left out of the JSON.
 struct SensorReading: Encodable {
     var neck_peak_vel_dps, neck_smoothness, neck_offplane_ratio, hold_s: Double?

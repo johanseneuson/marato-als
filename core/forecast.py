@@ -336,7 +336,7 @@ def main() -> None:
     model = Forecaster().fit(train, args.data)
     metrics = evaluate(model, train, test)
     label = "real PRO-ACT" if args.data == "proact" else "SYNTHETIC data"
-    calibration_plot(model, test, ROOT / "paper" / "figures" / f"calibration_{args.data}.png", label)
+    calibration_plot(model, test, ROOT / "data" / "figures" / f"calibration_{args.data}.png", label)
     print(json.dumps(metrics, indent=2))
     card = write_model_card(args.data, lm, train, test, metrics)
     print(f"model card metrics: {card}")

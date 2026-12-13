@@ -1,4 +1,4 @@
-"""Visit record, exactly as in memory/CONTRACT.md. Missing values are None, never 0."""
+"""Visit record, exactly as in docs/CONTRACT.md. Missing values are None, never 0."""
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass

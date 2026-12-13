@@ -1,6 +1,6 @@
 """Survival metrics and the patient split shared by every model (numpy only).
 
-Definitions match the dynamic model (ticket #7): patient-level 80/20 split with seed 2026, Harrell C-index,
+Definitions match the dynamic model (core.forecast): patient-level 80/20 split with seed 2026, Harrell C-index,
 cumulative/dynamic IPCW AUC and IPCW Brier score at a horizon, integrated Brier over 30-730 days. Censoring weights
 come from a Kaplan-Meier fit of the censoring distribution on the evaluated rows, floored at 0.05.
 """

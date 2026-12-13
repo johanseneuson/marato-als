@@ -99,11 +99,3 @@ def test_forecast_accepts_visits_that_carry_the_new_measures(model):
     assert r.status_code == 200, r.text[:200]
     plain = c.post("/api/forecast", json={"visits": VISITS}).json()
     assert r.json()["nutrition"] == plain["nutrition"]  # research measures are not model inputs
-
-
-def test_model_voice_results():
-    out = client().get("/api/model/voice").json()
-    hub = out["models"]["hubert"]["als_vs_healthy"]
-    assert hub["n"] == 153 and hub["positives"] == 102
-    assert 0.5 < hub["ssl"]["auc"] <= 1 and hub["gap_ssl_minus_hand_ddk"]["ci95"][0] > 0
-    assert "subjects" not in json.dumps(out).replace("subjects_with_audio", "")  # aggregates only

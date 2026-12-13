@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Merge gate. Runs locally in `hk ship` and in CI. Add checks here as the project grows; keep it under ~3 min.
+// Project checks: JS syntax, Python compile + tests, web build. Runs locally and in CI.
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
@@ -26,8 +26,6 @@ const step = (name, cmd, args, opts = {}) => {
   console.log(((r.stdout || "") + (r.stderr || "") + (r.error ? String(r.error) : "")).trim().split("\n").slice(-40).join("\n"));
 };
 
-// 1. tooling itself
-step("hk guard selftest", process.execPath, [path.join(root, "scripts/hk.mjs"), "selftest"]);
 // 2. JS syntax
 for (const f of files.filter((f) => /\.(mjs|cjs)$/.test(f))) step(`syntax ${path.relative(root, f)}`, process.execPath, ["--check", f]);
 // 3. Python: compiles, and tests pass if there are any

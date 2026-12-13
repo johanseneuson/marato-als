@@ -1,12 +1,12 @@
-"""Machine-learning and neural survival models against our Weibull forecast, on the T166 rows.
+"""Machine-learning and neural survival models against our Weibull forecast, on the fixed-landmark rows of core.landmark_eval.
 
 Same patient split (seed 2026), same training rows (every at-risk landmark row of the training patients), same
 evaluation (one row per held-out patient at 0, 6 and 12 months after the first visit, core.landmark_eval), so every
-number is comparable with T166.
+number is comparable with core.landmark_eval.
 
   model            our landmark Weibull AFT (core.forecast)
   first_visit_cox  Cox on first-visit features, carried forward (core.baseline): the "predict once" comparator
-  latest_cox       Cox on the current visit only (T166)
+  latest_cox       Cox on the current visit only
   rsf              Random Survival Forest (scikit-survival)
   gb_cox           gradient-boosted Cox model (scikit-survival)
   deephit_mlp      neural network, discrete time (30-day bins), DeepHit likelihood for one risk (no ranking loss)

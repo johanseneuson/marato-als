@@ -1,7 +1,0 @@
-/* Bars on the model page: AUC from 0.5 (chance) to 1.0. Lost in the #206 rework; restored for #318. */
-.model-card .mc-pair { display: flex; flex-direction: column; gap: 6px; margin: 10px 0 14px; }
-.model-card .mc-bar { display: grid; grid-template-columns: minmax(150px, 38%) 1fr 3.2em; align-items: center; gap: 10px; font-size: 13px; }
-.model-card .mc-bar-label { color: var(--muted, #6b6a66); }
-.model-card .mc-bar-track { height: 10px; border-radius: 5px; background: var(--line, #ecebe7); overflow: hidden; }
-.model-card .mc-bar-track > span { display: block; height: 100%; border-radius: 5px; }
-.model-card .mc-bar-value { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }

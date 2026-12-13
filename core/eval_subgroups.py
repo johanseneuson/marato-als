@@ -1,12 +1,12 @@
 """Where does the forecast work, and where doesn't it? Subgroup performance on held-out PRO-ACT patients.
 
-Same split and model as T7 (patient-level 80/20, seed 2026, refitted on the training patients). For each outcome and
+Same split and model as core.forecast (patient-level 80/20, seed 2026, refitted on the training patients). For each outcome and
 subgroup of landmark rows: Harrell C-index and IPCW cumulative/dynamic AUC at 365 days, each with a 95% CI from a
 patient-level bootstrap. Censoring weights come from the whole test set (one Kaplan-Meier of censoring per outcome),
 so subgroups are compared on the same footing.
 
 Subgroups: onset site; prior visits (visit 1, 2, 3+); FVC at the visit (recorded % predicted, litres / the export's
-predicted normal, model-estimated predicted normal (T5), missing).
+predicted normal, model-estimated predicted normal, missing).
 
 Run:  python -m core.eval_subgroups [--data proact] [--boot 100]
 """
@@ -143,7 +143,7 @@ def main(argv=None):
     a = ap.parse_args(argv)
     res = run(a.data, a.boot)
     label = "real PRO-ACT" if a.data == "proact" else "SYNTHETIC data"
-    forest(res, ROOT / "paper" / "figures" / f"subgroups_{a.data}.png", label)
+    forest(res, ROOT / "data" / "figures" / f"subgroups_{a.data}.png", label)
     print("| outcome | subgroup | rows (patients; events) | C-index (95% CI) | AUC 365 d (95% CI) |")
     print("|---|---|---|---|---|")
     for r in res:
