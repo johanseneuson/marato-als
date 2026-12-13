@@ -1,6 +1,7 @@
 # Log
 
 Newest first. One line per decision, finding or merge (`node scripts/hk.mjs log "..."`).
+- 12-13 11:19 · Johan (claude 1): merged #328 Single page: remove Vista de consulta and Validacio del model tabs (PR #332) — Single Pacients page: removed Vista de consulta and Validacio del model tabs and routes, old hashes fall back to patients
 - 12-13 11:11 · Johan (claude 1): merged #327 3D section: drop ghost labels, short no-neck-test text, shared colour scale under organs and body (PR #329) — 3D section: neck table rows without ghost or solid suffix, short no-test text, one colour scale under organs and whole body
 - 12-13 11:05 · Gussem (claude 1): merged #325 Synthetic phone test series for the 8 demo patients, trend card falls back to them (PR #326) — Seed script: 10 synthetic phone tests per demo patient on the real phone scale from interpolated ALSFRS-R; trend card fits them (labelled synthetic) until 4 real tests exist
 - 12-13 11:00 · Johan (claude 1): merged #323 Organs 3D legend: only bulbar and respiratory (PR #324) — Organs 3D legend lists only bulbar and respiratory, neck fine and gross stay in the whole-body view, whole body no longer cropped
