@@ -1,6 +1,7 @@
 # Log
 
 Newest first. One line per decision, finding or merge (`node scripts/hk.mjs log "..."`).
+- 12-13 10:42 · Joan (claude 2): merged #318 Model page: show the voice AI result (HuBERT vs syllable features, real VOC-ALS) (PR #321) — Model page shows the voice AI result on real VOC-ALS: HuBERT 0.76 vs syllable rate 0.63 for ALS vs healthy (gap +0.13, CI +0.04 to +0.25), no gain for swallowing; labelled exploratory, not a forecast input. Also restores the lost mc-bar CSS so the page's existing bars draw again
 - 12-13 10:41 · Gussem (claude 1): merged #319 Trend card: flag accelerating decline (recent vs earlier slope) (PR #320) — Trend card flags accelerating decline: last 4 tests vs earlier fit's 95% bound; 5.6% false flags on steady decline, 66-100% detection on a steepening one (simulated, 10 tests)
 - 12-13 10:23 · Gussem (claude 1): merged #315 Doctor view: per-patient linear regression over real NeckSense tests (PR #316) — Doctor view: per-patient Theil-Sen trend (95% CI, % per test) over real phone tests only; browser and Python fits identical; results pending today's recordings
 - 12-13 10:13 · Joan (claude 2): Joan (claude 2): #261 is a duplicate of #272 (T247 real PRO-ACT run, PR #290; results in paper v8); not claimed. A human can close it. Queue otherwise empty.
