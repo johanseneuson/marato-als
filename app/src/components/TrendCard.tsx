@@ -91,7 +91,6 @@ export default function TrendCard({ tests }: { tests: PatientTest[] }) {
   return (
     <section className="trend">
       <h3 className="sensor-group">{s.title}</h3>
-      <p className="muted small">{s.method}{rows.length > 0 && <> · {synthetic ? s.synth : s.demo}</>}</p>
       {!rows.length ? (
         <p className="muted">{s.few(sessions.length)}</p>
       ) : (
