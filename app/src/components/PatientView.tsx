@@ -228,7 +228,14 @@ export default function PatientView({ id, onOffline }: Props) {
               <BodyFull shown={shown} />
             </Suspense>
           </div>
-          <div className="pv-anatomy-col">
+          {/* One colour scale for both the organs and the whole-body view (not the neck replay) */}
+          <div className="three-scale pv-anatomy-scale small muted">
+            <span>{t("fullFunction")}</span>
+            <i className="ramp" />
+            <span>{t("lostFunction")}</span>
+            <span className="pulse-note">{t("pulsingNote")}</span>
+          </div>
+          <div className="pv-anatomy-col pv-anatomy-neck">
             <h2>{t("neckReplay")}</h2>
             <Suspense fallback={<p className="muted small">{t("loading3d")}</p>}>
               <HeadReplay shown={shown} start={start} />
