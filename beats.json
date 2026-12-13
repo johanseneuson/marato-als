@@ -4,8 +4,8 @@
   "lane": "marato-als",
   "ticket": 328,
   "branch": "johan/t328-single-page-remove-vista-de-co",
-  "text": "claimed #328",
-  "at": "2026-12-13T10:11:44.121Z"
+  "text": "node scripts/hk.mjs ship --summary \"Single Pacients page: removed Vista de consulta and Validacio del model tabs and routes, old hashes fall",
+  "at": "2026-12-13T10:12:20.101Z"
  },
  "Gussem · marato-als": {
   "who": "Gussem (claude 1)",
