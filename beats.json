@@ -82,9 +82,9 @@
  "Joan · marato-als-lane2": {
   "who": "Joan (claude 2)",
   "lane": "marato-als-lane2",
-  "ticket": null,
-  "branch": "",
-  "text": "shipped #318",
-  "at": "2026-12-13T09:43:03.342Z"
+  "ticket": 335,
+  "branch": "joan/t335-top-bar-quieter-offline-indica",
+  "text": "claimed #335",
+  "at": "2026-12-13T10:31:25.617Z"
  }
 }
