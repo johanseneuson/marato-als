@@ -296,6 +296,7 @@
 .pv-anatomy-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: auto 1fr;
   gap: 28px;
   align-items: start;
 }
@@ -306,6 +307,18 @@
 
 .pv-anatomy-col h2 {
   margin-bottom: 10px;
+}
+
+/* Neck replay spans both rows; the shared colour scale sits right under the organs and body legends */
+.pv-anatomy-neck {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+}
+
+.pv-anatomy-scale {
+  grid-column: 1 / span 2;
+  grid-row: 2;
+  margin-top: -16px;
 }
 
 .pv-metrics {
@@ -339,6 +352,12 @@
   .pv-anatomy-grid {
     grid-template-columns: 1fr;
     gap: 16px;
+  }
+  .pv-anatomy-neck,
+  .pv-anatomy-scale {
+    grid-column: auto;
+    grid-row: auto;
+    margin-top: 0;
   }
 }
 .pv-delete { margin-top: 16px; border: 1px solid #f2b8b5; background: #fff; color: #8c1d18; border-radius: var(--r); padding: 9px 16px; cursor: pointer; font: inherit; }

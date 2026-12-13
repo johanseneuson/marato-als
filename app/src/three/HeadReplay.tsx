@@ -186,7 +186,7 @@ export default function HeadReplay({ shown, start }: { shown: Visit[]; start: nu
                   <i className={v === latest ? "swatch-now" : "swatch-ghost"} />
                 </td>
                 <td>
-                  {fill(t("monthN"), { n: month(v) })} {v === latest ? t("solid") : t("ghost")}
+                  {fill(t("monthN"), { n: month(v) })}
                 </td>
                 <td>{Math.round(v.sensor!.neck_peak_vel_dps!)} °/s</td>
                 <td>{v.sensor!.neck_smoothness?.toFixed(1) ?? "–"}</td>
