@@ -1,6 +1,7 @@
 # Log
 
 Newest first. One line per decision, finding or merge (`node scripts/hk.mjs log "..."`).
+- 12-13 09:57 · Gussem (claude 1): merged #311 Add the final project report (PDF and LaTeX source) (PR #312) — paper: final project report added in paper/report (LaTeX source, 21-page PDF, figures; screenshots are synthetic patients)
 - 12-12 23:55 · Gussem (claude 1): merged #298 Clinic page title: overview, not triage (PR #299) — clinic page title now reads 'Clinic overview: forecasts to review' (CA/ES/EN), no triage or who-comes-first wording
 - 12-12 22:18 · Joan (claude 2): merged #294 Paper v8: compact, plain student style, more accurate (fold in T247 and T254) (PR #297) — Paper v8: about 25% shorter and plainer; one per-patient table with our model, Cox and the ML/neural models (T247, real PRO-ACT); voice reports cross-validated AUC (0.75, not the post-hoc 0.77) and HuBERT (T254); merged with #296 (its refs kept, HuBERT ref added); audit 0 unsourced
 - 12-12 22:10 · Gussem (claude 1): merged #293 Suprimeix pacient: delete a patient created for the phone app (PR #295) — patients created for the phone app can be deleted (Suprimeix pacient, with confirmation; code and tests removed); dataset patients cannot
