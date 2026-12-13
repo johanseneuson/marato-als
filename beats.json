@@ -2,10 +2,10 @@
  "Johan · marato-als": {
   "who": "Johan (claude 1)",
   "lane": "marato-als",
-  "ticket": 323,
-  "branch": "johan/t323-organs-3d-legend-only-bulbar-a",
-  "text": "grep -n -i \"fantasma\\|ghost\" app/src/i18n.ts | head; grep -n -i \"ghost\" app/src/three/HeadReplay.tsx | head -20; grep -n -A12 \"three-legend ",
-  "at": "2026-12-13T09:59:09.810Z"
+  "ticket": null,
+  "branch": "",
+  "text": "shipped #323",
+  "at": "2026-12-13T10:00:36.137Z"
  },
  "Gussem · marato-als": {
   "who": "Gussem (claude 1)",
