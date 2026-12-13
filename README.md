@@ -1,50 +1,44 @@
-# Talaia · bitsxLaMarató 2026
+# Talaia
 
-**At every ALS clinic visit: feeding tube or breathing support, which comes first, and when.**
+**Quan és el moment de la gastrostomia a l'ELA?** · bitsxLaMarató 2026, repte d'IDIBELL
 
-Challenge by IDIBELL: *"Menjar i respirar amb seguretat: quan és el moment de la gastrostomia en l'ELA?"*
-Members: Johan Sené, Iker Rodríguez, Gussem Yahia-Cheik, Joan Gimbert
-From routine visit data (ALSFRS-R, weight, lung function), Talaia forecasts two windows: when nutrition crosses the
-threshold for a gastrostomy, and when breathing meets the criteria for non-invasive ventilation. Each comes with an
-80% range and the chance that breathing comes first. The forecast is updated at every visit, and the page explains
-what moved it. A short neck and voice test on a phone sends its result to the clinic screen; it is shown next to the
-forecast but is not a model input.
+Prova-ho: **https://talaia-ego.pages.dev** · [Devpost](https://devpost.com/software/talaia)
 
-Live demo: https://talaia-ego.pages.dev (synthetic patients, forecasts precomputed with the trained model).
+## La idea
+A l'ELA, el moment de posar la sonda d'alimentació (gastrostomia) o començar el suport respiratori (VNI) es decideix a
+les visites, cada 2–3 mesos. Entre visita i visita ningú no mesura res.
 
-## Results (PRO-ACT, held-out patients)
-- Trained and tested on PRO-ACT: 9,751 patients, 84,890 visits, patient-level 80/20 split.
-- Updating at every visit beats a once-only model: C-index 0.81 vs 0.71 for nutrition and 0.78 vs 0.70 for breathing.
-  Which comes first: AUC 0.80 (95% CI 0.77–0.83). `python -m core.forecast train --data proact`,
-  `python -m core.baseline --data proact`.
-- Gradient-boosted Cox, random survival forest and DeepHit gain at most +0.02 C-index over the Weibull model.
-  `python -m core.ml_benchmark --data proact`.
-- Voice (VOC-ALS, real recordings, exploratory): a self-supervised speech model (HuBERT) separates ALS from healthy
-  speakers better than hand-made syllable features (AUC 0.76 vs 0.63). `python -m core.voice_ssl --model hubert`.
-  The app's voice test uses only the syllable features.
+Talaia permet que el pacient es faci una prova a casa, cada dia, amb una cosa que ja té: uns AirPods.
 
-Limits: the outcomes are proxies built from scores (PRO-ACT has no gastrostomy or ventilation dates), the cohort comes
-from clinical trials, and the phone tests have not been validated in patients. Research prototype, not a medical device.
+## Com funciona
+- **Prova de 60 segons.** L'app guia el pacient: moure el cap amunt i avall, a banda i banda, aguantar-lo quiet, i dir
+  "pa-ta-ka". Els sensors de moviment dels AirPods mesuren la velocitat, la suavitat i l'estabilitat del coll, i el
+  ritme de la parla.
+- **Per què el coll.** La debilitat dels músculs flexors del coll va lligada a una pitjor funció pulmonar
+  (Pavey et al. 2026, doi:10.1080/21678421.2025.2557939). És un senyal que es pot mesurar a casa sense cap aparell nou.
+- **Arriba sol a la consulta.** El resultat apareix en segons al tauler del metge, al costat d'una previsió de quan
+  caldrà la sonda i quan la VNI, que s'actualitza a cada visita.
 
-## Run it
-Needs Node 18+ and Python 3.11+ (`uv venv && uv pip install -r requirements.txt`).
+## Què hem construït
+- **App per a iPhone** (SwiftUI) que fa servir els AirPods: `sensor/ios`. Versió web amb la càmera: `sensor/web`.
+- **Tauler per al metge** (React, Three.js): `app/`, servit per una API FastAPI: `api/`.
+- **Model de previsió** entrenat amb dades reals de PRO-ACT (9.751 pacients): índex C de 0,80 per a nutrició i 0,77
+  per a VNI en pacients reservats. Actualitzar a cada visita supera un model fet només a la primera visita.
+  Codi: `core/` (`python -m core.forecast train --data proact`).
+
+Els pacients de la demo són sintètics. Prototip de recerca, no és un dispositiu mèdic.
+
+## Executar-ho
+Cal Node 18+ i Python 3.11+.
 ```bash
-node scripts/dev.mjs           # API on :8000, app on http://localhost:5173, neck test at /necksense/
-node scripts/check.mjs         # syntax, Python tests, web build (also runs in CI)
-node scripts/demo_check.mjs    # checks the running stack end to end
+uv venv && uv pip install -r requirements.txt
+node scripts/dev.mjs      # API a :8000, tauler a http://localhost:5173, prova de coll a /necksense/
+node scripts/check.mjs    # sintaxi, tests de Python i build del tauler (també al CI)
 ```
-Real data stays in `data/` (git-ignored). Without it, everything runs on the synthetic cohort
-(`python -m core.synth`). Figures from the analysis scripts go to `data/figures/`. Research extras:
-`uv pip install -r requirements-ml.txt`.
+Les dades reals van a `data/` (no es pugen a git). Sense dades reals, tot funciona amb la cohort sintètica
+(`python -m core.synth`). Interfícies i bibliografia verificada: `docs/`.
 
-## Layout
-| Folder | What |
-|---|---|
-| `core/` | data loading, outcome definitions, forecast model, evaluations, voice analysis |
-| `api/` | FastAPI server for the app and the phone |
-| `app/` | web app (Vite, React, Three.js) |
-| `sensor/web` | browser neck and voice test (MediaPipe) |
-| `sensor/ios` | iPhone app (NeckSense): AirPods head motion and voice test |
-| `docs/` | data and API interfaces, literature notes with verified quotes |
-| `fixtures/` | small synthetic samples used by the app and tests |
-| `tests/` | pytest suite |
+## Equip
+Johan Sené · Iker Rodríguez · Gussem Yahia-Cheik · Joan Gimbert
+
+**Fet amb:** Python · React · SwiftUI · Three.js · TypeScript
