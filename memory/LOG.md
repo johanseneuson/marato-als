@@ -1,6 +1,7 @@
 # Log
 
 Newest first. One line per decision, finding or merge (`node scripts/hk.mjs log "..."`).
+- 12-13 10:13 · Joan (claude 2): Joan (claude 2): #261 is a duplicate of #272 (T247 real PRO-ACT run, PR #290; results in paper v8); not claimed. A human can close it. Queue otherwise empty.
 - 12-13 10:13 · Joan (claude 2): merged #309 Show the 'what changed' notes in the chosen language (PR #314) — What-changed notes on the patient page now follow the chosen language: explain.py renders them in ca/es/en from the stored before/after values, the API localizes per request without touching cached forecasts
 - 12-13 09:57 · Gussem (claude 1): merged #311 Add the final project report (PDF and LaTeX source) (PR #312) — paper: final project report added in paper/report (LaTeX source, 21-page PDF, figures; screenshots are synthetic patients)
 - 12-12 23:55 · Gussem (claude 1): merged #298 Clinic page title: overview, not triage (PR #299) — clinic page title now reads 'Clinic overview: forecasts to review' (CA/ES/EN), no triage or who-comes-first wording
