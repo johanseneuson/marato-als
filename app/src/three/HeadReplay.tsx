@@ -4,7 +4,7 @@ import { Suspense, useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { fill, useT } from "../i18n";
 import type { Sensor, Visit } from "../types";
-import { domainScore, hasSensor } from "./domains";
+import { domainScore, hasSensor, lossColor } from "./domains";
 
 const AMPLITUDE = (18 * Math.PI) / 180;
 const DEG = Math.PI / 180;
@@ -27,9 +27,10 @@ export function motion(s: Sensor, t: number) {
 
 /**
  * Crisp Blender-built head bust with AirPods Pro + a clean sagittal dotted crown arc
- * sweeping over the top of the head whose blue pulse follows the live pitch angle.
+ * sweeping over the top of the head whose pulse follows the live pitch angle. The pulse uses the body views'
+ * colour scale: blue while neck speed holds, orange then red as it drops (neckLoss, same as the whole-body view).
  */
-function HeadWithCrownTrail({ sensor, playing }: { sensor: Sensor; playing: boolean }) {
+function HeadWithCrownTrail({ sensor, playing, loss }: { sensor: Sensor; playing: boolean; loss: number }) {
   const { scene } = useGLTF("/models/head_airpods.glb");
   const headBone = useRef<THREE.Object3D | null>(null);
   const restRot = useRef(new THREE.Euler());
@@ -62,7 +63,7 @@ function HeadWithCrownTrail({ sensor, playing }: { sensor: Sensor; playing: bool
 
   const dotRefs = useRef<(THREE.Mesh | null)[]>([]);
   const colorIdle = useMemo(() => new THREE.Color("#cbd5e1"), []);
-  const colorActive = useMemo(() => new THREE.Color("#1d4ed8"), []);
+  const colorActive = useMemo(() => (loss < 0.25 ? new THREE.Color("#1d4ed8") : lossColor(Math.max(loss, 0.5))), [loss]);
   const tmpColor = useMemo(() => new THREE.Color(), []);
   const curPitch = useRef(0);
 
@@ -150,6 +151,9 @@ export default function HeadReplay({ shown, start }: { shown: Visit[]; start: nu
     ? shown.map((v) => ({ ...v, sensor: syntheticSensorFor(v) }))
     : realTests;
   const latest = tests[tests.length - 1];
+  // Same neck loss as the body views (regionStates): 2 x the drop in peak speed since the first test.
+  const first = tests[0].sensor!.neck_peak_vel_dps!;
+  const neckLoss = tests.length > 1 && first > 0 ? Math.max(0, 1 - latest.sensor!.neck_peak_vel_dps! / first) * 2 : 0;
   const month = (v: Visit) => Math.round((v.visit_day - start) / 30.44);
 
   return (
@@ -162,7 +166,7 @@ export default function HeadReplay({ shown, start }: { shown: Visit[]; start: nu
           <directionalLight position={[-3, 2, -3]} intensity={0.45} color="#dbe8f8" />
           <Suspense fallback={null}>
             <Environment preset="studio" environmentIntensity={0.38} />
-            <HeadWithCrownTrail sensor={latest.sensor!} playing />
+            <HeadWithCrownTrail sensor={latest.sensor!} playing loss={neckLoss} />
             <ContactShadows position={[0, -0.74, 0]} opacity={0.22} scale={2.6} blur={2.4} far={2.2} />
           </Suspense>
           <OrbitControls target={[0, 0.08, 0]} enableZoom={false} enablePan={false} />
