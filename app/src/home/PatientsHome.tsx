@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { createPatient, getForecast, getNewPatients, getPatients, getVisits } from "../api";
 import { fill, monthsIn, useLang, useT } from "../i18n";
 import { domainScore, lossColor, lost } from "../three/domains";
@@ -7,7 +7,6 @@ import { pickProfiles, PROFILE_ORDER, type ProfileKey, traitsOf, type Traits } f
 import { type HomeKey, useHomeT } from "./strings";
 
 const POOL = 160; // patients read to pick the demo profiles from
-const PAGE = 24;
 
 // Kept for the session, so going back to the list does not pick again.
 interface CardEntry {
@@ -16,6 +15,20 @@ interface CardEntry {
 }
 let picked: { pool: number; profiles: Partial<Record<ProfileKey, Traits>>; cards: CardEntry[] } | null = null;
 const forecasts = new Map<string, Forecast>();
+// Pages that show a patient's number or profile re-render once the picks are known (they load in the background).
+let pickedVersion = 0;
+const pickListeners = new Set<() => void>();
+function setPicked(next: NonNullable<typeof picked>) {
+  picked = next;
+  pickedVersion++;
+  pickListeners.forEach((f) => f());
+}
+export function usePicks(): number {
+  return useSyncExternalStore(
+    (f) => (pickListeners.add(f), () => void pickListeners.delete(f)),
+    () => pickedVersion,
+  );
+}
 let prefetchStarted = false;
 
 /** Warm up patient visits + the 8 card forecasts in the background (e.g. during Splash). */
@@ -40,7 +53,7 @@ export function prefetchPatientsHome() {
           .slice(0, Math.max(0, 8 - primary.length))
           .map((p) => ({ key: null, p }));
         const nextCards = [...primary, ...extras].slice(0, 8);
-        picked = { pool, profiles, cards: nextCards };
+        setPicked({ pool, profiles, cards: nextCards });
         for (const { p } of nextCards) {
           if (forecasts.has(p.id)) continue;
           getForecast(p.visits, "ca")
@@ -67,6 +80,12 @@ const lastVisitedId = (): string | null => {
     return null;
   }
 };
+
+/** The number shown for a demo patient: its card position, 0001..0008. Other patients keep their id. */
+export function displayId(id: string): string {
+  const i = picked ? picked.cards.findIndex((c) => c.p.id === id) : -1;
+  return i >= 0 ? String(i + 1).padStart(4, "0") : id;
+}
 
 export function profileOf(id: string): ProfileKey | null {
   if (!picked) return null;
@@ -157,8 +176,6 @@ export default function PatientsHome({ patients }: { patients: PatientRow[] }) {
   const [cards, setCards] = useState<CardEntry[] | null>(picked?.cards ?? null);
   const [, bump] = useState(0);
   const [query, setQuery] = useState("");
-  const [onset, setOnset] = useState<"all" | "bulbar" | "spinal">("all");
-  const [limit, setLimit] = useState(PAGE);
   const [added, setAdded] = useState<string[]>([]); // patients created for the phone app
   useEffect(() => {
     getNewPatients().then(({ data }) => setAdded(data)).catch(() => undefined);
@@ -191,7 +208,7 @@ export default function PatientsHome({ patients }: { patients: PatientRow[] }) {
         .slice(0, Math.max(0, 8 - primary.length))
         .map((p) => ({ key: null, p }));
       const nextCards = [...primary, ...extras].slice(0, 8);
-      picked = { pool, profiles, cards: nextCards };
+      setPicked({ pool, profiles, cards: nextCards });
       setCards(nextCards);
     });
     return () => void (live = false);
@@ -210,15 +227,12 @@ export default function PatientsHome({ patients }: { patients: PatientRow[] }) {
     return () => void (live = false);
   }, [cards, lang]);
 
-  const counts = useMemo(() => ({
-    all: patients.length,
-    bulbar: patients.filter((p) => p.onset === "bulbar").length,
-    spinal: patients.filter((p) => p.onset === "spinal").length,
-  }), [patients]);
   const q = query.trim().toLowerCase();
-  const list = patients.filter((p) => (onset === "all" || p.onset === onset) && p.patient_id.toLowerCase().includes(q));
+  // Search filters the eight cards by number or description.
+  const shown = (cards ?? []).filter(({ key: k, p }) => !q || `${displayId(p.id)} ${k ? h(k) : ""}`.toLowerCase().includes(q));
   const lastId = lastVisitedId();
-  const lastPatient = lastId ? patients.find((p) => p.patient_id === lastId) ?? null : null;
+  // Only the eight numbered patients are on this page now, so only offer to go back to one of them.
+  const lastPatient = lastId && displayId(lastId) !== lastId ? patients.find((p) => p.patient_id === lastId) ?? null : null;
   const backLabel = lang === "ca" ? "Torna a" : lang === "es" ? "Volver a" : "Back to";
   const act = (f?: Forecast) => (!f ? "–" : f.act_before_day > 0 ? monthsIn(lang, f.act_before_day) : t("now"));
 
@@ -233,7 +247,7 @@ export default function PatientsHome({ patients }: { patients: PatientRow[] }) {
               <path d="M10.8 10.8L14 14" strokeLinecap="round" />
             </svg>
             <input className="home-find" type="search" placeholder={h("find")} aria-label={h("find")} value={query}
-              onChange={(e) => { setQuery(e.target.value); setLimit(PAGE); }} />
+              onChange={(e) => setQuery(e.target.value)} />
           </div>
           <button type="button" className="home-add" onClick={addPatient}>
             <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
@@ -246,7 +260,7 @@ export default function PatientsHome({ patients }: { patients: PatientRow[] }) {
               <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
                 <path d="M10 3.5L5.5 8L10 12.5" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
-              <span>{backLabel} <strong>{lastPatient.patient_id}</strong></span>
+              <span>{backLabel} <strong>{displayId(lastPatient.patient_id)}</strong></span>
             </a>
           )}
         </div>
@@ -259,25 +273,26 @@ export default function PatientsHome({ patients }: { patients: PatientRow[] }) {
         )}
       </header>
 
-      {!q && (
+      {(
         <section className="home-sec" aria-labelledby="h-profiles">
           <h2 id="h-profiles">{h("profiles")}</h2>
           {!cards ? (
             <p className="home-wait" role="status"><span className="loading-line" />{fill(h("picking"), { n: pool })}</p>
           ) : (
             <div className="profile-grid">
-              {cards.map(({ key: k, p }) => {
+              {!shown.length && <p className="muted">{h("none")}</p>}
+              {shown.map(({ key: k, p }) => {
                 const f = forecasts.get(p.id);
                 const lastV = p.visits[p.visits.length - 1];
                 const bulbarScore = domainScore(lastV, "bulbar");
                 const respScore = domainScore(lastV, "respiratory");
-                const title = k ? h(k) : p.id;
+                const title = k ? h(k) : displayId(p.id);
                 return (
-                  <a key={p.id} className="pc" href={`#p/${p.id}`} aria-label={`${title}: ${fill(h("openPatient"), { id: p.id })}`}>
+                  <a key={p.id} className="pc" href={`#p/${p.id}`} aria-label={`${title}: ${fill(h("openPatient"), { id: displayId(p.id) })}`}>
                     <Thumb f={f} visits={p.visits} />
                     <div className="pc-body">
                       <h3>{title}</h3>
-                      <p className="pc-sub">{k ? `${p.id} · ` : ""}{h(onsetKey(p.onset))}</p>
+                      <p className="pc-sub">{k ? `${displayId(p.id)} · ` : ""}{h(onsetKey(p.onset))}</p>
                       <div className="pc-sys">
                         <span>
                           <i className="pc-sys-dot" style={{ background: lossColor(lost(bulbarScore)).getStyle() }} />
@@ -301,34 +316,6 @@ export default function PatientsHome({ patients }: { patients: PatientRow[] }) {
         </section>
       )}
 
-      <section className="home-sec" aria-labelledby="h-all">
-        <div className="home-sec-head">
-          <h2 id="h-all">{h("all")}</h2>
-          <div className="seg" role="group" aria-label={h("all")}>
-            {(["all", "bulbar", "spinal"] as const).map((o) => (
-              <button key={o} type="button" className={onset === o ? "on" : ""} aria-pressed={onset === o}
-                onClick={() => { setOnset(o); setLimit(PAGE); }}>
-                {h(o === "all" ? "chipAll" : o === "bulbar" ? "chipBulbar" : "chipSpinal")} <span className="seg-n">{counts[o]}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-        {list.length ? (
-          <div className="all-grid">
-            {list.slice(0, limit).map((p) => (
-              <a key={p.patient_id} className="row-card" href={`#p/${p.patient_id}`}>
-                <strong>{p.patient_id}</strong>
-                <span>{h(onsetKey(p.onset))} · {fill(h("visitsN"), { n: p.n_visits })}</span>
-              </a>
-            ))}
-          </div>
-        ) : (
-          <p className="muted">{h("none")}</p>
-        )}
-        {list.length > limit && (
-          <button type="button" className="btn home-more" onClick={() => setLimit((n) => n + PAGE * 2)}>{h("more")}</button>
-        )}
-      </section>
     </div>
   );
 }

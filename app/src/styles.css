@@ -153,8 +153,7 @@ select {
 }
 
 .topbar {
-  position: sticky;
-  top: 0;
+  position: relative; /* scrolls away with the page */
   z-index: 30;
   background: var(--bg);
   border-bottom: 1px solid var(--line);
@@ -241,6 +240,7 @@ select {
   display: flex;
   align-items: center;
   gap: 10px;
+  margin-left: auto;
 }
 
 .pmenu {

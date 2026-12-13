@@ -4,7 +4,7 @@ import { getPatients } from "./api";
 import HeaderLang from "./components/HeaderLang";
 import PatientView from "./components/PatientView";
 import "./home/home.css";
-import PatientsHome, { prefetchPatientsHome, profileOf, rememberPatient } from "./home/PatientsHome";
+import PatientsHome, { displayId, prefetchPatientsHome, profileOf, rememberPatient, usePicks } from "./home/PatientsHome";
 import Splash from "./home/Splash";
 import { useHomeT } from "./home/strings";
 import { fill, useLang, useT } from "./i18n";
@@ -63,7 +63,6 @@ function Shell({ route }: { route: Exclude<Route, { view: "splash" }> }) {
   const [patients, setPatients] = useState<PatientRow[]>([]);
   const [offline, setOffline] = useState(false);
   const t = useT();
-  const h = useHomeT();
   const onOffline = useCallback((value: boolean) => setOffline(value), []);
 
   useEffect(() => {
@@ -73,18 +72,10 @@ function Shell({ route }: { route: Exclude<Route, { view: "splash" }> }) {
     });
   }, []);
 
-  const inPatients = route.view === "home" || route.view === "patient";
-
   return (
     <div className="app-shell">
       <header className="topbar">
         <div className="topbar-single">
-          <nav className="topbar-tabs" aria-label="Workspace views">
-            <a href="#pacients" className={inPatients ? "on" : ""} aria-current={inPatients ? "page" : undefined}>
-              {h("patients")}
-            </a>
-          </nav>
-
           <div className="topbar-right">
             {offline && (
               <span className="offline-pill" title={t("offline")}>
@@ -117,15 +108,17 @@ function PatientPage({ id, row, onOffline }: { id: string; row?: PatientRow; onO
   const h = useHomeT();
   const lang = useLang();
   useEffect(() => rememberPatient(id), [id]);
+  usePicks();
   const profile = profileOf(id);
   const onset = row?.onset === "bulbar" ? h("onset_bulbar") : row?.onset === "spinal" ? h("onset_spinal") : null;
   return (
     <>
       <div className="pp-head">
         <div>
-          <h1>{profile ? h(profile) : id}</h1>
+          <a className="pp-back" href="#pacients">‹ {h("patients")}</a>
+          <h1>{profile ? h(profile) : displayId(id)}</h1>
           <p className="pp-sub">
-            {[profile ? id : null, onset, row ? fill(h("visitsN"), { n: row.n_visits }) : null].filter(Boolean).join(" · ")}
+            {[profile ? displayId(id) : null, onset, row ? fill(h("visitsN"), { n: row.n_visits }) : null].filter(Boolean).join(" · ")}
           </p>
         </div>
         <button type="button" className="pv-print-btn" onClick={() => window.print()}>
