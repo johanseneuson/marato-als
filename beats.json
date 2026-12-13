@@ -12,8 +12,8 @@
   "lane": "marato-als",
   "ticket": null,
   "branch": "",
-  "text": "Commit and ship the accelerating flag",
-  "at": "2026-12-13T09:41:27.125Z"
+  "text": "Check voice values in real tests received",
+  "at": "2026-12-13T09:50:37.624Z"
  },
  "Joan · marato-als": {
   "who": "Joan (claude 1)",
