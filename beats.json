@@ -4,8 +4,8 @@
   "lane": "marato-als",
   "ticket": 317,
   "branch": "johan/t317-bodymap-realistic-full-human-b",
-  "text": "python - <<'EOF'",
-  "at": "2026-12-13T09:31:24.491Z"
+  "text": "sed -i 's/transparent opacity={0.5} depthWrite={false} \\/>/transparent opacity={0.42} depthWrite={false} \\/>/; s/position: \\[0.3, 0.05, 2.75",
+  "at": "2026-12-13T09:37:10.174Z"
  },
  "Gussem · marato-als": {
   "who": "Gussem (claude 1)",
