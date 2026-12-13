@@ -1,7 +1,7 @@
 import type { PatientTest } from "../api";
 import { useLang } from "../i18n";
 import type { Sensor } from "../types";
-import { featureFit, MIN_SESSIONS, realSessions, type Fit } from "./trend";
+import { featureFit, MIN_SESSIONS, RECENT, realSessions, type Acceleration, type Fit } from "./trend";
 import "./TrendCard.css";
 
 // Doctor view only: a straight line through this patient's own real phone tests (#315, core/trend.py).
@@ -9,6 +9,7 @@ type Lang = "en" | "es" | "ca";
 const TEXT: Record<Lang, {
   title: string; method: string; demo: string; few: (n: number) => string; perTest: string; ci: string;
   down: string; up: string; flat: string; test: string; noise: string; features: Record<string, string>;
+  faster: string; lastVs: (n: number, recent: string, early: string) => string;
 }> = {
   en: {
     title: "Trend across this patient's phone tests",
@@ -17,6 +18,7 @@ const TEXT: Record<Lang, {
     few: (n) => `${n} real test${n === 1 ? "" : "s"} so far: the trend needs at least ${MIN_SESSIONS}.`,
     perTest: "per test", ci: "95% CI", down: "Declining", up: "Improving", flat: "No clear change", test: "test",
     noise: "test-to-test noise",
+    faster: "Accelerating", lastVs: (n, r, e) => `Last ${n} tests: ${r} per test, vs ${e} before.`,
     features: { neck_peak_vel_dps: "Up-down speed", turn_peak_vel_dps: "Left-right speed", hold_s: "Head held up",
       ddk_rate: "Syllable rate", neck_smoothness: "Smoothness" },
   },
@@ -27,6 +29,7 @@ const TEXT: Record<Lang, {
     few: (n) => `${n} prueba${n === 1 ? "" : "s"} real${n === 1 ? "" : "es"} por ahora: la tendencia necesita al menos ${MIN_SESSIONS}.`,
     perTest: "por prueba", ci: "IC 95%", down: "Empeora", up: "Mejora", flat: "Sin cambio claro", test: "prueba",
     noise: "ruido entre pruebas",
+    faster: "Se acelera", lastVs: (n, r, e) => `Últimas ${n} pruebas: ${r} por prueba, frente a ${e} antes.`,
     features: { neck_peak_vel_dps: "Vel. arriba-abajo", turn_peak_vel_dps: "Vel. lateral", hold_s: "Cabeza sostenida",
       ddk_rate: "Sílabas por segundo", neck_smoothness: "Suavidad" },
   },
@@ -37,6 +40,7 @@ const TEXT: Record<Lang, {
     few: (n) => `${n} prova${n === 1 ? "" : "es"} real${n === 1 ? "" : "s"} de moment: la tendència en necessita almenys ${MIN_SESSIONS}.`,
     perTest: "per prova", ci: "IC 95%", down: "Empitjora", up: "Millora", flat: "Sense canvi clar", test: "prova",
     noise: "soroll entre proves",
+    faster: "S'accelera", lastVs: (n, r, e) => `Darreres ${n} proves: ${r} per prova, davant de ${e} abans.`,
     features: { neck_peak_vel_dps: "Vel. amunt-avall", turn_peak_vel_dps: "Vel. lateral", hold_s: "Cap aguantat",
       ddk_rate: "Síl·labes per segon", neck_smoothness: "Suavitat" },
   },
@@ -53,7 +57,7 @@ const FEATURES: { key: keyof Sensor; pct: boolean; unit: string; digits: number 
 
 const W = 240, H = 70, P = 6;
 
-function Chart({ points, f, label }: { points: [number, number][]; f: Fit; label: string }) {
+function Chart({ points, f, acc, label }: { points: [number, number][]; f: Fit; acc: Acceleration | null; label: string }) {
   const xs = points.map(([x]) => x), ys = points.map(([, y]) => y);
   const x0 = Math.min(...xs), x1 = Math.max(...xs);
   // The 95% band: lines with the low and high slopes, pivoting on the fit at the middle test.
@@ -70,6 +74,10 @@ function Chart({ points, f, label }: { points: [number, number][]; f: Fit; label
       <polygon className="trend-band"
         points={`${X(x0)},${Y(loA)} ${X(x1)},${Y(loB)} ${X(x1)},${Y(hiB)} ${X(x0)},${Y(hiA)}`} />
       <line className="trend-fit" x1={X(x0)} y1={Y(fitA)} x2={X(x1)} y2={Y(fitB)} />
+      {acc?.accelerating && (() => {
+        const r = acc.recent, a = points[points.length - RECENT][0];
+        return <line className="trend-recent" x1={X(a)} y1={Y(r.intercept + r.slope * a)} x2={X(x1)} y2={Y(r.intercept + r.slope * x1)} />;
+      })()}
       {points.map(([x, y]) => <circle key={x} className="trend-dot" cx={X(x)} cy={Y(y)} r={3} />)}
     </svg>
   );
@@ -102,14 +110,22 @@ export default function TrendCard({ tests }: { tests: PatientTest[] }) {
                 <div key={r.key} className="trend-row">
                   <div className="trend-head">
                     <strong>{s.features[r.key]}</strong>
-                    <span className={`trend-chip trend-${verdict}`}>{s[verdict]}</span>
+                    <span className="trend-chips">
+                      {r.acc?.accelerating && <span className="trend-chip trend-faster">{s.faster}</span>}
+                      <span className={`trend-chip trend-${verdict}`}>{s[verdict]}</span>
+                    </span>
                   </div>
-                  <Chart points={r.points} f={f} label={`${s.features[r.key]}: ${f.n} ${s.test}`} />
+                  <Chart points={r.points} f={f} acc={r.acc} label={`${s.features[r.key]}: ${f.n} ${s.test}`} />
                   <p className="trend-num">
                     <b>{num(f.slope * k, d)}{unit}</b> {s.perTest}
                     <span className="muted small"> · {s.ci} [{num(f.lo * k, d)}, {num(f.hi * k, d)}]
                       {" "}· n = {f.n}{usePct ? ` · ${s.noise} ${(100 * f.residSd / f.start).toFixed(1)}%` : ""}</span>
                   </p>
+                  {r.acc?.accelerating && (
+                    <p className="trend-acc small">
+                      {s.lastVs(RECENT, `${num(r.acc.recent.slope * k, d)}${unit}`, `${num(r.acc.early.slope * k, d)}${unit}`)}
+                    </p>
+                  )}
                 </div>
               );
             })}

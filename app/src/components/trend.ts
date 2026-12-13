@@ -4,6 +4,7 @@ import type { PatientTest } from "../api";
 import type { Sensor } from "../types";
 
 export const MIN_SESSIONS = 4;
+export const RECENT = 4; // tests in the "recent" window for the accelerating flag [assumed]
 const Z95 = 1.959963984540054;
 
 export interface Fit {
@@ -49,16 +50,29 @@ export function fit(points: [number, number][]): Fit | null {
   return { n, slope, lo, hi, intercept, residSd, start: intercept + slope * pts[0][0], clear: lo > 0 || hi < 0 };
 }
 
+export interface Acceleration { early: Fit; recent: Fit; accelerating: boolean; }
+
+/** Recent vs earlier slope (same rule as core/trend.py): the last RECENT tests against all before them. Flags
+ * "accelerating" when the recent slope goes down and lies below the earlier fit's 95% lower bound. Higher is better
+ * for every measure on the card. Null below 2 * RECENT tests. */
+export function acceleration(points: [number, number][]): Acceleration | null {
+  const pts = points.filter(([, y]) => Number.isFinite(y));
+  if (pts.length < 2 * RECENT) return null;
+  const early = fit(pts.slice(0, -RECENT)) as Fit;
+  const recent = fit(pts.slice(-RECENT)) as Fit;
+  return { early, recent, accelerating: recent.slope < 0 && recent.slope < early.lo };
+}
+
 /** Real tests only, oldest first, numbered 1..n. */
 export function realSessions(tests: PatientTest[]): PatientTest[] {
   return tests.filter((t) => !t.synthetic).sort((a, b) => a.received_at.localeCompare(b.received_at));
 }
 
-export function featureFit(sessions: PatientTest[], key: keyof Sensor): { points: [number, number][]; fit: Fit | null } {
+export function featureFit(sessions: PatientTest[], key: keyof Sensor): { points: [number, number][]; fit: Fit | null; acc: Acceleration | null } {
   const points: [number, number][] = [];
   sessions.forEach((t, i) => {
     const v = t.sensor?.[key];
     if (typeof v === "number" && Number.isFinite(v)) points.push([i + 1, v]);
   });
-  return { points, fit: fit(points) };
+  return { points, fit: fit(points), acc: acceleration(points) };
 }

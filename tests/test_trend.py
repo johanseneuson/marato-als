@@ -54,3 +54,34 @@ def test_patient_trends_ignores_synthetic_and_reports_percent():
     assert neck["pct"] == pytest.approx(-100 * 10 / 200)
     assert neck["verdict"] == "declining"
     assert "ddk_rate" not in r["features"]
+
+
+def test_steady_decline_is_not_accelerating():
+    from core.trend import acceleration
+    x = list(range(1, 11))
+    y = [150 - 4 * i + (1 if i % 2 else -1) for i in x]
+    assert acceleration(x, y)["accelerating"] is False
+
+
+def test_decline_that_steepens_is_accelerating():
+    from core.trend import acceleration
+    x = list(range(1, 11))
+    y = [150 - 2 * i if i <= 6 else 138 - 10 * (i - 6) for i in x]
+    a = acceleration(x, y)
+    assert a["accelerating"] is True
+    assert a["recent"]["slope"] == pytest.approx(-10)
+
+
+def test_acceleration_needs_eight_tests():
+    from core.trend import acceleration
+    assert acceleration(list(range(1, 8)), [float(v) for v in range(7)]) is None
+
+
+def test_accelerating_false_alarm_rate_on_steady_decline():
+    from core.trend import acceleration
+    hits = 0
+    for s in range(300):
+        r = random.Random(s)
+        x = list(range(1, 11))
+        hits += acceleration(x, [150 - 4 * i + r.gauss(0, 4) for i in x])["accelerating"]
+    assert hits / 300 < 0.10
